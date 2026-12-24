@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <!-- 1.3.1 is the last version with a .NET Framework build. The game ships no netstandard.dll. -->
+    <PackageReference Include="LiteNetLib" Version="[1.3.1]" />
+  </ItemGroup>
+
+  <Target Name="GenerateModVersion" BeforeTargets="BeforeCompile;CoreCompile"
+          Inputs="$(MSBuildAllProjects)" Outputs="$(IntermediateOutputPath)ModVersion.g.cs">
+    <WriteLinesToFile File="$(IntermediateOutputPath)ModVersion.g.cs" Overwrite="true"
+                      Lines="namespace TphCoop.Core%3B;public static partial class ModInfo { public const string Version = &quot;$(Version)&quot;%3B }" />
+  </Target>
+  <ItemGroup>
+    <Compile Include="$(IntermediateOutputPath)ModVersion.g.cs" />
+  </ItemGroup>
+</Project>

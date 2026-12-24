@@ -25,9 +25,10 @@ Data can match while the screen looks wrong, and that is why number 4 exists.
 
 ## Two copies on one PC
 
-Set up by card M0.5. Each copy has its own save profile and log. The copies connect by direct IP to `127.0.0.1`, because one Steam account cannot connect to itself.
+`.\scripts\launch.ps1 -Count 2` starts a `host` and a `client` copy. Each has its own save profile and logs in `%LOCALAPPDATA%\TphCoop\profiles\<name>`. The copies connect by direct IP to `127.0.0.1`, because one Steam account cannot connect to itself.
 
-- Tests never use the real save folder. Take a checksum of it before and after any test that touches saving.
+- Always start test copies through the script. The game folder's `TPH.exe` started by hand uses your **real** saves.
+- With a profile, the mod stops the game at once if it ever points at another folder. The script also compares the real save folder before and after the run.
 - Keep a set of test saves: a new hospital, a medium one, a very large one, and one with an event running. Store them outside the repo.
 - Check both windows. A bug often shows on the side that did *not* act.
 

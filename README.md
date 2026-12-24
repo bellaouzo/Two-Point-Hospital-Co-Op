@@ -2,7 +2,7 @@
 
 A mod for two players to run the same hospital together in Two Point Hospital.
 
-**Status: planning. There is nothing to install yet.**
+**Status: early development. The mod loads in the game but does not add co-op yet.**
 
 ## The goal
 
@@ -47,6 +47,22 @@ The [Trello board](https://trello.com/b/IChIM22L) tracks every task (it is priva
 | M8 | Looks and sounds like singleplayer | Audio, icons, menus and extras |
 | M9 | Prove it and release | Full playthrough and first release |
 | Later | DLC | Everything the DLC adds |
+
+## Building
+
+You need Windows, the .NET SDK 10 and your own copy of the game.
+
+1. Make a **separate copy** of your game folder. Never use your normal one.
+2. Copy `TphCoop.local.props.example` to `TphCoop.local.props` and set `GameDir` to that copy.
+3. Run these in PowerShell:
+
+```powershell
+.\scripts\install-loader.ps1 -IsSeparateCopy   # once: installs BepInEx into the copy
+.\scripts\launch.ps1 -Deploy                   # builds, tests, installs and starts the mod
+.\scripts\launch.ps1 -Count 2                  # starts a host and a client copy
+```
+
+Test copies keep their saves in `%LOCALAPPDATA%\TphCoop\profiles`, away from your real ones.
 
 ## For contributors
 

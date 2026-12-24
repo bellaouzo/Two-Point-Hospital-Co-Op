@@ -1,6 +1,6 @@
 # Architecture
 
-This is the design the code will follow. Nothing here is built yet, and M0 to M2 will test the riskier parts. When the code and this file disagree, fix one of them in the same change.
+This is the design the code will follow. So far only the projects, the loader and the test profiles exist. M1 and M2 will test the riskier parts. When the code and this file disagree, fix one of them in the same change.
 
 ## The model
 

@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/TphCoop.Core/TphCoop.Core.csproj" />
+    <Project Path="src/TphCoop.Plugin/TphCoop.Plugin.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/TphCoop.Core.Tests/TphCoop.Core.Tests.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <ManagedDir>$(GameDir)\TPH_Data\Managed\</ManagedDir>
+    <LoaderDir>$(GameDir)\BepInEx\core\</LoaderDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\TphCoop.Core\TphCoop.Core.csproj" />
+  </ItemGroup>
+
+  <!-- Referenced from the local game copy. Private=false keeps them out of the build output. -->
+  <ItemGroup>
+    <Reference Include="Assembly-CSharp" HintPath="$(ManagedDir)Assembly-CSharp.dll" Private="false" />
+    <Reference Include="UnityEngine" HintPath="$(ManagedDir)UnityEngine.dll" Private="false" />
+    <Reference Include="UnityEngine.CoreModule" HintPath="$(ManagedDir)UnityEngine.CoreModule.dll" Private="false" />
+    <Reference Include="BepInEx" HintPath="$(LoaderDir)BepInEx.dll" Private="false" />
+    <Reference Include="0Harmony" HintPath="$(LoaderDir)0Harmony.dll" Private="false" />
+  </ItemGroup>
+
+  <Target Name="CheckGameDir" BeforeTargets="ResolveAssemblyReferences">
+    <Error Condition="'$(GameDir)' == ''"
+           Text="GameDir is not set. Copy TphCoop.local.props.example to TphCoop.local.props and edit it." />
+    <Error Condition="!Exists('$(ManagedDir)Assembly-CSharp.dll')"
+           Text="No game found in '$(GameDir)'. Check GameDir in TphCoop.local.props." />
+    <Error Condition="!Exists('$(LoaderDir)BepInEx.dll')"
+           Text="BepInEx is not installed in '$(GameDir)'. Run scripts\install-loader.ps1." />
+  </Target>
+</Project>

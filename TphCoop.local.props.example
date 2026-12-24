@@ -1,0 +1,6 @@
+<Project>
+  <PropertyGroup>
+    <!-- A separate copy of the game with BepInEx installed. Never your normal game folder. -->
+    <GameDir>C:\Path\To\TPH-Coop-Dev</GameDir>
+  </PropertyGroup>
+</Project>

@@ -25,6 +25,17 @@ Each section says how sure we are. *Read* means seen in the code. *Guess* means 
 - `Level` is one running hospital. It creates every manager in its constructor and updates them in a fixed order.
 - When the career map is visible, `Level.Update` only updates the radio.
 
+### Startup order (tested)
+
+1. `Bootstrapper.Awake` starts a coroutine that sets up the platform, then calls `Directories.Initialise` and loads the preferences.
+2. The first use of `Directories` runs its static constructor, which asks Unity for the data path.
+3. That call is what starts BepInEx, so **plugins wake up while the static constructor of `Directories` is still running**. Anything a plugin writes to that class in `Awake` is overwritten a moment later.
+4. A prefix on `Directories.Initialise` is the first safe moment. It runs before the game reads or writes any file.
+
+About 30 seconds later, `App` creates the game's own log and deletes old ones, and then the main menu (`OpeningScreen.Show`) appears.
+
+General lesson: do not change static fields of game classes in `Awake` without checking them again later.
+
 ## Why the simulation is not repeatable (read)
 
 - Movement and timers use Unity's variable frame time.
@@ -54,7 +65,8 @@ Each section says how sure we are. *Read* means seen in the code. *Guess* means 
 - Members are saved unless marked `DontSave`. That makes the save a complete list of the game's lasting state.
 - Game content is stored by numeric asset ID instead of being written out.
 - There are 3 slots under `Cloud/<account>/Saves/Slot1..3`. Hospitals use `.sav`, the career uses `career.csav`, and room templates use `.tsav`.
-- `SaveSystem` keeps its folder paths in static fields, so a redirect must happen before the class is first used.
+- `Directories.CachedPersistentDataPath` is the root of every data path. `SaveSystem` copies paths from it into static fields, so a redirect must happen before `SaveSystem` is first used (tested).
+- Using `SaveSystem` before the platform is set up makes its static constructor fail, and the class stays broken for the rest of the run (tested).
 - All file access goes through `PlatformFileManager`, which is a good single place to block writes.
 - `Level.RestoreFromSave` rebuilds the unsaved managers and restores the rest in a fixed order.
 
@@ -124,3 +136,9 @@ Most changes are announced through plain C# delegates on these objects, reachabl
 ## Useful for testing (read)
 
 The game has a developer console with many commands registered by the managers, for example to spawn patients or ghosts, set attributes and change speed. Whether it can be opened in the release build is a *guess* to check in M0.
+
+## Things outside the game that change its files (tested)
+
+- **Single instance:** `TPH_Data/boot.config` contains `single-instance`, which allows only one running copy. `install-loader.ps1` removes it from the development copy.
+- **Unity analytics:** the engine writes a `Unity` folder into the real data folder. It ignores the redirect and holds no game data.
+- **NVIDIA app:** it can rewrite the real `localpreferences.json` when it "optimizes" the game, even if the game never gets that far.

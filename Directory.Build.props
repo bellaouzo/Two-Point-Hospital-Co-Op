@@ -1,0 +1,19 @@
+<Project>
+  <!-- Copy TphCoop.local.props.example to TphCoop.local.props and set your game folder. -->
+  <Import Project="$(MSBuildThisFileDirectory)TphCoop.local.props"
+          Condition="Exists('$(MSBuildThisFileDirectory)TphCoop.local.props')" />
+
+  <PropertyGroup>
+    <Version>0.1.0</Version>
+    <TargetFramework>net472</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <Deterministic>true</Deterministic>
+    <PathMap>$(MSBuildThisFileDirectory)=/</PathMap>
+    <DebugType>portable</DebugType>
+    <Product>Two Point Hospital Co-op</Product>
+    <NeutralLanguage>en</NeutralLanguage>
+  </PropertyGroup>
+</Project>
