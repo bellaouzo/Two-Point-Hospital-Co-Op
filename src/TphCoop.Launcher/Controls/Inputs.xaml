@@ -46,11 +46,17 @@
                             </Border.Effect>
                         </Border>
                         <StackPanel HorizontalAlignment="Center" Orientation="Horizontal">
-                            <c:Art Width="24" Height="24" Margin="0,0,8,0" Source="{TemplateBinding Tag}" />
+                            <c:Art x:Name="Icon" Width="24" Height="24" Margin="0,0,8,0" Source="{TemplateBinding Tag}" />
                             <TextBlock VerticalAlignment="Center" FontSize="16" LineHeight="18" Style="{StaticResource Text.Label}" Text="{TemplateBinding Content}" />
                         </StackPanel>
                     </Grid>
                     <ControlTemplate.Triggers>
+                        <Trigger Property="Tag" Value="{x:Null}">
+                            <Setter TargetName="Icon" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Face" Property="Background" Value="{StaticResource Mist}" />
+                        </Trigger>
                         <Trigger Property="IsChecked" Value="True">
                             <Setter TargetName="Face" Property="Background" Value="{StaticResource Paper}" />
                         </Trigger>
@@ -113,12 +119,70 @@
             <Setter.Value>
                 <ControlTemplate TargetType="ScrollViewer">
                     <Grid>
-                        <ScrollContentPresenter x:Name="PART_ScrollContentPresenter" />
+                        <ScrollContentPresenter x:Name="PART_ScrollContentPresenter" CanContentScroll="{TemplateBinding CanContentScroll}" />
                         <ScrollBar x:Name="PART_VerticalScrollBar" Margin="0,8,6,8" HorizontalAlignment="Right" Maximum="{TemplateBinding ScrollableHeight}"
                                    Style="{StaticResource SheetScrollBar}" ViewportSize="{TemplateBinding ViewportHeight}"
                                    Visibility="{TemplateBinding ComputedVerticalScrollBarVisibility}"
                                    Value="{Binding VerticalOffset, Mode=OneWay, RelativeSource={RelativeSource TemplatedParent}}" />
                     </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- The entries of a log. Only the ones in view exist, because a log can have thousands. -->
+    <Style x:Key="LogEntry" TargetType="ListBoxItem">
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="AutomationProperties.Name" Value="{Binding}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ListBoxItem">
+                    <Border x:Name="Back" Margin="0,0,14,1" Padding="8,2" Background="Transparent" BorderBrush="Transparent" BorderThickness="2" CornerRadius="6">
+                        <DockPanel>
+                            <TextBlock x:Name="Time" Width="64" DockPanel.Dock="Left" Style="{StaticResource Text.Detail}" Text="{Binding Time}" />
+                            <TextBlock x:Name="Source" Width="86" Margin="0,0,8,0" DockPanel.Dock="Left" FontWeight="Bold" Style="{StaticResource Text.Detail}"
+                                       Text="{Binding Source}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
+                            <TextBlock x:Name="Text" Foreground="{StaticResource Ink}" Style="{StaticResource Text.Detail}" Text="{Binding Text}" />
+                        </DockPanel>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <DataTrigger Binding="{Binding Time}" Value="">
+                            <Setter TargetName="Time" Property="Visibility" Value="Collapsed" />
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding Source}" Value="">
+                            <Setter TargetName="Source" Property="Visibility" Value="Collapsed" />
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding IsDetail}" Value="True">
+                            <Setter TargetName="Text" Property="Foreground" Value="{StaticResource InkSoft}" />
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding IsProblem}" Value="True">
+                            <Setter TargetName="Back" Property="Background" Value="{StaticResource WarnSoft}" />
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding IsError}" Value="True">
+                            <Setter TargetName="Back" Property="Background" Value="{StaticResource DangerSoft}" />
+                        </DataTrigger>
+                        <Trigger Property="IsSelected" Value="True">
+                            <Setter TargetName="Back" Property="Background" Value="{StaticResource HostPale}" />
+                        </Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="Back" Property="BorderBrush" Value="{StaticResource HostLip}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="LogList" TargetType="ListBox">
+        <Setter Property="ItemContainerStyle" Value="{StaticResource LogEntry}" />
+        <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
+        <Setter Property="VirtualizingPanel.ScrollUnit" Value="Pixel" />
+        <Setter Property="VirtualizingPanel.VirtualizationMode" Value="Recycling" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ListBox">
+                    <ScrollViewer x:Name="Scroller" CanContentScroll="True" Style="{StaticResource SheetScroller}">
+                        <ItemsPresenter />
+                    </ScrollViewer>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>

@@ -23,6 +23,9 @@ internal abstract class SheetPage : UserControl
 
     public RoomNames Names { get; protected set; }
 
+    /// <summary>Uses the width and height of the window, for pages with a lot to read.</summary>
+    public bool IsWide { get; protected set; }
+
     /// <summary>The words in the corner of the room, or null.</summary>
     public string? Status { get; protected set; }
 

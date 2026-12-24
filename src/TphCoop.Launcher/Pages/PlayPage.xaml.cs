@@ -19,7 +19,7 @@ internal partial class PlayPage : SheetPage
         }
         else if (launcher.ShowsUpdate)
         {
-            ShowBanner(flow, $"Co-op {launcher.Bundle.Version} is ready", "You and your friend need the same version.", "Update", "Updating co-op");
+            ShowBanner(flow, $"Update to co-op {launcher.Bundle.Version}", "You and your friend need the same version.", "Update", "Updating co-op");
         }
         else if (isSteamMissing)
         {

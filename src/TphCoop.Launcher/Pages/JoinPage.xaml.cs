@@ -19,6 +19,7 @@ internal partial class JoinPage : SheetPage
         ShowUsualStatus(flow.Launcher, flow.IsSteamRunning);
         AddressField.Text = flow.Launcher.Memory.FriendAddress ?? "";
         _editor = new SettingsEditor(flow, null, PortField, PasswordField);
+        AddressField.LostKeyboardFocus += (_, _) => SplitAddress();
         AddressField.Changed += (_, _) => AddressField.Problem = null;
         Way.Visibility = flow.Launcher.IsSteamCopy ? Visibility.Visible : Visibility.Collapsed;
         Way.IsSteam = flow.Launcher.UsesSteam;
@@ -36,6 +37,7 @@ internal partial class JoinPage : SheetPage
 
     public override void Leave()
     {
+        SplitAddress();
         _editor.Save();
         _flow.Launcher.Memory.FriendAddress = AddressField.Text.Trim();
         _flow.Launcher.Memory.Save();
@@ -47,6 +49,17 @@ internal partial class JoinPage : SheetPage
         SteamPart.Visibility = Way.IsSteam ? Visibility.Visible : Visibility.Collapsed;
     }
 
+    /// <summary>Friends send the address with the port behind it.</summary>
+    private void SplitAddress()
+    {
+        if (FriendAddress.TrySplit(AddressField.Text, out var address, out var port))
+        {
+            AddressField.Text = address;
+            PortField.Text = port.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            _editor.OnEdited();
+        }
+    }
+
     private void Start()
     {
         if (Way.IsSteam)
@@ -55,6 +68,7 @@ internal partial class JoinPage : SheetPage
             return;
         }
 
+        SplitAddress();
         var isEmpty = AddressField.Text.Trim().Length == 0;
         AddressField.Problem = isEmpty ? "Enter your friend's address." : null;
         if (isEmpty)

@@ -27,6 +27,9 @@ internal sealed class CoopSettings
     /// <summary>Empty for none.</summary>
     public string Password { get; set; } = "";
 
+    /// <summary>The mod and the launcher write more into their logs.</summary>
+    public bool IsVerbose { get; set; }
+
     public static CoopSettings Load(string gameFolder)
     {
         var file = ConfigFile.Load(Path.Combine(gameFolder, RelativePath));
@@ -36,6 +39,7 @@ internal sealed class CoopSettings
             Name = file.Get("Player", "Name") ?? "",
             Port = TryReadPort(file.Get("Connection", "Port") ?? "", out var port) ? port : DirectIpTransport.DefaultPort,
             Password = file.Get("Connection", "Password") ?? "",
+            IsVerbose = bool.TryParse(file.Get("Logging", "Verbose"), out var verbose) && verbose,
         };
     }
 
@@ -48,6 +52,8 @@ internal sealed class CoopSettings
         var port = Port.ToString(CultureInfo.InvariantCulture);
         file.Set("Connection", "Port", port, "Filled in when you host or join by IP address.", Number, DirectIpTransport.DefaultPort.ToString(CultureInfo.InvariantCulture));
         file.Set("Connection", "Password", Password, PasswordNote, Text, "");
+        file.Set(
+            "Logging", "Verbose", IsVerbose ? "true" : "false", "Write more into coop.log: connections, messages and traffic. Only needed to find a problem.", Bool, "false");
         file.Save(path);
     }
 

@@ -33,9 +33,10 @@ public class ConfigTests : TestFolder
     [InlineData("名前", "#1")]
     public void Values_come_back_as_they_were(string name, string password)
     {
-        new CoopSettings { Name = name, Password = password, Port = 1234, SkipIntro = false }.Save(Root);
+        new CoopSettings { Name = name, Password = password, Port = 1234, SkipIntro = false, IsVerbose = true }.Save(Root);
         var settings = CoopSettings.Load(Root);
         Assert.Equal((name, password, 1234, false), (settings.Name, settings.Password, settings.Port, settings.SkipIntro));
+        Assert.True(settings.IsVerbose);
     }
 
     [Fact]

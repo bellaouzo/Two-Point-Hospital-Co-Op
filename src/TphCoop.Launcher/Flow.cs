@@ -41,6 +41,9 @@ internal sealed class Flow
 
     public bool IsSteamRunning { get; private set; }
 
+    /// <summary>The friend is connected right now, according to the mod's log.</summary>
+    public bool IsFriendConnected => _log.IsConnected;
+
     private Func<bool> IsSteamRunningNow { get; }
 
     /// <summary>Starts to follow the game and Steam.</summary>
@@ -113,7 +116,6 @@ internal sealed class Flow
         }
 
         _last = (mode, isBySteam);
-        _log = new CoopLog();
         _watcher = null;
         if (Launcher.FindRunningGame() != null)
         {
@@ -124,11 +126,13 @@ internal sealed class Flow
         try
         {
             var watcher = new StartWatcher(mode, DateTime.UtcNow, Launcher.Memory.StartSeconds, isBySteam);
+            LauncherLog.Info("Start", $"{mode}, {(isBySteam ? "Steam invite" : "no Steam invite")}, game started {(Launcher.IsSteamCopy ? "through Steam" : "directly")}");
             Launcher.StartGame(withCoop: mode != PlayMode.Solo);
             Watch(watcher);
         }
-        catch (Win32Exception)
+        catch (Win32Exception exception)
         {
+            LauncherLog.Problem("Start", $"Windows did not start the game: {exception.Message}");
             Show(new TroublePage(this, Trouble.ForStart(Launcher.IsSteamCopy)));
         }
     }
@@ -137,6 +141,8 @@ internal sealed class Flow
     internal void Watch(StartWatcher watcher)
     {
         _watcher = watcher;
+        _log = CoopLog.Of(Launcher.Game!.FolderPath, watcher.StartedUtc);
+        _log.Refresh();
         ShowHome();
     }
 
@@ -150,11 +156,18 @@ internal sealed class Flow
 
     public void OpenLogs()
     {
-        if (!Support.OpenLogs(Launcher.Game?.FolderPath))
+        if (Launcher.IsInstalled)
+        {
+            Open(Tab.Logs);
+        }
+        else if (!Support.OpenLogs(Launcher.Game?.FolderPath))
         {
             ShowStatus("There are no logs yet", needsAttention: true);
         }
     }
+
+    public void OpenLogFolder(LogKind kind) =>
+        Support.OpenFolder(System.IO.Path.GetDirectoryName(LogView.PathOf(kind, Launcher.Game!.FolderPath))!);
 
     public void Do(TroubleAction action)
     {
@@ -206,7 +219,7 @@ internal sealed class Flow
         }
 
         _window.UseTabs(Launcher.IsInstalled);
-        _window.Show(tab == Tab.Help ? new HelpPage(this) : new SettingsPage(this), tab);
+        _window.Show(tab == Tab.Help ? new HelpPage(this) : tab == Tab.Logs ? new LogsPage(this) : new SettingsPage(this), tab);
     }
 
     private SheetPage MakeHome()
@@ -271,10 +284,11 @@ internal sealed class Flow
         var game = Launcher.FindRunningGame();
 
         // These pages stay until the player leaves them. Only "The game is still open" is over once the game closes.
-        var mayChange = _window.Page is not (SettingsPage or HelpPage) && (_window.Page is not TroublePage || game == null);
+        var mayChange = _window.Page is not (SettingsPage or LogsPage or HelpPage) && (_window.Page is not TroublePage || game == null);
         if (_watcher == null && game != null && Launcher.IsInstalled)
         {
             _watcher = new StartWatcher(PlayMode.AlreadyOpen, DateTime.UtcNow, 0);
+            _log = new CoopLog();
         }
 
         if (_watcher != null)
@@ -296,13 +310,23 @@ internal sealed class Flow
 
     private void Follow(StartWatcher watcher, int? game, bool mayChange)
     {
-        var before = (watcher.Phase, watcher.IsCoopMissing, watcher.OffReason);
-        if (watcher.Mode is PlayMode.Host or PlayMode.Join && (watcher.Phase != StartPhase.Open || watcher.IsCoopMissing || game == null))
+        var before = (watcher.Phase, watcher.IsCoopMissing, watcher.OffReason, _log.IsConnected);
+        if (watcher.Mode is PlayMode.Host or PlayMode.Join)
         {
-            _log = CoopLog.Read(Launcher.Game!.FolderPath, watcher.StartedUtc);
+            _log.Refresh();
         }
 
         watcher.Update(DateTime.UtcNow, game != null, game != null && RunningGame.HasWindow(game.Value), _log);
+        if (before.Phase != watcher.Phase)
+        {
+            LauncherLog.Info("Game", $"{before.Phase} to {watcher.Phase} after {(DateTime.UtcNow - watcher.StartedUtc).TotalSeconds:0} seconds");
+        }
+
+        if (watcher.IsCoopMissing && !before.IsCoopMissing)
+        {
+            LauncherLog.Problem("Game", "Co-op did not start with the game");
+        }
+
         if (watcher.Phase is StartPhase.Closed or StartPhase.DidNotOpen)
         {
             _watcher = null;
@@ -331,7 +355,7 @@ internal sealed class Flow
         {
             ShowProgress(page);
         }
-        else if (before != (watcher.Phase, watcher.IsCoopMissing, watcher.OffReason) || _window.Page is not RunningPage)
+        else if (before != (watcher.Phase, watcher.IsCoopMissing, watcher.OffReason, _log.IsConnected) || _window.Page is not RunningPage)
         {
             ShowHome();
         }
@@ -352,6 +376,7 @@ internal sealed class Flow
         {
             var shortest = Task.Delay(s_shortestWork);
             await Task.Run(() => work(progress, cancel.Token));
+            LauncherLog.Info("Files", $"{title}: done");
             await shortest;
         }
         catch (OperationCanceledException)
@@ -361,6 +386,7 @@ internal sealed class Flow
         catch (InstallException exception)
         {
             trouble = Trouble.ForInstall(exception, isRemoving);
+            LauncherLog.Problem("Files", $"{title}: {exception.Problem}. {(exception.IsRestored ? "Nothing was changed" : "Not everything could be put back")}");
         }
         finally
         {

@@ -85,7 +85,7 @@ internal static class HealthCheck
             InstallState.Ready => new CheckLine(CheckStatus.Good, $"Co-op {version} is complete", $"All {install.List!.FileCount} files are in place."),
             InstallState.Damaged => new CheckLine(CheckStatus.Problem, $"Co-op {version} needs a repair", DescribeDamage(install) + " Choose Repair in Settings."),
             InstallState.UpdateAvailable => new CheckLine(
-                CheckStatus.Attention, $"Co-op {launcher.Bundle.Version} is ready", $"You have {version}. You and your friend need the same version."),
+                CheckStatus.Attention, $"There is an update to {launcher.Bundle.Version}", $"You have {version}. You and your friend need the same version."),
             InstallState.NewerInstalled => new CheckLine(
                 CheckStatus.Attention, "This launcher is too old", $"Co-op {version} was installed by a newer one. Use that launcher instead."),
             InstallState.OtherLoader => new CheckLine(

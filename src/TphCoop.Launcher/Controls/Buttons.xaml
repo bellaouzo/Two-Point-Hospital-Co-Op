@@ -183,6 +183,9 @@
                                    StrokeThickness="3" />
                     </Canvas>
                     <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Shape" Property="Fill" Value="{StaticResource HeaderTabHover}" />
+                        </Trigger>
                         <Trigger Property="IsKeyboardFocused" Value="True">
                             <Setter TargetName="Ring" Property="Stroke" Value="{StaticResource Paper}" />
                         </Trigger>

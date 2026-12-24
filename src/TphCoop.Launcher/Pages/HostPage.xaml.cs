@@ -26,6 +26,9 @@ internal partial class HostPage : SheetPage
             flow.Launcher.RememberWay(Way.IsSteam);
             ShowWay();
         };
+        CopyButton.Visibility = _address == null ? Visibility.Collapsed : Visibility.Visible;
+        CopyButton.Click += (_, _) =>
+            CopyButton.Content = _editor.Save() ? Support.CopyText(FriendAddress.Join(_address!, _editor.Settings.Port)) : "Fix the port first";
         BackButton.Click += (_, _) => flow.ShowHome();
         StartButton.Click += (_, _) =>
         {

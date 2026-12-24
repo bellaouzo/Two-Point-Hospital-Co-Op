@@ -23,7 +23,7 @@ internal sealed class BugReport(IReadOnlyList<string> logs, string facts, Scrubb
         "coop.log          what the co-op mod did in the last game\r\n" +
         "LogOutput.log     what the mod loader did in the last game\r\n" +
         "Player.log        what the game itself did in the last game\r\n" +
-        "launcher-errors.log   errors in the launcher itself\r\n\r\n" +
+        "launcher.log      what the launcher did\r\n\r\n" +
         "The launcher replaced your Windows name, player name, Steam numbers, internet addresses and co-op password.\r\n" +
         "A log can hold things it does not know, such as the name of a hospital. Have a look before you share it.\r\n";
 
@@ -73,7 +73,7 @@ internal sealed class BugReport(IReadOnlyList<string> logs, string facts, Scrubb
         }
 
         logs.Add(DefaultPlayerLog);
-        logs.Add(LauncherMemory.DefaultErrorLog);
+        logs.Add(LauncherLog.DefaultPath);
         return logs;
     }
 
@@ -160,6 +160,7 @@ internal sealed class BugReport(IReadOnlyList<string> logs, string facts, Scrubb
         if (settings != null)
         {
             Line("Setting SkipIntro", settings.SkipIntro);
+            Line("Setting Verbose", settings.IsVerbose);
             Line("Setting Port", settings.Port);
             Line("Setting Name", settings.Name.Length > 0 ? "set" : "empty");
             Line("Setting Password", settings.Password.Length > 0 ? "set" : "empty");

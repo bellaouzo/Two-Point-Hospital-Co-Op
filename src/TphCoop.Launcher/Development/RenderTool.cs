@@ -180,6 +180,10 @@ internal sealed class RenderTool
         var join = new JoinPage(_flow);
         _flow.Show(join);
         await Save("09 Join by IP address");
+        join.AddressField.Text = "192.168.1.20:7000";
+        join.Leave();
+        Check(join.AddressField.Text == "192.168.1.20" && join.PortField.Text == "7000", "The address was not taken apart.");
+        join.PortField.Text = "28018";
         join.AddressField.Problem = "Enter your friend's address.";
         join.PortField.Problem = "A number from 1 to 65535";
         await Save("x Join with mistakes");
@@ -209,6 +213,11 @@ internal sealed class RenderTool
         join.Update(now, true, true, CoopLog.Parse(Menu));
         _flow.Watch(join);
         await Save("x Game running, joining");
+        MakeLogs();
+        start = new StartWatcher(PlayMode.Host, now.AddMinutes(-1), 35, isBySteam: true);
+        start.Update(now, true, true, CoopLog.Parse(Menu));
+        _flow.Watch(start);
+        await Save("20 Connected");
         var missing = new StartWatcher(PlayMode.Join, now, 35);
         missing.Update(now, true, true, new CoopLog());
         missing.Update(now.AddMinutes(1), true, true, new CoopLog());
@@ -229,6 +238,28 @@ internal sealed class RenderTool
         await Save("x Refused");
     }
 
+    private void MakeLogs()
+    {
+        var text = new StringBuilder();
+        void Line(string role, string level, string system, string message) =>
+            text.Append(Core.Diagnostics.LogLine.Format(DateTime.UtcNow, role, level, system, message)).Append('\n');
+        Line("solo", "Info", "Startup", "Two Point Hospital Co-op 0.1.0, build cd002158");
+        Line("solo", "Info", "Startup", "Verbose logging is on");
+        Line("solo", "Debug", "Startup", "Settings: skip intro True, port 28018, name set, password empty");
+        Line("solo", "Info", "Startup", "The start took 11.8 seconds");
+        Line("solo", "Info", "Startup", "Main menu reached");
+        Line("host", "Info", "Session", "Waiting for a player");
+        Line("host", "Debug", "Traffic", "Connection open");
+        Line("host", "Debug", "Traffic", "Received Hello, 180 bytes");
+        Line("host", "Warning", "Session", "Bad data: This line only shows what a warning looks like");
+        Line("host", "Error", "General", "SomePatch failed: System.InvalidOperationException: This only shows an error\n  at TphCoop.Plugin.SomePatch.Postfix ()");
+        Line("host", "Info", "Session", "Joined, session 6c6d9889");
+        Line("host", "Info", "Snapshot", "Hospital 901: 347 KB in 193 ms, career: 36 KB in 19 ms");
+        Line("host", "Debug", "Traffic", "Last 10 seconds: sent Main 2 (14 bytes), Movement 20 (100 bytes), Bulk 7 (391220 bytes). Received Movement 20 (100 bytes)");
+        Line("host", "Info", "Sharing", "The friend is in the hospital");
+        File.WriteAllText(Path.Combine(_game, CoopLog.RelativePath), text.ToString());
+    }
+
     private async Task RenderSettings(LauncherModel launcher)
     {
         _window.Show(new SettingsPage(_flow), Tab.Settings);
@@ -239,6 +270,23 @@ internal sealed class RenderTool
         _flow.AskToRemove();
         await Save("15 Remove co-op");
         _window.CloseDialog();
+        _flow.Do(TroubleAction.OpenLogs);
+        await Save("21 Logs");
+        var logs = (LogsPage)_window.Page!;
+        File.AppendAllText(
+            Path.Combine(_game, CoopLog.RelativePath), Core.Diagnostics.LogLine.Format(DateTime.UtcNow, "host", "Info", "Session", "A line that came later") + "\n");
+        await Task.Delay(1100);
+        await Save("x Logs, a new line");
+        logs.VerboseSwitch.IsChecked = true;
+        Check(CoopSettings.Load(_game).IsVerbose, "The switch did not save.");
+        logs.VerboseSwitch.IsChecked = false;
+        Check(!CoopSettings.Load(_game).IsVerbose, "The switch did not save.");
+        logs.FilterButton.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+        Check(logs.List.Items.Count == 2, "The filter does not show the two problems.");
+        await Save("x Logs, only problems");
+        logs.Show(LogKind.Loader);
+        await Save("x Logs, nothing yet");
+        File.Delete(Path.Combine(_game, CoopLog.RelativePath));
         _flow.Do(TroubleAction.OpenHelp);
         await Save("16 Help");
         await ((HelpPage)_window.Page!).MakeReport(_output);
@@ -260,6 +308,14 @@ internal sealed class RenderTool
         launcher.Refresh();
         _flow.ShowHome();
         await Save("13 Update available");
+    }
+
+    private static void Check(bool isRight, string problem)
+    {
+        if (!isRight)
+        {
+            throw new InvalidOperationException(problem);
+        }
     }
 
     private async Task Save(string name)

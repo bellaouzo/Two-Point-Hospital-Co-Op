@@ -32,9 +32,6 @@ internal sealed class LauncherMemory
     public static string DefaultPath =>
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "TphCoop", "launcher.json");
 
-    /// <summary>What went wrong inside the launcher itself.</summary>
-    public static string DefaultErrorLog => Path.Combine(Path.GetDirectoryName(DefaultPath)!, "launcher-errors.log");
-
     /// <summary>A missing or damaged file gives a fresh start.</summary>
     public static LauncherMemory Load(string path)
     {

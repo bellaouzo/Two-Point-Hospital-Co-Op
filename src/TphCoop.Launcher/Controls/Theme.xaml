@@ -7,6 +7,7 @@
     <SolidColorBrush x:Key="MistLip" Color="#C6DFE1" />
     <SolidColorBrush x:Key="Header" Color="#0B5F74" />
     <SolidColorBrush x:Key="HeaderTab" Color="#1A7489" />
+    <SolidColorBrush x:Key="HeaderTabHover" Color="#1F7D93" />
     <SolidColorBrush x:Key="Line" Color="#6E949C" />
     <SolidColorBrush x:Key="Host" Color="#12A9C6" />
     <SolidColorBrush x:Key="HostLip" Color="#0D7F96" />

@@ -20,6 +20,17 @@ Approved on 2026-12-24 (card M1.12). Cards M1.13 to M1.15 build it.
 
 Port 7777, the version numbers, the folder, the address, the player name and "14 files" are placeholders.
 
+## Changed after the approval
+
+The pictures in `screens/` show the design from 2026-12-24. The launcher itself has moved on:
+
+- A *Logs* tab. It uses a wide sheet that covers the room, because logs are long. The switch for verbose logging is there.
+- *Host* has a link that copies the address and port, and *Join* takes both in one box.
+- *Game running* shows when the friend is connected, and then both people stand in the room.
+- *Settings* has a button that opens the game folder. "Look for updates" is now "Show a notice when co-op can be updated", because the launcher never goes online.
+
+`TphCoop.Launcher.exe --render <output> <work>` (Debug build) makes pictures of every page as it is now.
+
 ## Not drawn
 
 - Each refusal reason from the handshake (M1.2) needs its own text in the layout of *12 Could not connect*.

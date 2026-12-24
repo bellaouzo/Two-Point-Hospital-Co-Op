@@ -3,9 +3,9 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:c="clr-namespace:TphCoop.Launcher.Controls"
              xmlns:p="clr-namespace:TphCoop.Launcher.Pages">
-    <c:Stack Margin="28" Gap="16">
+    <c:Stack Margin="28,21,28,24" Gap="14">
         <DockPanel>
-            <Button x:Name="BackButton" Margin="0,0,14,0" Style="{StaticResource Button.Back}" />
+            <Button x:Name="BackButton" Margin="0,0,14,0" IsCancel="True" Style="{StaticResource Button.Back}" />
             <TextBlock VerticalAlignment="Center" Style="{StaticResource Text.Title}" Text="Join a friend" />
         </DockPanel>
         <c:ConnectBy x:Name="Way" AutomationProperties.Name="How you join" />
@@ -35,11 +35,11 @@
                     <ColumnDefinition />
                     <ColumnDefinition Width="136" />
                 </Grid.ColumnDefinitions>
-                <c:Field x:Name="AddressField" Label="Your friend's address" MaxLength="253" />
+                <c:Field x:Name="AddressField" Hint="Like 192.168.1.20" Label="Your friend's address" MaxLength="253" />
                 <c:Field x:Name="PortField" Grid.Column="1" Margin="16,0,0,0" Label="Port" MaxLength="5" />
             </Grid>
-            <c:Field x:Name="PasswordField" IsSecret="True" Label="Password" />
-            <TextBlock Style="{StaticResource Text.Soft}" Text="Your friend's Host screen shows what to enter here." />
+            <c:Field x:Name="PasswordField" IsSecret="True" Label="Password (if your friend set one)" />
+            <TextBlock Style="{StaticResource Text.Soft}" Text="Your friend can copy the address and port on their Host page. Paste both into the first box." />
         </c:Stack>
         <Button x:Name="StartButton" Content="Start the game" IsDefault="True" Style="{StaticResource Button.Primary}" />
     </c:Stack>

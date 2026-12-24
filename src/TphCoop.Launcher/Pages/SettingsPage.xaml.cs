@@ -13,6 +13,7 @@ internal partial class SettingsPage : SheetPage
         InitializeComponent();
         Status = "Changes are saved as you make them";
         FolderText.Text = flow.Launcher.Game!.FolderPath;
+        NameField.Hint = flow.Launcher.IsSteamCopy ? "Your Steam name" : "Player";
         _editor = new SettingsEditor(flow, NameField, PortField, PasswordField);
         _editor.Failed += reason => flow.ShowStatus($"Not saved. {reason}", needsAttention: true);
         SkipIntroSwitch.IsChecked = _editor.Settings.SkipIntro;
@@ -29,6 +30,7 @@ internal partial class SettingsPage : SheetPage
             memory.IsUpdateCheckOff = !isOn;
             memory.Save();
         });
+        OpenButton.Click += (_, _) => Support.OpenFolder(flow.Launcher.Game.FolderPath);
         ChangeButton.Click += (_, _) => flow.ChooseFolder();
         RepairButton.Click += (_, _) => flow.Install("Repairing co-op");
         RemoveButton.Click += (_, _) => flow.AskToRemove();

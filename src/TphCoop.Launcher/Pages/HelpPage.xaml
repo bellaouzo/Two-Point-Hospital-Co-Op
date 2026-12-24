@@ -3,7 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:c="clr-namespace:TphCoop.Launcher.Controls"
              xmlns:p="clr-namespace:TphCoop.Launcher.Pages">
-    <c:Stack Margin="28" Gap="16">
+    <c:Stack Margin="28,24,28,28" Gap="16">
         <TextBlock x:Name="TitleText" Style="{StaticResource Text.Title}" />
         <c:Stack x:Name="Checks" Gap="16" />
         <Rectangle Height="2" Fill="{StaticResource Mist}" />

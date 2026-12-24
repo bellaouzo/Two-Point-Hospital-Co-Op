@@ -1,4 +1,3 @@
-using System.Runtime.InteropServices;
 using System.Windows;
 using TphCoop.Launcher.Controls;
 using TphCoop.Launcher.Logic;
@@ -36,6 +35,18 @@ internal partial class RunningPage : SheetPage
             return;
         }
 
+        if (flow.IsFriendConnected)
+        {
+            Scene = "together";
+            Status = "Connected with your friend";
+            TitleText.Text = "You are connected";
+            NextNotice.Kind = NoticeKind.Done;
+            NextNotice.Message = watcher.Mode == PlayMode.Host
+                ? "Your friend is in your hospital whenever it is open."
+                : "You are in your friend's hospital whenever it is open.";
+            return;
+        }
+
         NextNotice.Message = watcher.Mode switch
         {
             PlayMode.Host when watcher.IsBySteam =>
@@ -46,19 +57,6 @@ internal partial class RunningPage : SheetPage
             _ => null,
         };
         CopyButton.Visibility = watcher is { Mode: PlayMode.Join, IsBySteam: false } && address.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
-        CopyButton.Click += (_, _) => Copy(address);
-    }
-
-    private void Copy(string address)
-    {
-        try
-        {
-            Clipboard.SetText(address);
-            CopyButton.Content = "Copied";
-        }
-        catch (COMException)
-        {
-            CopyButton.Content = "Not copied. Another program uses the clipboard.";
-        }
+        CopyButton.Click += (_, _) => CopyButton.Content = Support.CopyText(address);
     }
 }

@@ -17,6 +17,7 @@ internal enum Tab
     /// <summary>The first tab: Install or Play.</summary>
     Home,
     Settings,
+    Logs,
     Help,
 }
 
@@ -24,6 +25,7 @@ internal enum Tab
 internal partial class MainWindow : Window
 {
     private const double SceneWidth = 960, SceneHeight = 600;
+    private const double SheetWidth = 488, WidestSheet = 1100;
     private const double StatusNeedsWidth = 900;
     private const int WindowStyleIndex = -16, MaximizeBox = 0x10000;
 
@@ -58,12 +60,12 @@ internal partial class MainWindow : Window
     /// <summary>Tabs do nothing while files are being changed.</summary>
     public bool AreTabsLocked { get; set; }
 
-    /// <summary>Before co-op is installed there is an Install tab, and after that Play and Settings.</summary>
+    /// <summary>Before co-op is installed there is an Install tab, and after that Play, Settings and Logs.</summary>
     public void UseTabs(bool isInstalled)
     {
         _isChangingTabs = true;
         InstallTab.Visibility = isInstalled ? Visibility.Collapsed : Visibility.Visible;
-        PlayTab.Visibility = SettingsTab.Visibility = isInstalled ? Visibility.Visible : Visibility.Collapsed;
+        PlayTab.Visibility = SettingsTab.Visibility = LogsTab.Visibility = isInstalled ? Visibility.Visible : Visibility.Collapsed;
         _isChangingTabs = false;
     }
 
@@ -156,6 +158,7 @@ internal partial class MainWindow : Window
         Tabs.SelectedItem = tab switch
         {
             Tab.Settings => SettingsTab,
+            Tab.Logs => LogsTab,
             Tab.Help => HelpTab,
             _ => PlayTab.Visibility == Visibility.Visible ? PlayTab : InstallTab,
         };
@@ -184,7 +187,8 @@ internal partial class MainWindow : Window
     {
         if (!AreTabsLocked)
         {
-            TabChosen?.Invoke(Tabs.SelectedItem == SettingsTab ? Tab.Settings : Tabs.SelectedItem == HelpTab ? Tab.Help : Tab.Home);
+            TabChosen?.Invoke(
+                Tabs.SelectedItem == SettingsTab ? Tab.Settings : Tabs.SelectedItem == LogsTab ? Tab.Logs : Tabs.SelectedItem == HelpTab ? Tab.Help : Tab.Home);
         }
     }
 
@@ -209,7 +213,18 @@ internal partial class MainWindow : Window
     {
         var scale = Math.Max(1, Math.Max(Root.ActualWidth / SceneWidth, Root.ActualHeight / SceneHeight));
         Room.RenderTransform = new MatrixTransform(scale, 0, 0, scale, Root.ActualWidth - (SceneWidth * scale), 0);
-        var hasRoom = Root.ActualWidth >= StatusNeedsWidth && StatusText.Text.Length > 0 && DialogHost.Visibility != Visibility.Visible;
+
+        // A wide sheet covers the room and is as high as the window. The other ones are as high as what is on them.
+        var isWide = _page is { IsWide: true };
+        Sheet.Width = isWide ? Math.Min(Root.ActualWidth - 48, WidestSheet) : SheetWidth;
+        if (_page != null)
+        {
+            _page.Height = isWide ? Math.Max(360, Root.ActualHeight - 80) : double.NaN;
+        }
+
+        // The tabs need the space in a small window.
+        HeaderTitle.Visibility = Root.ActualWidth >= StatusNeedsWidth ? Visibility.Visible : Visibility.Collapsed;
+        var hasRoom = !isWide && Root.ActualWidth >= StatusNeedsWidth && StatusText.Text.Length > 0 && DialogHost.Visibility != Visibility.Visible;
         StatusPill.Visibility = hasRoom ? Visibility.Visible : Visibility.Collapsed;
         StatusPill.MaxWidth = Math.Max(0, Root.ActualWidth - 536 - 16);
     }

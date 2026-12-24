@@ -1,8 +1,8 @@
 using System;
-using System.IO;
 using System.Threading;
 using System.Windows;
 using System.Windows.Threading;
+using TphCoop.Core;
 using TphCoop.Launcher.Logic;
 
 namespace TphCoop.Launcher;
@@ -35,6 +35,9 @@ internal partial class App : Application
 
         var launcher = new LauncherModel(Bundle.Load(), Steam.FromRegistry(), LauncherMemory.Load(LauncherMemory.DefaultPath));
         launcher.Refresh();
+        LauncherLog.Open(LauncherLog.DefaultPath);
+        LauncherLog.IsVerbose = launcher.IsInstalled && CoopSettings.Load(launcher.Game!.FolderPath).IsVerbose;
+        LauncherLog.Info("Launcher", $"Launcher {ModInfo.Version} opened. {Describe(launcher)}");
         var window = new MainWindow();
         var flow = new Flow(window, launcher);
         MainWindow = window;
@@ -43,18 +46,13 @@ internal partial class App : Application
         flow.Begin();
     }
 
+    private static string Describe(LauncherModel launcher) =>
+        launcher.Game == null ? "No game found"
+        : $"Game {launcher.Game.Version}, {launcher.Game.Problem}, {(launcher.IsSteamCopy ? "through Steam" : "not through Steam")}. Co-op: {launcher.Install?.State}";
+
     private void OnError(object sender, DispatcherUnhandledExceptionEventArgs e)
     {
-        try
-        {
-            Directory.CreateDirectory(Path.GetDirectoryName(LauncherMemory.DefaultErrorLog)!);
-            File.AppendAllText(LauncherMemory.DefaultErrorLog, $"{DateTime.UtcNow:s}Z {e.Exception}\r\n\r\n");
-        }
-        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
-        {
-            // The message below still says what happened.
-        }
-
+        LauncherLog.Problem("Launcher", e.Exception.ToString());
         MessageBox.Show($"Something went wrong in the launcher: {e.Exception.Message}\n\nA bug report on the Help page has the details.", "Two Point Hospital Co-op");
         e.Handled = MainWindow is { IsLoaded: true };
         if (!e.Handled)

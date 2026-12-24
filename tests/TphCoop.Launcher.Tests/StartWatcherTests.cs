@@ -125,12 +125,42 @@ public class StartWatcherTests : TestFolder
     [Fact]
     public void An_old_log_does_not_count()
     {
-        var path = Write(CoopLog.RelativePath, s_menu);
+        var path = Write(CoopLog.RelativePath, s_menu + "\n");
         File.SetLastWriteTimeUtc(path, s_start.AddMinutes(-1));
-        Assert.False(CoopLog.Read(Root, s_start).IsCoopOn);
+        Assert.False(Read().IsCoopOn);
         File.SetLastWriteTimeUtc(path, s_start.AddMinutes(1));
         using var game = new FileStream(path, FileMode.Open, FileAccess.Write, FileShare.ReadWrite);
-        Assert.True(CoopLog.Read(Root, s_start).HasMenu);
+        Assert.True(Read().HasMenu);
+    }
+
+    [Fact]
+    public void Knows_whether_the_friend_is_connected()
+    {
+        var joined = Line("Session", "Joined, session 12345678");
+        Assert.True(Log(Line("Session", "Waiting for a player"), joined, Line("Session", "Bad data: x")).IsConnected);
+        Assert.False(Log(joined, Line("Session", "Ended (OtherLeft): Your friend left.")).IsConnected);
+        Assert.False(Log(joined, Line("Session", "Session closed")).IsConnected);
+    }
+
+    [Fact]
+    public void A_second_start_begins_with_an_empty_log()
+    {
+        var path = Write(CoopLog.RelativePath, s_menu + "\n" + Line("Session", "Joined, session 12345678") + "\n");
+        var log = CoopLog.Of(Root, DateTime.UtcNow.AddMinutes(-1));
+        log.Refresh();
+        Assert.True(log.HasMenu && log.IsConnected);
+
+        File.WriteAllText(path, Line("Startup", "Hello") + "\n");
+        log.Refresh();
+        Assert.True(log.IsCoopOn);
+        Assert.False(log.HasMenu || log.IsConnected);
+    }
+
+    private CoopLog Read()
+    {
+        var log = CoopLog.Of(Root, s_start);
+        log.Refresh();
+        return log;
     }
 
     [Fact]

@@ -30,9 +30,10 @@
                 <c:FolderTab x:Name="InstallTab" Header="Install" IconName="download" TabWidth="142" />
                 <c:FolderTab x:Name="PlayTab" Header="Play" IconName="play" TabWidth="126" />
                 <c:FolderTab x:Name="SettingsTab" Header="Settings" IconName="settings" TabWidth="162" />
+                <c:FolderTab x:Name="LogsTab" Header="Logs" IconName="report" TabWidth="128" />
                 <c:FolderTab x:Name="HelpTab" Header="Help" IconName="help" TabWidth="126" />
             </TabControl>
-            <TextBlock Margin="0,18,132,0" HorizontalAlignment="Right" VerticalAlignment="Top" FontWeight="Bold" Foreground="{StaticResource Paper}"
+            <TextBlock x:Name="HeaderTitle" Margin="0,18,132,0" HorizontalAlignment="Right" VerticalAlignment="Top" FontWeight="Bold" Foreground="{StaticResource Paper}"
                        Style="{StaticResource Text.Small}" Text="Two Point Hospital Co-op" />
             <c:Art Width="32" Height="32" Margin="0,12,92,0" HorizontalAlignment="Right" VerticalAlignment="Top" Source="{StaticResource Mark}" />
             <Button Margin="0,10,44,0" HorizontalAlignment="Right" VerticalAlignment="Top" AutomationProperties.Name="Minimise" Click="OnMinimise"

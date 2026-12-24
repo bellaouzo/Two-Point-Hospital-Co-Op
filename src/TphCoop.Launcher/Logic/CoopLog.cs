@@ -1,6 +1,5 @@
 using System;
 using System.IO;
-using System.Text;
 using System.Text.RegularExpressions;
 
 namespace TphCoop.Launcher.Logic;
@@ -14,6 +13,10 @@ internal sealed class CoopLog
 
     private static readonly Regex s_line = new(@"^\d{4}-\d\d-\d\dT[\d:.]+Z +\S+ +(?<level>\w+) +\[(?<system>\w+)\] (?<text>.*)$");
     private static readonly Regex s_end = new(@"^Ended \((?<reason>\w+)\): (?<text>.*)$");
+
+    private string _path = "";
+    private DateTime _startedUtc;
+    private LogTail? _tail;
 
     /// <summary>The mod runs, so the switch worked.</summary>
     public bool IsCoopOn { get; private set; }
@@ -29,42 +32,58 @@ internal sealed class CoopLog
     /// <summary>True when nobody answered. The other reasons come with a text that says enough.</summary>
     public bool HadNoAnswer { get; private set; }
 
-    /// <summary>Reads the log. One from an earlier start counts as empty.</summary>
-    public static CoopLog Read(string gameFolder, DateTime startedUtc)
+    /// <summary>The two players are connected right now.</summary>
+    public bool IsConnected { get; private set; }
+
+    /// <summary>Follows the log of one start. One from an earlier start counts as empty.</summary>
+    public static CoopLog Of(string gameFolder, DateTime startedUtc)
+    {
+        var path = Path.Combine(gameFolder, RelativePath);
+        return new CoopLog { _path = path, _startedUtc = startedUtc, _tail = new LogTail(path, MaxLength) };
+    }
+
+    /// <summary>Takes in what is new since the last time.</summary>
+    public void Refresh()
     {
         try
         {
-            var path = Path.Combine(gameFolder, RelativePath);
-            if (!File.Exists(path) || File.GetLastWriteTimeUtc(path) < startedUtc)
+            if (_tail != null && File.Exists(_path) && File.GetLastWriteTimeUtc(_path) >= _startedUtc)
             {
-                return new CoopLog();
-            }
+                var text = _tail.Read();
+                if (_tail.IsNewFile)
+                {
+                    // Steam can start the game a second time, and then the log starts over as well.
+                    IsCoopOn = HasMenu = HadNoAnswer = IsConnected = false;
+                    OffReason = JoinProblem = null;
+                }
 
-            using var file = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
-            file.Seek(Math.Max(0, file.Length - MaxLength), SeekOrigin.Begin);
-            using var reader = new StreamReader(file, Encoding.UTF8);
-            return Parse(reader.ReadToEnd());
+                Add(text);
+            }
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
-            return new CoopLog();
+            // The next look may work.
         }
     }
 
     internal static CoopLog Parse(string text)
     {
         var log = new CoopLog();
+        log.Add(text);
+        return log;
+    }
+
+    private void Add(string text)
+    {
         foreach (var line in text.Split('\n'))
         {
             var match = s_line.Match(line.TrimEnd('\r'));
             if (match.Success)
             {
-                log.IsCoopOn = true;
-                log.Follow(match.Groups["level"].Value, match.Groups["system"].Value, match.Groups["text"].Value);
+                IsCoopOn = true;
+                Follow(match.Groups["level"].Value, match.Groups["system"].Value, match.Groups["text"].Value);
             }
         }
-
-        return log;
     }
 
     private void Follow(string level, string system, string text)
@@ -77,13 +96,15 @@ internal sealed class CoopLog
         else if (system == "Session")
         {
             var end = s_end.Match(text);
+            var isJoined = text.StartsWith("Joined", StringComparison.Ordinal);
+            IsConnected = isJoined || (IsConnected && !end.Success && text is not ("Session closed" or "Connecting" or "Waiting for a player"));
             var reason = end.Success ? end.Groups["reason"].Value : "";
             if (reason is "NoAnswer" or "Refused" or "JoinStopped")
             {
                 JoinProblem = end.Groups["text"].Value;
                 HadNoAnswer = reason == "NoAnswer";
             }
-            else if (end.Success || text == "Connecting" || text.StartsWith("Joined", StringComparison.Ordinal))
+            else if (end.Success || text == "Connecting" || isJoined)
             {
                 JoinProblem = null;
                 HadNoAnswer = false;

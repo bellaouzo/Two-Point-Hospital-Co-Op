@@ -1,0 +1,48 @@
+<p:SheetPage x:Class="TphCoop.Launcher.Pages.LogsPage" x:ClassModifier="internal"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:TphCoop.Launcher.Controls"
+             xmlns:p="clr-namespace:TphCoop.Launcher.Pages">
+    <Grid Margin="28,20,28,22">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <DockPanel>
+            <Border Width="470" Padding="4" Background="{StaticResource MistLip}" CornerRadius="16" DockPanel.Dock="Right">
+                <c:Stack x:Name="Kinds" AutomationProperties.Name="Which log" Gap="4" IsRow="True" KeyboardNavigation.DirectionalNavigation="Contained"
+                         KeyboardNavigation.TabNavigation="Once">
+                    <RadioButton Content="Co-op" IsChecked="True" Style="{StaticResource Segment}" />
+                    <RadioButton Content="Launcher" Style="{StaticResource Segment}" />
+                    <RadioButton Content="Mod loader" Style="{StaticResource Segment}" />
+                    <RadioButton Content="Game" Style="{StaticResource Segment}" />
+                </c:Stack>
+            </Border>
+            <TextBlock VerticalAlignment="Center" Style="{StaticResource Text.Title}" Text="Logs" />
+        </DockPanel>
+        <DockPanel Grid.Row="1" Margin="0,8,0,4">
+            <Button x:Name="FilterButton" DockPanel.Dock="Right" Style="{StaticResource Button.Link}" />
+            <TextBlock x:Name="AboutText" VerticalAlignment="Center" Style="{StaticResource Text.SmallSoft}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
+        </DockPanel>
+        <Border Grid.Row="2" Padding="6,8" Background="{StaticResource Mist}" CornerRadius="14">
+            <Grid>
+                <ListBox x:Name="List" AutomationProperties.Name="Log" SelectionMode="Extended" Style="{StaticResource LogList}" />
+                <TextBlock x:Name="EmptyText" MaxWidth="420" HorizontalAlignment="Center" VerticalAlignment="Center" Style="{StaticResource Text.Soft}"
+                           TextAlignment="Center" />
+            </Grid>
+        </Border>
+        <DockPanel Grid.Row="3" Margin="0,14,0,0">
+            <c:Stack Width="290" Margin="24,0,0,0" VerticalAlignment="Center" DockPanel.Dock="Right" Gap="10" IsRow="True">
+                <Button x:Name="CopyButton" Content="Copy" Style="{StaticResource Button.Secondary}" />
+                <Button x:Name="FolderButton" Content="Open folder" Style="{StaticResource Button.Secondary}" />
+            </c:Stack>
+            <StackPanel VerticalAlignment="Center">
+                <CheckBox x:Name="VerboseSwitch" MaxWidth="400" HorizontalAlignment="Left" Content="Verbose logging" Style="{StaticResource Switch}" />
+                <TextBlock x:Name="VerboseText" Style="{StaticResource Text.Detail}"
+                           Text="Writes down much more, to find a problem. Counts from the next start of the game." />
+            </StackPanel>
+        </DockPanel>
+    </Grid>
+</p:SheetPage>

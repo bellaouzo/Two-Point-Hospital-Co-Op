@@ -3,9 +3,9 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:c="clr-namespace:TphCoop.Launcher.Controls"
              xmlns:p="clr-namespace:TphCoop.Launcher.Pages">
-    <c:Stack Margin="28,22,28,24" Gap="14">
+    <c:Stack Margin="28,21,28,24" Gap="14">
         <DockPanel>
-            <Button x:Name="BackButton" Margin="0,0,14,0" Style="{StaticResource Button.Back}" />
+            <Button x:Name="BackButton" Margin="0,0,14,0" IsCancel="True" Style="{StaticResource Button.Back}" />
             <TextBlock VerticalAlignment="Center" Style="{StaticResource Text.Title}" Text="Host" />
         </DockPanel>
         <c:Stack x:Name="WayPart" Gap="8">
@@ -18,6 +18,7 @@
                 <c:Field x:Name="PasswordField" IsSecret="True" Label="Password (optional)" />
             </c:Stack>
             <c:Notice x:Name="AddressNotice" />
+            <Button x:Name="CopyButton" Content="Copy address and port for your friend" Style="{StaticResource Button.Link}" />
         </c:Stack>
         <TextBlock x:Name="NextText" Style="{StaticResource Text.Soft}" />
         <Button x:Name="StartButton" Content="Start the game" IsDefault="True" Style="{StaticResource Button.Primary}" />

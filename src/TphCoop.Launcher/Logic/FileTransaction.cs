@@ -24,6 +24,7 @@ internal sealed class FileTransaction(string gameFolder)
         }
 
         File.WriteAllBytes(path, content);
+        LauncherLog.Detail("Files", $"Wrote {relative}, {content.Length} bytes");
     }
 
     public void Delete(string relative)
@@ -33,6 +34,7 @@ internal sealed class FileTransaction(string gameFolder)
         {
             Remember(path);
             File.Delete(path);
+            LauncherLog.Detail("Files", $"Deleted {relative}");
         }
     }
 
