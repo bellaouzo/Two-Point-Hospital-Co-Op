@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="24" height="24" viewBox="0 0 24 24">
+  <title>close</title>
+  <g id="Layer_1" data-name="Layer 1">
+    <g id="close">
+      <line x1="6" y1="6" x2="18" y2="18" fill="none" stroke="#0e3f4c" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+      <line x1="18" y1="6" x2="6" y2="18" fill="none" stroke="#0e3f4c" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </g>
+</svg>

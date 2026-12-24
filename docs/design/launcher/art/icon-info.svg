@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="24" height="24" viewBox="0 0 24 24">
+  <title>info</title>
+  <g id="Layer_1" data-name="Layer 1">
+    <g id="info">
+      <path d="M3.2 12 C3.2 8.856 4.877 5.951 7.6 4.379 C10.323 2.807 13.677 2.807 16.4 4.379 C19.123 5.951 20.8 8.856 20.8 12 C20.8 15.144 19.123 18.049 16.4 19.621 C13.677 21.193 10.323 21.193 7.6 19.621 C4.877 18.049 3.2 15.144 3.2 12 Z" fill="none" stroke="#0e3f4c" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+      <line x1="12" y1="11.5" x2="12" y2="16" fill="none" stroke="#0e3f4c" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="12" cy="8" r="1.5" fill="#0e3f4c"/>
+    </g>
+  </g>
+</svg>

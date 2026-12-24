@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="48" height="80" viewBox="0 0 48 80">
+  <title>HostPortrait</title>
+  <g id="Layer_1" data-name="Layer 1">
+    <g id="Host">
+      <path d="M10 80 L10 54 C10 44.667 14.667 40 24 40 C33.333 40 38 44.667 38 54 L38 80 Z" fill="#12a9c6"/>
+      <path d="M28 80 L28 41 C34.667 42.333 38 46.667 38 54 L38 80 Z" fill="#0f8ea6"/>
+      <polygon points="18,40 30,40 24,51" fill="#ffffff"/>
+      <path d="M11 27 C11 19.54 16.82 13.5 24 13.5 C31.18 13.5 37 19.54 37 27 C37 34.46 31.18 40.5 24 40.5 C16.82 40.5 11 34.46 11 27 Z" fill="#b97a50"/>
+      <path d="M10 29 C7 8 41 8 38 29 C35 20 26 20 21 19 C16 20 12 23 10 29 Z" fill="#3b2419"/>
+      <path d="M19 9 C19 5.96 21.69 3.5 25 3.5 C28.31 3.5 31 5.96 31 9 C31 12.04 28.31 14.5 25 14.5 C21.69 14.5 19 12.04 19 9 Z" fill="#3b2419"/>
+      <path d="M17.2 28 C17.2 26.73 18.01 25.7 19 25.7 C19.99 25.7 20.8 26.73 20.8 28 C20.8 29.27 19.99 30.3 19 30.3 C18.01 30.3 17.2 29.27 17.2 28 Z" fill="#1d2b33"/>
+      <path d="M27.2 28 C27.2 26.73 28.01 25.7 29 25.7 C29.99 25.7 30.8 26.73 30.8 28 C30.8 29.27 29.99 30.3 29 30.3 C28.01 30.3 27.2 29.27 27.2 28 Z" fill="#1d2b33"/>
+      <path d="M20 33.5 C22.667 35.833 25.333 35.833 28 33.5" fill="none" stroke="#7a3b25" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </g>
+</svg>

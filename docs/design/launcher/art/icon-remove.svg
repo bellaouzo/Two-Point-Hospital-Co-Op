@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="24" height="24" viewBox="0 0 24 24">
+  <title>remove</title>
+  <g id="Layer_1" data-name="Layer 1">
+    <g id="remove">
+      <line x1="4" y1="6.5" x2="20" y2="6.5" fill="none" stroke="#0e3f4c" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+      <polyline points="9,6 9,3.5 15,3.5 15,6" fill="none" stroke="#0e3f4c" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+      <polyline points="6,7 7,20.5 17,20.5 18,7" fill="none" stroke="#0e3f4c" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </g>
+</svg>

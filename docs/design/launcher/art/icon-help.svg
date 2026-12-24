@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="24" height="24" viewBox="0 0 24 24">
+  <title>help</title>
+  <g id="Layer_1" data-name="Layer 1">
+    <g id="help">
+      <path d="M7.5 8.5 C7.5 2.8 16.5 2.8 16.5 8.5 C16.5 12 12 12 12 15.2" fill="none" stroke="#0e3f4c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="12" cy="20" r="1.9" fill="#0e3f4c"/>
+    </g>
+  </g>
+</svg>

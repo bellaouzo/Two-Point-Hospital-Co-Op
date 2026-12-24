@@ -90,7 +90,8 @@ Leave out lines that do not apply, and say so on the card.
 | Different mod, protocol or game version | Refused, with both versions shown |
 | Host save uses DLC | Refused, with the reason |
 | Steam not running, or the game is not owned on Steam | Steam buttons hidden, direct IP still offered |
-| Invite accepted while the game is closed, in a hospital, or already in a session | Game starts or asks first, then joins. Never loses unsaved progress silently |
+| Invite accepted in the main menu, in a hospital, or already in a session | Asks first if something would be lost, then joins. Never loses unsaved progress silently |
+| Invite accepted while the game is closed | The normal game opens ([0007](decisions/0007-launcher-before-invite.md)). Starting from the launcher and accepting again works |
 | Port blocked or wrong address | Clear message and a way to try again |
 | Connection lost | Host keeps playing. Client returns to the menu and can rejoin |
 | Snapshot damaged or cancelled | Client returns to the menu, host unaffected |

@@ -19,7 +19,7 @@ One player hosts and runs the game. The other joins and sees a live copy of it. 
 
 You invite a friend through Steam, and Steam handles the connection, so there is no port forwarding. Both players need to own the game on Steam for this. Connecting by IP address also works, for LAN or for playing without Steam.
 
-A launcher will install the mod, hold the settings and start the game, so there are no files to copy by hand. Starting the game from Steam will still give you the normal game.
+A launcher will install the mod, hold the settings and start the game, so there are no files to copy by hand. Starting the game from Steam will still give you the normal game, so start from the launcher before you accept an invite.
 
 ## Requirements
 

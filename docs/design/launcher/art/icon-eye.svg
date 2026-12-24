@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="24" height="24" viewBox="0 0 24 24">
+  <title>eye</title>
+  <g id="Layer_1" data-name="Layer 1">
+    <g id="eye">
+      <path d="M2.5 12 C6.5 4.8 17.5 4.8 21.5 12 C17.5 19.2 6.5 19.2 2.5 12 Z" fill="none" stroke="#0e3f4c" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M9.1 12 C9.1 10.964 9.653 10.007 10.55 9.489 C11.447 8.97 12.553 8.97 13.45 9.489 C14.347 10.007 14.9 10.964 14.9 12 C14.9 13.036 14.347 13.993 13.45 14.511 C12.553 15.03 11.447 15.03 10.55 14.511 C9.653 13.993 9.1 13.036 9.1 12 Z" fill="#0e3f4c"/>
+    </g>
+  </g>
+</svg>

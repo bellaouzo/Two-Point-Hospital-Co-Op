@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="64" height="64" viewBox="0 0 64 64">
+  <title>Mark</title>
+  <g id="Layer_1" data-name="Layer 1">
+    <path d="M24 8 C24 6 25 5 27 5 L37 5 C39 5 40 6 40 8 L40 24 L56 24 C58 24 59 25 59 27 L59 37 C59 39 58 40 56 40 L40 40 L40 56 C40 58 39 59 37 59 L27 59 C25 59 24 58 24 56 L24 40 L8 40 C6 40 5 39 5 37 L5 27 C5 25 6 24 8 24 L24 24 Z" fill="#ffffff" stroke="#ffffff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M24 8 C24 6 25 5 27 5 L37 5 C39 5 40 6 40 8 L40 22 L22 40 L8 40 C6 40 5 39 5 37 L5 27 C5 25 6 24 8 24 L24 24 Z" fill="#12a9c6"/>
+    <path d="M42 24 L56 24 C58 24 59 25 59 27 L59 37 C59 39 58 40 56 40 L40 40 L40 56 C40 58 39 59 37 59 L27 59 C25 59 24 58 24 56 L24 42 Z" fill="#f28a2e"/>
+  </g>
+</svg>
