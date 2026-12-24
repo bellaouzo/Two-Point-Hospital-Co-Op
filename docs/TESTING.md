@@ -38,9 +38,11 @@ Data can match while the screen looks wrong, and that is why number 4 exists.
 - To test the menus, use `click`, `type`, `key` and `wait-text`. A click goes to whatever is on top at that place, so a covered button fails the run:
 
   ```powershell
-  .\scripts\launch.ps1 -Count 2 -Run 'click Co-op; click Host; click Choose career; wait 2; click Two Point Foundation; wait-text is here; wait 3; quit','wait 6; click Co-op; click Join by IP address; type Address=127.0.0.1; click Connect; wait-text You are connected; wait 5; quit'
+  .\scripts\launch.ps1 -Count 2 -Run 'click Co-op; click Host; click Choose career; wait 2; click Two Point Foundation; wait-text is here; wait 3; quit','wait 6; click Co-op; click Join by IP address; type Address=127.0.0.1; click Connect; wait-text Waiting for your friend; wait 5; quit'
   ```
 
+- `dump-content` lists what belongs to a DLC and what is available now. `quit-game` closes the game like a player does.
+- `wait-together` waits until the client is in the host's hospital. `autosave`, `save` and `crash` check that a guest's own saves survive.
 - `.\scripts\test-save.ps1` stores test saves under a name and copies them into a profile.
 - `.\scripts\merge-logs.ps1` prints the logs of both copies in order of time.
 - The windows open on top of whatever you are doing.
@@ -77,6 +79,20 @@ To compare a running host and client, pause both and use the `dump` step:
 ```
 
 Pause before a dump. Otherwise time goes on between two steps, and that shows up as differences.
+
+## Steam, with two PCs
+
+One PC cannot test Steam, because an account cannot connect to itself. Everything up to the Steam calls is covered by `PeerTransportTests`, and the step `accept-invite` does what an accepted invite does, with the other copy on this PC as the friend.
+
+Both players own the game on Steam, are friends there and start the game from the launcher. Then:
+
+1. Host with Steam, press *Invite friend*, and accept in the main menu.
+2. Leave, and accept the next invite inside an own hospital. The question appears, and afterwards the own hospital is saved.
+3. Accept an invite while already visiting, and while hosting.
+4. Accept an old invite after the host stopped. A message says so.
+5. Turn the Steam overlay off and press *Invite friend*. A message explains it, and *Join Game* in the friends list works.
+6. Close the client in the Task Manager and invite again at once.
+7. Play for an hour. Look in both `coop.log` files for warnings and lost connections.
 
 ## Checklist for a sync card
 

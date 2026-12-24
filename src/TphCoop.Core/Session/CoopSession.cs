@@ -97,7 +97,7 @@ public sealed class CoopSession : IDisposable
     /// <summary>Time for a message to get there and back, in milliseconds. Null until it has been measured.</summary>
     public int? RoundTrip { get; private set; }
 
-    /// <summary>The host sets this while it cannot take a new player, for example while it loads.</summary>
+    /// <summary>The host sets this while it cannot take a new player at all.</summary>
     public bool IsBusy { get; set; }
 
     /// <param name="password">Empty for none. Not needed for Steam, which already says who is joining.</param>
@@ -147,6 +147,17 @@ public sealed class CoopSession : IDisposable
             default:
                 Dispose();
                 break;
+        }
+    }
+
+    /// <summary>
+    /// Gives up on bringing the client into the hospital. Both sides are told, and a host goes on waiting for a player.
+    /// </summary>
+    public void StopJoining()
+    {
+        if (State == SessionState.Joined)
+        {
+            Close(new Goodbye(GoodbyeReason.JoinStopped), EndReason.JoinStopped, JoinStoppedText);
         }
     }
 
@@ -226,8 +237,13 @@ public sealed class CoopSession : IDisposable
     {
         if (State is SessionState.Greeting or SessionState.Joined)
         {
-            var left = goodbye.Reason == GoodbyeReason.Left;
-            End(left ? EndReason.OtherLeft : EndReason.BadData, left ? SessionText.OtherLeft : SessionText.BadData);
+            var (reason, text) = goodbye.Reason switch
+            {
+                GoodbyeReason.Left => (EndReason.OtherLeft, SessionText.OtherLeft),
+                GoodbyeReason.JoinStopped => (EndReason.JoinStopped, JoinStoppedText),
+                _ => (EndReason.BadData, SessionText.BadData),
+            };
+            End(reason, text);
         }
         else if (State == SessionState.Closing)
         {
@@ -348,6 +364,8 @@ public sealed class CoopSession : IDisposable
         FriendName = null;
         RoundTrip = null;
     }
+
+    private string JoinStoppedText => IsHost ? SessionText.JoinStopped : SessionText.JoinStoppedClient;
 
     private uint Milliseconds() => unchecked((uint)(long)(_now * 1000));
 }

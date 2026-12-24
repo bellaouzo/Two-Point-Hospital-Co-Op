@@ -40,6 +40,7 @@ public static class DevScript
         // Open this hospital from the career in slot 1, or from the map or hospital that is already open.
         ["load"] = Word.IsMatch,
         ["save"] = IsEmpty,
+        ["autosave"] = IsEmpty,
         ["pause"] = IsEmpty,
         ["resume"] = IsEmpty,
         ["speed"] = value => value is "0" or "1" or "2",
@@ -54,6 +55,10 @@ public static class DevScript
         ["status"] = IsEmpty,
         // Write the layout of all menus to dumps\<name>.ui.txt.
         ["dump-ui"] = Word.IsMatch,
+        // Write which content belongs to a DLC and what is available now to dumps\\<name>.content.txt.
+        ["dump-content"] = Word.IsMatch,
+        // Put an outfit of a DLC on the first staff member that can wear one.
+        ["give-dlc-outfit"] = IsEmpty,
         ["pause-menu"] = IsEmpty,
         ["quit-to-menu"] = IsEmpty,
         // Use the menus like a player: click a button by its text, fill a box ("Port=28018"), press a key.
@@ -78,10 +83,20 @@ public static class DevScript
         // Wait until the other player is in, or gone.
         ["wait-joined"] = IsEmpty,
         ["wait-ended"] = IsEmpty,
+        // Wait until the client is in the host's hospital.
+        ["wait-together"] = IsEmpty,
         ["leave"] = IsEmpty,
+        // Give up on bringing the client in, like Esc on the host.
+        ["stop-joining"] = IsEmpty,
+        // Like accepting a Steam invite, from wherever this copy is. The friend is the other copy.
+        ["accept-invite"] = IsEmpty,
         // Give a wrong answer in the handshake from now on, or the real one again.
         ["pretend"] = value => value is "protocol" or "mod" or "game" or "code" or "content" or "nothing",
         ["quit"] = IsEmpty,
+        // Close the game the way a player does, with everything that belongs to it.
+        ["quit-game"] = IsEmpty,
+        // End the game as if it had crashed.
+        ["crash"] = IsEmpty,
     };
 
     /// <exception cref="ArgumentException">A step is unknown or has a bad value.</exception>

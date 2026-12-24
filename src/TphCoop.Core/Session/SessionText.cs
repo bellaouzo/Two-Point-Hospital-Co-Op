@@ -33,6 +33,9 @@ internal static class SessionText
     public const string Left = "You left.";
     public const string BadData = "The connection was closed, because one side received damaged data.";
 
+    public const string JoinStopped = "Joining the hospital did not finish. Your friend can try again.";
+    public const string JoinStoppedClient = "Joining the hospital did not finish. You can try again.";
+
     private static string Mismatch(RejectReason reason, PlayerIdentity me, int protocol, string modVersion, string gameVersion)
     {
         // These come from the other PC.

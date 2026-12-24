@@ -12,10 +12,15 @@ internal sealed class SessionRunner : MonoBehaviour
 {
     private readonly ManualLogSource _log = PluginLog.For("Session");
     private App? _app;
+    private HospitalSharing? _sharing;
+    private HospitalVisit? _visit;
     private string _roleBefore = "";
 
     /// <summary>Null when this player neither hosts nor joins.</summary>
     public CoopSession? Current { get; private set; }
+
+    /// <summary>No session, and not on the way back from one either.</summary>
+    public bool IsIdle => Current == null && _visit is not { IsOver: false };
 
     /// <summary>Why the last connection ended. Null while there was none since the session started.</summary>
     public SessionEnd? LastEnd { get; private set; }
@@ -26,6 +31,15 @@ internal sealed class SessionRunner : MonoBehaviour
     /// <summary>For test copies: nobody else can connect, and Windows does not ask about its firewall.</summary>
     public bool ThisPcOnly { get; set; }
 
+    /// <summary>What the player in the co-op menu waits for. Empty for a host.</summary>
+    public string VisitStatus => _visit?.Status ?? "";
+
+    /// <summary>Both players are in the same hospital.</summary>
+    public bool IsTogether => _visit?.IsInside ?? _sharing?.IsFriendInside ?? false;
+
+    /// <summary>A visit has ended, and the menu should show how it goes on.</summary>
+    public bool WantsMenu { get; set; }
+
     public static SessionRunner Prepare(GameObject host)
     {
         var runner = host.AddComponent<SessionRunner>();
@@ -35,7 +49,12 @@ internal sealed class SessionRunner : MonoBehaviour
 
     public void Begin(CoopSession session)
     {
-        if (Current != null)
+        if (_app == null)
+        {
+            throw new InvalidOperationException("The game has not finished starting.");
+        }
+
+        if (!IsIdle)
         {
             throw new InvalidOperationException("There already is a session.");
         }
@@ -44,6 +63,8 @@ internal sealed class SessionRunner : MonoBehaviour
         PluginLog.Role = session.IsHost ? "host" : "client";
         LastEnd = null;
         Current = session;
+        _sharing = session.IsHost ? new HospitalSharing(_app, session, gameObject) : null;
+        _visit = session.IsHost ? null : new HospitalVisit(_app, session);
         session.Joined += OnJoined;
         session.Trouble += details => _log.LogWarning($"Bad data: {details}");
         session.Ended += OnEnded;
@@ -52,6 +73,9 @@ internal sealed class SessionRunner : MonoBehaviour
 
     private void Update()
     {
+        var now = Time.realtimeSinceStartupAsDouble;
+        UpdateVisit(now);
+        UpdateContent();
         if (Current is not { } session)
         {
             return;
@@ -59,8 +83,9 @@ internal sealed class SessionRunner : MonoBehaviour
 
         try
         {
-            session.IsBusy = _app != null && _app.IsLoading;
-            session.Update(Time.realtimeSinceStartupAsDouble);
+            session.IsBusy = _app?.GameMode is GameModeSandbox;
+            _sharing?.Update(now);
+            session.Update(now);
         }
         catch (Exception exception)
         {
@@ -73,12 +98,58 @@ internal sealed class SessionRunner : MonoBehaviour
         if (session.State == SessionState.Closed)
         {
             Current = null;
+            _sharing?.Stop();
+            _sharing = null;
             _log.LogInfo("Session closed");
             PluginLog.Role = _roleBefore;
         }
     }
 
+    /// <summary>Tells the friend that this game closes. Without it, they only notice after some seconds.</summary>
+    private void OnApplicationQuit()
+    {
+        Current?.Dispose();
+        VisitGuard.DeleteFolder();
+    }
+
     private void OnDestroy() => Current?.Dispose();
+
+    /// <summary>The game decides what is available while it loads, so nothing may change in the middle of that.</summary>
+    private void UpdateContent()
+    {
+        if (_app == null || _app.IsLoading || App.IsQuitting)
+        {
+            return;
+        }
+
+        try
+        {
+            ContentFilter.Set(_app, !IsIdle);
+        }
+        catch (Exception exception)
+        {
+            _log.LogError($"The content filter failed: {exception}");
+            Current?.Leave();
+        }
+    }
+
+    private void UpdateVisit(double now)
+    {
+        try
+        {
+            if (_visit?.Update(now) == true)
+            {
+                WantsMenu = LastEnd?.Reason != EndReason.Left;
+            }
+        }
+        catch (Exception exception)
+        {
+            _log.LogError($"The visit failed: {exception}");
+            Current?.StopJoining();
+            _visit = null;
+            PlayerNotice.Show(gameObject, "Co-op stopped because of an error in the mod. Restart the game before you play on. Your saves are safe.");
+        }
+    }
 
     private void OnJoined()
     {

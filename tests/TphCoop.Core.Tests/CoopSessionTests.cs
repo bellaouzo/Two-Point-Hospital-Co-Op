@@ -40,7 +40,8 @@ public class CoopSessionTests
     {
         _clientSelf.Protocol = 99;
         _clientSelf.ModVersion = "9.0.0";
-        Refused("0.1.0 (protocol 1), your friend has 9.0.0 (protocol 99)", "9.0.0 (protocol 99), your friend has 0.1.0 (protocol 1)");
+        var mine = $"0.1.0 (protocol {MessageTypes.ProtocolVersion})";
+        Refused($"{mine}, your friend has 9.0.0 (protocol 99)", $"9.0.0 (protocol 99), your friend has {mine}");
     }
 
     [Fact]

@@ -59,7 +59,7 @@ internal sealed class MenuPage
         _root.gameObject.SetActive(visible);
         if (visible)
         {
-            Select(_controls.FirstOrDefault());
+            Select(_controls.FirstOrDefault(control => control.isActiveAndEnabled));
         }
     }
 

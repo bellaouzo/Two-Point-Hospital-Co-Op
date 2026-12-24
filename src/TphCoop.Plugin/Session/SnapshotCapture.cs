@@ -5,6 +5,7 @@ using System.Text;
 using BepInEx.Logging;
 using HarmonyLib;
 using TH20;
+using TphCoop.Core.Session;
 using TphCoop.Plugin.Diagnostics;
 
 namespace TphCoop.Plugin.Session;

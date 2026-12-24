@@ -32,7 +32,9 @@ Each section says how sure we are. *Read* means seen in the code. *Guess* means 
 3. That call is what starts BepInEx, so **plugins wake up while the static constructor of `Directories` is still running**. Anything a plugin writes to that class in `Awake` is overwritten a moment later.
 4. A prefix on `Directories.Initialise` is the first safe moment. It runs before the game reads or writes any file.
 
-About 30 seconds later, `App` creates the game's own log and deletes old ones, and then the main menu (`OpeningScreen.Show`) appears.
+The next scene, `SplashScreen`, shows a video, a logo and a legal notice, and starts to load the main scene only after that. It prepares nothing meanwhile, so `SkipIntroPatch` loads at once. That is the only change outside a session, and `SkipIntro` in the mod's settings file (`BepInEx\config`) turns it off.
+
+About 30 seconds after the start, or 12 without the intro (measured), `App` creates the game's own log and deletes old ones, and then the main menu (`OpeningScreen.Show`) appears.
 
 Running without focus is fine: `Application.runInBackground` keeps an unfocused copy at full speed. Measured with two copies side by side, both at about 145 fps with clocks that advanced equally.
 
@@ -53,6 +55,8 @@ General lesson: do not change static fields of game classes in `Awake` without c
 - `HUD.IsPauseTimeMenuOpen` pauses the game while certain menus are open. This is what co-op has to change.
 - `TimelineManager.OnTimelineUpdated` announces day, month and year changes. Month end and autosave hang off it.
 
+`GameTime.IsSuperPaused` is the pause that the player cannot end. The career map, story windows and the mod all use it, and each sets it back to off when it closes. `UpdateTimeScale` runs after every change, so `TimeFreeze` hooks in there.
+
 ## Entities (read)
 
 - `Entity` has an ID and a list of `EntityComponent`. Components derived from `EntityTickComponent` are ticked by `EntityManager`.
@@ -70,8 +74,11 @@ General lesson: do not change static fields of game classes in `Awake` without c
 - `App.AssetIDs` holds all of these IDs, 66,539 in this build. They are made once when the game starts, from asset IDs, asset names and paths, and nothing adds to them later (read). Two copies get the same list (tested), so its hash is what the handshake compares. *Guess:* it is also the same when the two players own different DLC. Card M1.9 can check that.
 - There are 3 slots under `Cloud/<account>/Saves/Slot1..3`. Hospitals use `.sav`, the career uses `career.csav`, and room templates use `.tsav`.
 - `Directories.CachedPersistentDataPath` is the root of every data path. `SaveSystem` copies paths from it into static fields, so a redirect must happen before `SaveSystem` is first used (tested).
-- Using `SaveSystem` before the platform is set up makes its static constructor fail, and the class stays broken for the rest of the run (tested).
-- All file access goes through `PlatformFileManager`, which is a good single place to block writes.
+- Using `SaveSystem` before the platform is set up makes its static constructor fail, and the class stays broken for the rest of the run: the game then loads forever (tested). **Patching one of its methods at start-up counts as using it.** Install such patches when the main menu opens.
+- All file access goes through `PlatformFileManager`, which hands it to `StandaloneSave`. That is the lowest place, and `VisitGuard` blocks writes there. Only local preferences, the radio playlist's folder and the Workshop list are written elsewhere.
+- `SaveLocationForSlot` is the start of every path into a save slot.
+- A loaded career changes more than its save (read): `UserProfile` (`user_profile.sav`, shared by all slots, also kept in memory), Steam statistics, achievements (`MetagameMap.CheckForAchievements` runs whenever the career map opens) and the online summary for friends (`OnlineMetadataManager`, only if `GameMode.OnlineFeaturesEnabled`).
+- `GameMode.AllowGameToBeSaved` is asked by quick save, quick load, their keys and saving the career. Autosave and the saves when quitting do not ask.
 - `Level.RestoreFromSave` rebuilds the unsaved managers and restores the rest in a fixed order.
 
 ### File format (tested)
@@ -171,6 +178,22 @@ Most changes are announced through plain C# delegates on these objects, reachabl
 ## DLC (read)
 
 - `DLCManager` keeps a set of installed DLC, filled by `DLCUtils.IsDLCInstalled`.
+- Every question about DLC ends in `OSManager.IsDlcInstalled` or `IsDlcOwned`. Some code asks one, some the other. The number 0 stands for the base game.
+- Rooms, items, illnesses, outfits and hospitals name their DLC in `DlcPackRequired`. Prime items are separate: `PrimeEntitlementRequired`, answered by `UserProfile.PrimeEntitlementClaimed`.
+- `WorldState.SetupAvailableItems` decides what can be built. It runs when a hospital loads and can be run again at any time. Room templates decide once, when the game starts (`RoomTemplateFloorPlan.DLCItemsToRemove`).
+- The save header lists the DLC of rooms and items, but not of outfits or patients.
+
+**The game throws things away when DLC is missing**, and a save makes that permanent:
+
+| What | Where |
+|---|---|
+| Outfits that staff wear are replaced | `Staff.RestoreFromSave` |
+| Unlocked research with a DLC reward is removed, with its progress | `Metagame.RemoveExcludedResearchProjects` |
+
+`ContentFilter` keeps both from happening to the host's career.
+
+In numbers (tested): of 651 items 331 belong to a DLC and 71 to Prime. Hospital 901 offers 521 items with everything and 293 with the base game. No base-game hospital has an illness from a DLC.
+
 - DLC code ships in the same assembly, so class names alone do not show whether the base game uses something. Check the level and item data.
 
 ## Steam (read)
@@ -179,7 +202,11 @@ Most changes are announced through plain C# delegates on these objects, reachabl
 - The bundled library has lobbies (`SteamMatchmaking`), invites (`GameLobbyJoinRequested_t`, `LobbyInvite_t`) and peer-to-peer packets (`SteamNetworking`), but not the newer networking sockets.
 - `SteamRichPresence` already sets a presence value called `data`. Do not overwrite it.
 
-*Guess:* the game does not use lobbies or peer-to-peer itself, so the mod's channels will not clash. Check in M1.11.
+- The game uses neither lobbies nor peer-to-peer packets itself, so the mod's three channels do not clash.
+- The game runs the Steam callbacks once per frame on the main thread (`SteamOSManager.Update`). The mod must not run them a second time.
+- An exception in a Steam callback goes to `Debug.LogException`, and from there to the game's developers. Catch everything inside.
+- `App.QuitToMenu` saves the hospital, or the career on the map, and then opens the main menu. Sandbox hospitals can forbid saving (`GameMode.AllowGameToBeSaved`).
+- `HKCU\Software\Valve\Steam\ActiveProcess` holds the process and the signed-in account of the Steam app. `SteamCheck` compares it with the account in the game, and hides the Steam buttons when they differ.
 
 ## Useful for testing (read)
 

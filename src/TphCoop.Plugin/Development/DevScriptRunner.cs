@@ -27,13 +27,13 @@ internal sealed class DevScriptRunner : MonoBehaviour
     private string? _dumpOnLoad;
     private bool _started;
 
-    public static void Prepare(GameObject host, IReadOnlyList<DevStep> steps, string folder, SessionRunner session)
+    public static void Prepare(GameObject host, IReadOnlyList<DevStep> steps, string folder, SessionRunner session, InviteFlow invites)
     {
         var runner = host.AddComponent<DevScriptRunner>();
         runner._steps = steps;
         runner._folder = folder;
         session.ThisPcOnly = true;
-        runner._session = new DevSession(session);
+        runner._session = new DevSession(session, invites);
         runner._snapshots = new DevSnapshot(folder);
         MainMenuPatch.Reached += runner.OnMainMenu;
     }
@@ -99,7 +99,10 @@ internal sealed class DevScriptRunner : MonoBehaviour
         "host" or "host-with-password" => _session.Host(_app, step.Argument),
         "join" or "join-with-password" => _session.Join(_app, step.Argument),
         "wait-joined" => _session.WaitJoined(),
+        "wait-together" => _session.WaitTogether(),
         "wait-ended" => _session.WaitEnded(),
+        "stop-joining" => _session.StopJoining(),
+        "accept-invite" => _session.AcceptInvite(_app),
         "leave" => _session.Leave(),
         _ => Instant(step),
     };
@@ -110,6 +113,21 @@ internal sealed class DevScriptRunner : MonoBehaviour
         {
             case "save":
                 _app.QuickSaveInstantly();
+                break;
+            case "dump-content":
+                ContentDump.Write(_app, Path.Combine(_folder, "dumps", step.Argument + ".content.txt"));
+                break;
+            case "give-dlc-outfit":
+                DevContent.GiveDlcOutfit(_app);
+                break;
+            case "quit-game":
+                _app.QuitGameDontSave();
+                break;
+            case "autosave":
+                _app.AutoSaveDeferred();
+                break;
+            case "crash":
+                System.Diagnostics.Process.GetCurrentProcess().Kill();
                 break;
             case "pause":
                 _app.Level.GameTime.IsPausedByUser = true;

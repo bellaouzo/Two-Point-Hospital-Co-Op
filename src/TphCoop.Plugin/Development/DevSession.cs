@@ -16,7 +16,13 @@ internal sealed class DevSession
     private readonly ManualLogSource _log = PluginLog.For("Script");
     private readonly SessionRunner _runner;
 
-    public DevSession(SessionRunner runner) => _runner = runner;
+    private readonly InviteFlow _invites;
+
+    public DevSession(SessionRunner runner, InviteFlow invites)
+    {
+        _runner = runner;
+        _invites = invites;
+    }
 
     /// <summary>What to get wrong in the handshake, to see how it is refused.</summary>
     public string Pretend { get; set; } = "nothing";
@@ -56,12 +62,37 @@ internal sealed class DevSession
         _log.LogInfo($"Messages arrive on both channels, round trip {_runner.Current.RoundTrip} ms");
     }
 
+    public IEnumerator WaitTogether()
+    {
+        while (!_runner.IsTogether)
+        {
+            yield return null;
+        }
+    }
+
     public IEnumerator WaitEnded()
     {
         while (_runner.Current is { State: SessionState.Joined })
         {
             yield return null;
         }
+    }
+
+    /// <summary>Like accepting a Steam invite, but the other copy on this PC is the friend.</summary>
+    public IEnumerator AcceptInvite(App app)
+    {
+        _invites.Accept(() =>
+        {
+            _runner.WantsMenu = true;
+            _runner.Begin(CoopSession.Join(DirectIpTransport.Join("127.0.0.1"), Describe(app, "Client"), ""));
+        });
+        yield break;
+    }
+
+    public IEnumerator StopJoining()
+    {
+        _runner.Current?.StopJoining();
+        yield break;
     }
 
     public IEnumerator Leave()

@@ -49,6 +49,9 @@ public sealed class MessageLink
         _transport.Send(type.Channel, _writer.Written);
     }
 
+    /// <summary>For a message that is valid by itself, but not at this moment. Ends the session like any other bad data.</summary>
+    public void Refuse(string details) => BadData?.Invoke(details);
+
     private void OnReceived(Channel channel, ArraySegment<byte> data)
     {
         Action? deliver;

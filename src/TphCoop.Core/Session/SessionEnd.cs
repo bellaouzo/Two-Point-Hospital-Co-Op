@@ -19,6 +19,9 @@ public enum EndReason
 
     /// <summary>One side received something that is not a valid message.</summary>
     BadData,
+
+    /// <summary>The client could not be brought into the hospital, or the host did not want to wait for it.</summary>
+    JoinStopped,
 }
 
 /// <summary>Why a connection ended, with the text to show to this player.</summary>

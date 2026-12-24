@@ -27,9 +27,14 @@ internal static class LocalPlayer
             ModInfo.Version, File.ReadAllText(Path.Combine(Paths.GameRootPath, "version.txt")).Trim(), s_codeHash, s_contentHash, playerName);
     }
 
-    /// <summary>The Steam name, or "Player" without Steam.</summary>
+    /// <summary>The name from the settings, else the Steam name, or "Player" without Steam.</summary>
     private static string FindName()
     {
+        if (ModSettings.Name.Length > 0)
+        {
+            return ModSettings.Name;
+        }
+
         try
         {
             return OnlineManager.IsInitializedAndLoggedOn() ? SteamFriends.GetPersonaName() : "Player";

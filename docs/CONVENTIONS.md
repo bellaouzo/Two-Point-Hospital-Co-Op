@@ -30,6 +30,7 @@ decompiled/             local only, git-ignored
 - Start every patch with the session check, so it does nothing outside co-op.
 - Patches are thin. They call into a sync system and hold no logic themselves.
 - Prefer hooking a game event to patching a method. Prefer a postfix to a prefix. Use a transpiler only when nothing else works, and explain why in a comment.
+- Patches do nothing outside a session. The one exception is `SkipIntroPatch`, and a setting turns it off.
 - Patch where state is written, not at the button. A button patch misses the hotkey and the other menu.
 - Name targets with `nameof` where the member is public. Every target is checked at startup, and a missing one turns co-op off with a clear message.
 - Install patches through `PatchInstaller`. It checks every target first and changes nothing if one is missing.

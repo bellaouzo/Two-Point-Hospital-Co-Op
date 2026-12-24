@@ -1,6 +1,6 @@
 # Protocol
 
-This describes protocol version **1**. The session messages exist in code, and a test compares their table with it. Everything from *Commands* on is still a plan.
+This describes protocol version **3**. The session and snapshot messages exist in code, and a test compares their table with it. Everything from *Commands* on is still a plan.
 
 ## Rules
 
@@ -32,12 +32,26 @@ Commands and results share one ordered channel, so a result can never arrive bef
 
 The two transports have different message size limits, so everything must fit the smaller one. Larger messages are split.
 
-| | Direct IP | Steam (to confirm in M1.11) | Our limit |
+| | Direct IP | Steam | Our limit |
 |---|---|---|---|
 | Movement | 1,020 bytes | 1,200 bytes | 1,000 bytes |
 | Main and Bulk | No useful limit | 1 MB | 64 KB |
 
+The Steam limits are the ones that Valve documents. They are not measured yet, because that needs two PCs.
+
 Direct IP uses UDP port **28018** unless the players choose another one.
+
+### Steam packets
+
+Steam delivers single packets and knows no connections, so `PeerTransport` adds them. Every packet starts with the number of the connection (32-bit), which the client picks at random. Packets with another number are left over from an earlier connection and are ignored.
+
+| Channel | After the number | Then |
+|---|---|---|
+| Main | 1 byte: 0 data, 1 open, 2 opened, 3 closed, 4 full | The message, for data |
+| Movement | 32-bit number that counts up. A lower one than the last is dropped | The message. Empty means "still here" |
+| Bulk | Nothing | The message |
+
+The client sends *open* and the host answers *opened* or *full*. Each side sends something at least once per second. After 20 seconds of silence the connection counts as lost, and an attempt to connect also gives up after 20 seconds. Time in which the own game stood still, for example while loading, does not count.
 
 ## Common types
 
@@ -59,7 +73,7 @@ Numbers are fixed once used. Leave gaps for growth.
 | Range | Group | Direction | Examples |
 |---|---|---|---|
 | 1-19 | Session | Both | Hello, Accept, Reject, Ready, Goodbye, Ping |
-| 20-39 | Snapshot | Host to client | Begin, Chunk, End, Cancel |
+| 20-39 | Snapshot | Both | Begin, Chunk, HospitalStatus, Progress |
 | 40-49 | Commands | Client to host | Command, CommandReply |
 | 50-59 | Checks | Both | Hashes, ResyncRequest, ResyncData |
 | 60-69 | Presence | Both | Cursor, Blueprint, Marker, Activity |
@@ -77,18 +91,34 @@ Numbers are fixed once used. Leave gaps for growth.
 | 1 | **Hello** | Client | Main | Protocol (32-bit), mod version (64 bytes), game version (64), code hash, content hash, player name (128), password (128) |
 | 2 | **Accept** | Host | Main | Session number (32-bit), host name (128) |
 | 3 | **Reject** | Host | Main | Reason (1 byte), protocol (32-bit), mod version (64), game version (64) |
-| 5 | **Goodbye** | Both | Main | Reason (1 byte): 1 left, 2 damaged data |
+| 4 | **Ready** | Client | Main | Snapshot number (small number) |
+| 5 | **Goodbye** | Both | Main | Reason (1 byte): 1 left, 2 damaged data, 3 joining stopped |
 | 6 | **Ping** | Both | Movement | Time on the sender's clock (32-bit, milliseconds) |
 | 7 | **Pong** | Both | Movement | The same time, sent back |
 
-Number 4 is kept for Ready (M1.7).
+## Snapshot messages
+
+| Number | Message | Sender | Channel | Fields |
+|---|---|---|---|---|
+| 20 | **SnapshotBegin** | Host | Bulk | Snapshot number (small number), hospital ID (64), size of the career and of the hospital (small numbers, at most 64 MB each), hash of both together |
+| 21 | **SnapshotChunk** | Host | Bulk | Size (small number, at most 32 KB), data |
+| 22 | **HospitalStatus** | Host | Bulk | State (1 byte): 1 closed, 2 busy, 3 not only base game |
+| 23 | **SnapshotProgress** | Client | Main | Snapshot number, bytes received so far (small numbers) |
+
+1. The host sends **SnapshotBegin** and the first 256 KB. The client confirms every piece with **SnapshotProgress**, and the host keeps at most 256 KB on its way. Both sides show this as progress.
+2. The client checks the hash when the last piece is in, opens the hospital and sends **Ready**.
+3. **HospitalStatus** says why there is no snapshot. It shares the channel with the pieces, so it also works as a cancel: whatever came before it is thrown away. *Closed* also ends a visit. A client that has just joined assumes *closed*.
+4. A new SnapshotBegin replaces the one before. Answers with an old number are ignored.
+
+The host gives up when nothing is confirmed for 30 seconds, or when Ready does not come within 120 seconds. Then it sends Goodbye with *joining stopped* and goes on waiting for a player.
+
+A snapshot is a save file from the other player, and the game reads it like any other save. So joining someone means trusting them as much as opening a save file from them.
 
 ## Handshake
 
 1. Client sends **Hello**.
 2. Host replies **Accept** or **Reject**. After a Reject the client closes the connection, because the host closing it could lose the message. The host closes it after 2 seconds if the client does not.
-3. Snapshot follows (M1.5 to M1.7).
-4. Client sends **Ready**.
+3. When a hospital is open on the host, the snapshot follows.
 
 The host checks in this order and reports the first problem:
 
@@ -108,7 +138,7 @@ Both players see a text with both versions, each with their own first.
 
 A client that connects but does not send Hello within 10 seconds is disconnected, so a stranger cannot block the host. Names and versions from the other PC are cleaned before they are shown or logged.
 
-**Steam:** the host accepts a session only from the Steam account that is in its lobby, so there is no password.
+**Steam:** the lobby is for friends only and has two places. The host accepts packets only from the Steam account that is in its lobby, so there is no password. The lobby carries the entry `tphcoop`, which tells it apart from anything else.
 
 **Direct IP:** a password protects against strangers who find the port. Traffic is not encrypted, so the guide must say not to reuse a real password.
 

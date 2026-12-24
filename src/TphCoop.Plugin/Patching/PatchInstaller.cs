@@ -34,6 +34,9 @@ internal static class PatchInstaller
         return problems;
     }
 
+    /// <summary>For patches that are applied later: returns what would go wrong, without touching the game.</summary>
+    public static IReadOnlyList<string> CheckOnly(params Type[] patches) => patches.SelectMany(Check).ToList();
+
     private static IEnumerable<string> Check(Type patch)
     {
         var target = HarmonyMethodExtensions.GetMergedFromType(patch);

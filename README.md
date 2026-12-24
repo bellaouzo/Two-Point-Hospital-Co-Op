@@ -2,7 +2,7 @@
 
 A mod for two players to run the same hospital together in Two Point Hospital.
 
-**Status: early development. The mod loads in the game and the test tools work, but there is no co-op yet.**
+**Status: early development. Two players can connect and stand in the same hospital, but it does not move on the second screen yet.**
 
 ## The goal
 

@@ -12,6 +12,7 @@ using TphCoop.Plugin.Diagnostics;
 using TphCoop.Plugin.Menu;
 using TphCoop.Plugin.Patching;
 using TphCoop.Plugin.Session;
+using TphCoop.Plugin.Steam;
 using UnityEngine;
 
 namespace TphCoop.Plugin;
@@ -19,9 +20,17 @@ namespace TphCoop.Plugin;
 [BepInPlugin(ModInfo.Id, ModInfo.Name, ModInfo.Version)]
 public sealed class CoopPlugin : BaseUnityPlugin
 {
-    private static readonly Type[] s_patches = { typeof(MainMenuPatch), typeof(SnapshotCapture.KeepInMemoryPatch), typeof(PauseMenuPatch) };
+    private static readonly Type[] s_patches =
+        new[] { typeof(MainMenuPatch), typeof(SnapshotCapture.KeepInMemoryPatch), typeof(PauseMenuPatch), typeof(TimeFreeze.Patch), typeof(SkipIntroPatch) }
+            .Concat(VisitGuardPatches.All).ToArray();
+
+    /// <summary>For classes that must not be touched before the game has started.</summary>
+    private static readonly Type[] s_menuPatches =
+        ContentFilterPatches.All.Append(typeof(VisitGuardPatches.SlotFolderPatch)).ToArray();
 
     private readonly ManualLogSource _log = PluginLog.For("Startup");
+    private readonly Harmony _harmony = new(ModInfo.Id);
+    private bool _reachedMenu;
 
     private void Awake()
     {
@@ -47,6 +56,7 @@ public sealed class CoopPlugin : BaseUnityPlugin
         _log.LogInfo($"{ModInfo.Name} {ModInfo.Version}, build {BuildId()}");
         _log.LogInfo($"Unity {Application.unityVersion}, runtime {Environment.Version}");
 
+        ModSettings.Read(Config);
         if (FindProblem() is { } problem)
         {
             _log.LogError(problem);
@@ -54,9 +64,14 @@ public sealed class CoopPlugin : BaseUnityPlugin
             return;
         }
 
+        VisitGuard.DeleteOldFolders();
+        MainMenuPatch.Reached += _ => InstallMenuPatches();
         var runner = SessionRunner.Prepare(gameObject);
         PauseMenuPatch.Runner = runner;
-        CoopMenu.Prepare(gameObject, runner);
+        var invites = InviteFlow.Prepare(gameObject, runner);
+        var steam = SteamLobby.Prepare(gameObject, runner, invites);
+        PauseMenuPatch.Steam = steam;
+        CoopMenu.Prepare(gameObject, runner, steam);
         MainMenuPatch.Reached += _ => _log.LogInfo("Main menu reached");
         if (options.SelfTest)
         {
@@ -65,8 +80,22 @@ public sealed class CoopPlugin : BaseUnityPlugin
 
         if (options.Script.Count > 0)
         {
-            DevScriptRunner.Prepare(gameObject, options.Script, SaveProfile.FolderFor(options.Profile!), runner);
+            DevScriptRunner.Prepare(gameObject, options.Script, SaveProfile.FolderFor(options.Profile!), runner, invites);
         }
+    }
+
+    private void InstallMenuPatches()
+    {
+        if (_reachedMenu)
+        {
+            return;
+        }
+
+        _reachedMenu = true;
+        _log.LogInfo($"The start took {Time.realtimeSinceStartup:0.0} seconds");
+
+        // Without these, a visit is refused before it starts. VisitGuard checks that.
+        PatchInstaller.Apply(_harmony, s_menuPatches).ToList().ForEach(text => _log.LogError(text));
     }
 
     /// <summary>Installs the patches. Returns the reason when co-op cannot run on this copy of the game.</summary>
@@ -82,7 +111,8 @@ public sealed class CoopPlugin : BaseUnityPlugin
                 return problem;
             }
 
-            var problems = PatchInstaller.Apply(new Harmony(ModInfo.Id), s_patches);
+            var problems = PatchInstaller.CheckOnly(s_menuPatches);
+            problems = problems.Count > 0 ? problems : PatchInstaller.Apply(_harmony, s_patches);
             problems.ToList().ForEach(text => _log.LogError(text));
             return problems.Count == 0 ? null : "Co-op is off. The mod could not attach to the game. Details are in coop.log.";
         }

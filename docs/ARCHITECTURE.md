@@ -1,6 +1,6 @@
 # Architecture
 
-This is the design the code will follow. So far the projects, the loader, the test tools, the direct IP connection, the message format and the handshake exist. M1 and M2 will test the riskier parts. When the code and this file disagree, fix one of them in the same change.
+This is the design the code will follow. So far the projects, the loader, the test tools, the direct IP connection, the message format, the handshake and joining a hospital exist. M1 and M2 will test the riskier parts. When the code and this file disagree, fix one of them in the same change.
 
 ## The model
 
@@ -32,7 +32,7 @@ The host's own clicks produce the same results as a client's commands, so both p
 | `tools/TphCoop.StateTool` | State inventory and save diff, on .NET 10 | Reads the game's assemblies, but never runs them |
 | Launcher, planned | What players start: installs the mod, settings, host and join ([0006](decisions/0006-launcher.md), [design](design/launcher/README.md)) | Core |
 
-`ITransport` and the direct IP transport live in Core. The Steam transport goes in the plugin, because it uses the game's Steamworks library.
+`ITransport` and both transports live in Core. For Steam, `PeerTransport` does everything that can be tested without Steam. Only the calls into the game's Steamworks library are in the plugin (`SteamPeerNetwork`, `SteamLobby`).
 
 From the bottom up:
 
@@ -126,13 +126,39 @@ Editing takes a **lock** on a room, item or staff member. The host owns all lock
 
 ## Joining
 
-1. Connect: a Steam invite or "Join game" opens the lobby and starts a peer-to-peer session, or the player enters an address. Then the handshake checks versions, game build and base content.
+1. Connect: the player accepts a Steam invite or chooses "Join Game" in the friends list, or enters an address. `InviteFlow` first brings them to the main menu. If that ends something it asks, and it saves their own hospital. Then the handshake checks versions, game build and base content.
 2. Host waits until nobody edits a room or carries something, because the game drops both when it loads (`docs/GAME-INTERNALS.md`). Then it pauses and serializes `Metagame` and `Level` to memory, plus co-op state the game does not save (locks, open decisions).
-3. Host sends it in chunks and queues every result that happens afterwards.
-4. Client loads it from a temporary folder, using the game's normal loading.
-5. Client reports ready, receives the queued results, and play continues.
+3. Host sends it in chunks. The game's loading screen covers the host's hospital and its clock stands still, so nothing can change. Esc on the host stops the joining.
+4. Client loads it from a temporary folder, using the game's normal loading. From here until it is back in the main menu, `VisitGuard` protects its own saves, profile, Steam statistics and achievements.
+5. Client reports ready, and the host plays on. Until M2 the client's clock stays frozen, because it must not simulate and nothing is sent yet.
+
+When the host closes the hospital or loads another one, the client goes back to the main menu, stays connected and receives the next snapshot from there.
+
+| Class | Runs on | Job |
+|---|---|---|
+| `SnapshotSender`, `SnapshotReceiver` (Core) | Host, client | Transfer, progress, timeouts |
+| `HospitalSharing` | Host | Waits for a good moment, stops the clock, covers the screen |
+| `HospitalVisit` | Client | Opens the hospital and leads back to the main menu |
+| `VisitGuard`, `VisitGuardPatches` | Client | Keeps the player's own game untouched |
+| `TimeFreeze` | Both | Holds the clock |
 
 Rejoining, changing hospital and full resync all use these steps.
+
+## Only the base game
+
+`ContentFilter` hides DLC, Prime items and custom items as long as there is a session or a visit. It can only turn a yes into a no. Switching works in an open hospital, so a host who stops hosting has everything back at once.
+
+A hospital that already contains such content is not shared (`HospitalStatus` *not only base game*). The host reads what it is and can go on playing or open another hospital.
+
+## When the connection ends
+
+| | Host | Client |
+|---|---|---|
+| The other one leaves or closes the game | Plays on, reads why | Goes to the main menu, reads why |
+| Network gone, or the other game crashed | The same after about 5 seconds | The same after about 5 seconds |
+| The other game stands still, for example while it loads | Waits, because the connection runs on its own thread | The same |
+| While the client is joining | The loading screen goes away | Finishes loading, then goes to the main menu |
+| Afterwards | Waits for the next player | Can join again or play alone, without a restart |
 
 ## Must always be true
 

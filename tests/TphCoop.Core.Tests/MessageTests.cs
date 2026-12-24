@@ -19,9 +19,14 @@ public class MessageTests
             MessageTypes.Hello, new Hello(MessageTypes.ProtocolVersion, "0.1.0", "1.29.52", s_hash, s_hash.Reverse().ToArray(), "Zoë", "secret")),
         [MessageTypes.Accept] = Of(MessageTypes.Accept, new Accept(0xDEADBEEF, "Zoë")),
         [MessageTypes.Reject] = Of(MessageTypes.Reject, new Reject(RejectReason.DifferentGame, 7, "0.2.0", "1.29.52")),
+        [MessageTypes.Ready] = Of(MessageTypes.Ready, new Ready(300)),
         [MessageTypes.Goodbye] = Of(MessageTypes.Goodbye, new Goodbye(GoodbyeReason.Left)),
         [MessageTypes.Ping] = Of(MessageTypes.Ping, new Ping(123_456)),
         [MessageTypes.Pong] = Of(MessageTypes.Pong, new Pong(uint.MaxValue)),
+        [MessageTypes.SnapshotBegin] = Of(MessageTypes.SnapshotBegin, new SnapshotBegin(3, "901", 38_000, 1_000_000, s_hash)),
+        [MessageTypes.SnapshotChunk] = Of(MessageTypes.SnapshotChunk, new SnapshotChunk(new ArraySegment<byte>(s_hash))),
+        [MessageTypes.HospitalStatus] = Of(MessageTypes.HospitalStatus, new HospitalStatus(HospitalState.Busy)),
+        [MessageTypes.SnapshotProgress] = Of(MessageTypes.SnapshotProgress, new SnapshotProgress(3, 70_000)),
     };
 
     public static IEnumerable<object[]> Ids => MessageTypes.All.Select(type => new object[] { type.Id });
