@@ -1,30 +1,33 @@
 using System;
-using System.Collections;
 using System.Collections.Generic;
 using Steamworks;
 using TphCoop.Core.Transport;
-using TphCoop.Plugin.Diagnostics;
-using UnityEngine;
 
 namespace TphCoop.Plugin.Steam;
 
-/// <summary>Packets between Steam accounts. The game itself uses none, and it runs the Steam callbacks on the main thread.</summary>
+/// <summary>
+/// Packets between Steam accounts. The game itself uses none, and it runs the Steam callbacks on the main thread. Like
+/// <see cref="SteamRoom"/>, this also runs outside the game.
+/// </summary>
 internal sealed class SteamPeerNetwork : IPeerNetwork
 {
     /// <summary>Closing drops whatever is still on its way, such as the goodbye.</summary>
-    private const float SecondsBeforeClosing = 2;
+    public const float SecondsBeforeClosing = 2;
 
     private static SteamPeerNetwork? s_current;
 
-    private readonly MonoBehaviour _owner;
+    private readonly Action<Action> _later;
+    private readonly Action<Exception> _caught;
     private readonly HashSet<ulong> _open = new();
     private readonly Callback<P2PSessionRequest_t> _onRequest;
     private readonly Callback<P2PSessionConnectFail_t> _onFail;
 
-    /// <param name="owner">Runs the delayed closing, so it has to live longer than the session.</param>
-    public SteamPeerNetwork(MonoBehaviour owner)
+    /// <param name="later">Runs something after <see cref="SecondsBeforeClosing"/>, even when the session is long over.</param>
+    /// <param name="caught">Steam's library must not see an exception, because in the game it would report it to the developers.</param>
+    public SteamPeerNetwork(Action<Action> later, Action<Exception> caught)
     {
-        _owner = owner;
+        _later = later;
+        _caught = caught;
         s_current = this;
         SteamNetworking.AllowP2PPacketRelay(true);
         _onRequest = Callback<P2PSessionRequest_t>.Create(data => Raise(Requested, data.m_steamIDRemote));
@@ -45,7 +48,7 @@ internal sealed class SteamPeerNetwork : IPeerNetwork
     {
         if (_open.Remove(peer))
         {
-            _owner.StartCoroutine(CloseLater(peer));
+            _later(() => CloseNow(peer));
         }
     }
 
@@ -91,7 +94,7 @@ internal sealed class SteamPeerNetwork : IPeerNetwork
         _onFail.Dispose();
         foreach (var peer in _open)
         {
-            _owner.StartCoroutine(CloseLater(peer));
+            _later(() => CloseNow(peer));
         }
 
         _open.Clear();
@@ -105,10 +108,8 @@ internal sealed class SteamPeerNetwork : IPeerNetwork
         _ => 2,
     };
 
-    private static IEnumerator CloseLater(ulong peer)
+    private static void CloseNow(ulong peer)
     {
-        yield return new WaitForSecondsRealtime(SecondsBeforeClosing);
-
         // The same player may be back already.
         if (s_current?._open.Contains(peer) != true)
         {
@@ -116,8 +117,7 @@ internal sealed class SteamPeerNetwork : IPeerNetwork
         }
     }
 
-    /// <summary>Steam's library would report an exception to the game's developers.</summary>
-    private static void Raise(Action<ulong>? handler, CSteamID peer)
+    private void Raise(Action<ulong>? handler, CSteamID peer)
     {
         try
         {
@@ -125,7 +125,7 @@ internal sealed class SteamPeerNetwork : IPeerNetwork
         }
         catch (Exception exception)
         {
-            PluginLog.Caught(nameof(SteamPeerNetwork), exception);
+            _caught(exception);
         }
     }
 }

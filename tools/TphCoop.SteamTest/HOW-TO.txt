@@ -1,0 +1,22 @@
+Steam connection test for the Two Point Hospital co-op mod
+
+This checks whether two PCs can reach each other through Steam. It does not
+contain or need the game. While it runs, Steam shows your friends that you
+play Spacewar, which is Valve's own example app.
+
+You need two PCs and two Steam accounts that are friends.
+
+1. Unpack the whole folder on both PCs. Do not put it into a game folder.
+2. Start Steam on both PCs and sign in.
+3. Both start TphCoop.SteamTest.exe. Windows may warn, because the program is
+   not signed: choose "More info", then "Run anyway". If the firewall asks,
+   allow it.
+4. One of you types H and presses Enter, then types the number of the friend.
+5. The friend accepts the invite in the Steam chat. The program has to be open
+   before that. If no invite shows up, type J instead.
+6. The rest runs by itself for a minute or two. After that, stay connected for
+   as long as you like. An hour is best.
+7. The friend types L to leave, and the host invites them again.
+8. The host types Q. The file steam-test-report.txt then has the results.
+
+The report holds no names, account numbers or addresses.

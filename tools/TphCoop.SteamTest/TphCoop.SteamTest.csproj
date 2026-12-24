@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <!-- Steamworks.NET is built for 4.8, which every current Windows has. -->
+    <TargetFramework>net48</TargetFramework>
+    <PlatformTarget>x64</PlatformTarget>
+    <IsPackable>false</IsPackable>
+    <SteamVersion>2025.165.0</SteamVersion>
+    <SteamHash>9b86dda48b257013a350c8fea87edf3ab3f6f8fd6a812563fddec73fb1189fee</SteamHash>
+    <SteamFolder>$(MSBuildProjectDirectory)\obj\steamworks-$(SteamVersion)\</SteamFolder>
+    <SteamZip>$(MSBuildProjectDirectory)\obj\Steamworks.NET-Standalone_$(SteamVersion).zip</SteamZip>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\TphCoop.Core\TphCoop.Core.csproj" />
+    <!-- The mod's own files, so that the test says something about the mod. -->
+    <Compile Include="..\..\src\TphCoop.Plugin\Steam\SteamRoom.cs;..\..\src\TphCoop.Plugin\Steam\SteamPeerNetwork.cs" Link="Mod\%(Filename).cs" />
+    <Compile Include="..\..\tests\TphCoop.Core.Tests\Simulation\PeerHub.cs" Link="DryRun\PeerHub.cs" />
+    <Reference Include="Steamworks.NET" HintPath="$(SteamFolder)Windows-x64\Steamworks.NET.dll" />
+  </ItemGroup>
+
+  <!-- Never the game's own library, because that must not be passed on. -->
+  <Target Name="FetchSteamworks" BeforeTargets="ResolveAssemblyReferences" Condition="!Exists('$(SteamFolder)LICENSE.txt')">
+    <DownloadFile DestinationFolder="$(MSBuildProjectDirectory)\obj" DestinationFileName="Steamworks.NET-Standalone_$(SteamVersion).zip" Retries="2"
+                  SourceUrl="https://github.com/rlabrecque/Steamworks.NET/releases/download/$(SteamVersion)/Steamworks.NET-Standalone_$(SteamVersion).zip" />
+    <VerifyFileHash File="$(SteamZip)" Algorithm="SHA256" Hash="$(SteamHash)" />
+    <Unzip SourceFiles="$(SteamZip)" DestinationFolder="$(SteamFolder)" />
+  </Target>
+
+  <!-- steam_appid.txt says 480, which is Spacewar. It comes with the library and only ever lies next to this tool. -->
+  <Target Name="CopySteamworks" AfterTargets="Build">
+    <Copy SourceFiles="$(SteamFolder)Windows-x64\steam_api64.dll;$(SteamFolder)Windows-x64\steam_appid.txt" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="$(SteamFolder)LICENSE.txt" DestinationFiles="$(OutDir)Steamworks.NET-licence.txt" SkipUnchangedFiles="true" />
+  </Target>
+</Project>

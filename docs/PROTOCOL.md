@@ -37,7 +37,7 @@ The two transports have different message size limits, so everything must fit th
 | Movement | 1,020 bytes | 1,200 bytes | 1,000 bytes |
 | Main and Bulk | No useful limit | 1 MB | 64 KB |
 
-The Steam limits are the ones that Valve documents. They are not measured yet, because that needs two PCs.
+The Steam limits are the ones that Valve documents. They are not measured yet, because that needs two PCs. `tools/TphCoop.SteamTest` measures them.
 
 Direct IP uses UDP port **28018** unless the players choose another one.
 

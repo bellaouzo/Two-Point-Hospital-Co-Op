@@ -96,6 +96,15 @@ To compare a running host and client, pause both and use the `dump` step:
 
 Pause before a dump. Otherwise time goes on between two steps, and that shows up as differences.
 
+## Steam, without the game
+
+`tools/TphCoop.SteamTest` tries the mod's lobby and connection code between two PCs, through Valve's example app Spacewar ([0008](decisions/0008-steam-test-tool.md)). Nobody needs the game for it.
+
+- `.\scripts\pack-steam-test.ps1` packs it into `artifacts\steam-test.zip`, with a `HOW-TO.txt` for both players.
+- `TphCoop.SteamTest.exe --dry-run` plays both sides in memory. It only shows that the test itself works.
+- Alone, you can press H: the lobby has to open. For the rest you need a friend with their own PC and account.
+- It writes `steam-test-report.txt`. Put the measured sizes into `docs/PROTOCOL.md`.
+
 ## Steam, with two PCs
 
 One PC cannot test Steam, because an account cannot connect to itself. Everything up to the Steam calls is covered by `PeerTransportTests`, and the step `accept-invite` does what an accepted invite does, with the other copy on this PC as the friend.

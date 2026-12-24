@@ -30,10 +30,11 @@ The host's own clicks produce the same results as a client's commands, so both p
 | `src/TphCoop.Plugin` | BepInEx entry point, Harmony patches, sync systems, UI | Core, Unity, game |
 | `tests/TphCoop.Core.Tests` | Unit tests | Core |
 | `tools/TphCoop.StateTool` | State inventory and save diff, on .NET 10 | Reads the game's assemblies, but never runs them |
+| `tools/TphCoop.SteamTest` | Tries the Steam connection between two PCs without the game ([0008](decisions/0008-steam-test-tool.md)) | Core, and the plugin's `SteamRoom` and `SteamPeerNetwork` |
 | `src/TphCoop.Launcher` | What players start: installs the mod, holds the settings and starts the game ([0006](decisions/0006-launcher.md), [design](design/launcher/README.md)). `Logic` has no window code, `Flow` decides which page shows | Core. Carries the plugin and the mod loader inside the program |
 | `tests/TphCoop.Launcher.Tests` | Unit tests | Launcher |
 
-`ITransport` and both transports live in Core. For Steam, `PeerTransport` does everything that can be tested without Steam. Only the calls into the game's Steamworks library are in the plugin (`SteamPeerNetwork`, `SteamLobby`).
+`ITransport` and both transports live in Core. For Steam, `PeerTransport` does everything that can be tested without Steam. Only the calls into the game's Steamworks library are in the plugin (`SteamPeerNetwork`, `SteamRoom`). `SteamLobby` connects them with the game.
 
 From the bottom up:
 

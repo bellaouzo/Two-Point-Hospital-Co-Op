@@ -10,6 +10,7 @@
     <Project Path="tests/TphCoop.StateTool.Tests/TphCoop.StateTool.Tests.csproj" />
   </Folder>
   <Folder Name="/tools/">
+    <Project Path="tools/TphCoop.SteamTest/TphCoop.SteamTest.csproj" />
     <Project Path="tools/TphCoop.StateTool/TphCoop.StateTool.csproj" />
   </Folder>
 </Solution>

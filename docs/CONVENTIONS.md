@@ -9,7 +9,7 @@ src/TphCoop.Core/       messages, session, transport, locks. No Unity, no game
 src/TphCoop.Plugin/     patches, sync systems, UI, grouped by game system
 src/TphCoop.Launcher/   the program that installs the mod and starts the game (WPF)
 tests/                  unit tests
-tools/                  state tool (inventory and save diff) and its lists
+tools/                  state tool (inventory and save diff) and its lists, Steam connection test
 scripts/                build, deploy, launch, test saves, logs, decompile (PowerShell)
 docs/                   documentation
 decompiled/             local only, git-ignored
