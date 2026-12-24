@@ -29,6 +29,12 @@ Data can match while the screen looks wrong, and that is why number 4 exists.
 `.\scripts\launch.ps1 -Count 2` starts a `host` and a `client` copy. Each has its own save profile and logs in `%LOCALAPPDATA%\TphCoop\profiles\<name>`. The copies connect by direct IP to `127.0.0.1`, because one Steam account cannot connect to itself.
 
 - `-Run` lets the copies work through steps by themselves: `-Run 'load 901; resume; wait 10; status; quit'`. Give two scripts, separated by a comma, for a different one in each copy. `DevScript.cs` lists all steps. They only work in a test profile.
+- To connect the two copies, use the steps `host` and `join`. They wait for each other, so the order of starting does not matter. `pretend` gives a wrong answer in the handshake, to see how it is refused:
+
+  ```powershell
+  .\scripts\launch.ps1 -Count 2 -Run 'host; wait-joined; wait-ended; quit','pretend mod; join; wait 2; pretend nothing; join; wait-joined; wait 5; leave; quit'
+  ```
+
 - `.\scripts\test-save.ps1` stores test saves under a name and copies them into a profile.
 - `.\scripts\merge-logs.ps1` prints the logs of both copies in order of time.
 - The windows open on top of whatever you are doing.

@@ -14,7 +14,7 @@ Every system in the base game and how it will sync. The generated inventory ([to
 
 | System | Main classes | How | Player actions | Card | Status |
 |---|---|---|---|---|---|
-| Connection and invites | `SteamManager`, `SteamMatchmaking`, `SteamNetworking` | Not synced state | Invite, join, leave | M1.1, M1.11 | Planned |
+| Connection and invites | `SteamManager`, `SteamMatchmaking`, `SteamNetworking` | Not synced state | Invite, join, leave | M1.1, M1.2, M1.11 | Building |
 | Level and career snapshot | `SaveSystem`, `Level`, `Metagame` | Full copy on join | | M1.5 to M1.7 | Planned |
 | Entity IDs | `EntityManager`, `Entity` | Assigned by host | | M2.3 | Planned |
 | Clock, speed, pause | `GameTime`, `TimelineManager` | Stream | Pause, change speed | M2.4 | Planned |

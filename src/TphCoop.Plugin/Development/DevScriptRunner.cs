@@ -8,6 +8,7 @@ using HarmonyLib;
 using TH20;
 using TphCoop.Core.Development;
 using TphCoop.Plugin.Diagnostics;
+using TphCoop.Plugin.Session;
 using UnityEngine;
 
 namespace TphCoop.Plugin.Development;
@@ -21,14 +22,16 @@ internal sealed class DevScriptRunner : MonoBehaviour
     private IReadOnlyList<DevStep> _steps = Array.Empty<DevStep>();
     private string _folder = "";
     private App _app = null!;
+    private DevSession _session = null!;
     private string? _dumpOnLoad;
     private bool _started;
 
-    public static void Prepare(GameObject host, IReadOnlyList<DevStep> steps, string folder)
+    public static void Prepare(GameObject host, IReadOnlyList<DevStep> steps, string folder, SessionRunner session)
     {
         var runner = host.AddComponent<DevScriptRunner>();
         runner._steps = steps;
         runner._folder = folder;
+        runner._session = new DevSession(session);
         MainMenuPatch.Reached += runner.OnMainMenu;
     }
 
@@ -87,6 +90,11 @@ internal sealed class DevScriptRunner : MonoBehaviour
         "wait" => Wait(step.Seconds),
         "screenshot" => Screenshot(step.Argument),
         "status" => Status(),
+        "host" or "host-with-password" => _session.Host(_app, step.Argument),
+        "join" or "join-with-password" => _session.Join(_app, step.Argument),
+        "wait-joined" => _session.WaitJoined(),
+        "wait-ended" => _session.WaitEnded(),
+        "leave" => _session.Leave(),
         _ => Instant(step),
     };
 
@@ -111,6 +119,9 @@ internal sealed class DevScriptRunner : MonoBehaviour
                 break;
             case "dump-on-load":
                 _dumpOnLoad = step.Argument;
+                break;
+            case "pretend":
+                _session.Pretend = step.Argument;
                 break;
             case "dump-assets":
                 StateDump.WriteAssetTypes(_app, Path.Combine(_folder, "dumps", "asset-types.txt"));

@@ -14,7 +14,7 @@ internal sealed record LinkQuality(int Delay = 0, int Jitter = 0, double Loss = 
 }
 
 /// <summary>
-/// Two connected transports in memory. Delay, loss and reordering come from a fixed seed and a clock that only moves
+/// Transports in memory: one host, and clients that join it. Delay, loss and reordering come from a fixed seed and a clock that only moves
 /// when told to, so a failing test fails the same way every time.
 /// </summary>
 internal sealed class SimulatedNetwork
@@ -23,14 +23,14 @@ internal sealed class SimulatedNetwork
     private readonly LinkQuality _quality;
     private readonly End _host;
     private readonly End _client;
+    private readonly List<End> _all = new();
 
     public SimulatedNetwork(LinkQuality quality, int seed = 1)
     {
         _quality = quality;
         _random = new Random(seed);
-        _host = new End(this);
-        _client = new End(this) { Other = _host };
-        _host.Other = _client;
+        _host = Add();
+        _client = Add();
     }
 
     public ITransport Host => _host;
@@ -39,10 +39,21 @@ internal sealed class SimulatedNetwork
 
     public int Now { get; private set; }
 
-    public void Connect()
+    public void Connect() => Connect(_client);
+
+    /// <summary>Another player who tries to join. The result shows when time moves on.</summary>
+    public ITransport Join()
     {
-        _host.Open();
-        _client.Open();
+        var client = Add();
+        client.WantsToJoin = true;
+        return client;
+    }
+
+    /// <summary>The cable is pulled. Both sides notice it by themselves.</summary>
+    public void Break()
+    {
+        _host.Close(DisconnectReason.TimedOut);
+        _all.ForEach(end => end.Close(DisconnectReason.TimedOut));
     }
 
     /// <summary>Moves time forward in steps of one frame, and lets both sides receive.</summary>
@@ -51,9 +62,29 @@ internal sealed class SimulatedNetwork
         for (var end = Now + milliseconds; Now < end;)
         {
             Now = Math.Min(end, Now + 16);
-            Host.Poll();
-            Client.Poll();
+            _all.ToList().ForEach(end => end.Poll());
         }
+    }
+
+    private End Add()
+    {
+        var end = new End(this);
+        _all.Add(end);
+        return end;
+    }
+
+    private void Connect(End client)
+    {
+        if (_host.IsConnected)
+        {
+            client.Refuse();
+            return;
+        }
+
+        client.Other = _host;
+        _host.Other = client;
+        _host.Open();
+        client.Open();
     }
 
     private sealed class End : ITransport
@@ -68,13 +99,19 @@ internal sealed class SimulatedNetwork
 
         public event Action? Connected;
 
-        public event Action? Disconnected;
+        public event Action<DisconnectReason>? Disconnected;
 
         public event Action<Channel, ArraySegment<byte>>? Received;
 
         public End? Other { get; set; }
 
+        public bool WantsToJoin { get; set; }
+
         public bool IsConnected { get; private set; }
+
+        public string? PeerIdentity => IsConnected ? "simulated" : null;
+
+        public void Refuse() => Disconnected?.Invoke(DisconnectReason.Full);
 
         public void Open()
         {
@@ -87,6 +124,11 @@ internal sealed class SimulatedNetwork
             if (!IsConnected)
             {
                 throw new InvalidOperationException("Not connected.");
+            }
+
+            if (data.Count > TransportLimits.For(channel))
+            {
+                throw new ArgumentException("Too large.", nameof(data));
             }
 
             var quality = _network._quality;
@@ -114,6 +156,12 @@ internal sealed class SimulatedNetwork
 
         public void Poll()
         {
+            if (WantsToJoin)
+            {
+                WantsToJoin = false;
+                _network.Connect(this);
+            }
+
             var due = _incoming.Where(p => p.Arrival <= _network.Now)
                 .OrderBy(p => p.Arrival).ThenBy(p => p.Channel).ThenBy(p => p.Number).ToList();
             foreach (var packet in due)
@@ -140,13 +188,13 @@ internal sealed class SimulatedNetwork
 
         public void Disconnect()
         {
-            Close();
-            Other!.Close();
+            Close(DisconnectReason.Local);
+            Other?.Close(DisconnectReason.Remote);
         }
 
         public void Dispose() => Disconnect();
 
-        private void Close()
+        public void Close(DisconnectReason reason)
         {
             if (!IsConnected)
             {
@@ -155,7 +203,10 @@ internal sealed class SimulatedNetwork
 
             IsConnected = false;
             _incoming.Clear();
-            Disconnected?.Invoke();
+            Array.Clear(_nextNumber, 0, 3);
+            Array.Clear(_lastArrival, 0, 3);
+            _newestMovement = -1;
+            Disconnected?.Invoke(reason);
         }
     }
 

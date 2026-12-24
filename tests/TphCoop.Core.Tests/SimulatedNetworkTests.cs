@@ -49,8 +49,8 @@ public class SimulatedNetworkTests
     {
         var network = new SimulatedNetwork(LinkQuality.Good);
         int closed = 0, received = 0;
-        network.Host.Disconnected += () => closed++;
-        network.Client.Disconnected += () => closed++;
+        network.Host.Disconnected += _ => closed++;
+        network.Client.Disconnected += _ => closed++;
         network.Client.Received += (_, _) => received++;
         network.Connect();
 

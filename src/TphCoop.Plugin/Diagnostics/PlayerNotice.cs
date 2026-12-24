@@ -3,16 +3,24 @@ using UnityEngine;
 namespace TphCoop.Plugin.Diagnostics;
 
 /// <summary>
-/// Tells the player why co-op is off. It uses only Unity itself, because the game's own menus may not work as expected
+/// Tells the player that something is wrong, such as why co-op is off. It uses only Unity itself, because the game's own menus may not work as expected
 /// on an unsupported build.
 /// </summary>
-internal sealed class StartupNotice : MonoBehaviour
+internal sealed class PlayerNotice : MonoBehaviour
 {
     private const float Width = 640;
 
     private string _message = "";
 
-    public static void Show(GameObject host, string message) => host.AddComponent<StartupNotice>()._message = message;
+    public static void Show(GameObject host, string message)
+    {
+        // One at a time: a new message replaces the old one.
+        var notice = host.GetComponent<PlayerNotice>();
+        (notice != null ? notice : host.AddComponent<PlayerNotice>())._message = message;
+    }
+
+    /// <summary>Removes a message that is no longer true.</summary>
+    public static void Hide(GameObject host) => Destroy(host.GetComponent<PlayerNotice>());
 
     private void OnGUI()
     {
@@ -25,7 +33,6 @@ internal sealed class StartupNotice : MonoBehaviour
         GUI.DrawTexture(area, Texture2D.whiteTexture, ScaleMode.StretchToFill, false, 0, new Color(0.1f, 0.12f, 0.15f), 0, 0);
         GUILayout.BeginArea(area, GUI.skin.window);
         GUILayout.Label(_message);
-        GUILayout.Label("You can still play on your own as usual.");
         if (GUILayout.Button("OK"))
         {
             Destroy(this);

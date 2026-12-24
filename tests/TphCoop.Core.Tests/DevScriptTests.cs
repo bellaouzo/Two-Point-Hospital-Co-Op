@@ -26,6 +26,8 @@ public class DevScriptTests
     [InlineData("pause now")]
     [InlineData("speed 9")]
     [InlineData("wait -1")]
+    [InlineData("join-with-password")]
+    [InlineData("pretend nonsense")]
     [InlineData("wait NaN")]
     public void Refuses_bad_steps(string script)
     {

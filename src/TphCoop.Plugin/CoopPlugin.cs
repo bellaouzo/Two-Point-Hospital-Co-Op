@@ -10,6 +10,7 @@ using TphCoop.Core.Development;
 using TphCoop.Plugin.Development;
 using TphCoop.Plugin.Diagnostics;
 using TphCoop.Plugin.Patching;
+using TphCoop.Plugin.Session;
 using UnityEngine;
 
 namespace TphCoop.Plugin;
@@ -48,10 +49,11 @@ public sealed class CoopPlugin : BaseUnityPlugin
         if (FindProblem() is { } problem)
         {
             _log.LogError(problem);
-            StartupNotice.Show(gameObject, problem);
+            PlayerNotice.Show(gameObject, $"{problem}\n\nYou can still play on your own as usual.");
             return;
         }
 
+        var runner = SessionRunner.Prepare(gameObject);
         MainMenuPatch.Reached += _ => _log.LogInfo("Main menu reached");
         if (options.SelfTest)
         {
@@ -60,7 +62,7 @@ public sealed class CoopPlugin : BaseUnityPlugin
 
         if (options.Script.Count > 0)
         {
-            DevScriptRunner.Prepare(gameObject, options.Script, SaveProfile.FolderFor(options.Profile!));
+            DevScriptRunner.Prepare(gameObject, options.Script, SaveProfile.FolderFor(options.Profile!), runner);
         }
     }
 

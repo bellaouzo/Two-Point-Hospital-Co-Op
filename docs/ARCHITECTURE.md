@@ -1,6 +1,6 @@
 # Architecture
 
-This is the design the code will follow. So far the projects, the loader, the test tools and the `ITransport` interface exist. M1 and M2 will test the riskier parts. When the code and this file disagree, fix one of them in the same change.
+This is the design the code will follow. So far the projects, the loader, the test tools, the direct IP connection, the message format and the handshake exist. M1 and M2 will test the riskier parts. When the code and this file disagree, fix one of them in the same change.
 
 ## The model
 
@@ -32,7 +32,16 @@ The host's own clicks produce the same results as a client's commands, so both p
 | `tools/TphCoop.StateTool` | State inventory and save diff, on .NET 10 | Reads the game's assemblies, but never runs them |
 | Launcher, planned | What players start: installs the mod, settings, host and join ([0006](decisions/0006-launcher.md), [design](design/launcher/README.md)) | Core |
 
-`ITransport` lives in Core. The direct IP transport can live there too, but the Steam transport goes in the plugin, because it uses the game's Steamworks library.
+`ITransport` and the direct IP transport live in Core. The Steam transport goes in the plugin, because it uses the game's Steamworks library.
+
+From the bottom up:
+
+| Part | Job |
+|---|---|
+| `ITransport` | Moves bytes on three channels, and says why a connection ended |
+| `MessageLink` | Turns bytes into checked messages and hands each to the code that asked for it |
+| `CoopSession` | Connects, does the handshake, measures the delay and notices the end |
+| `SessionRunner` (plugin) | Calls the session once per frame and shows messages to the player |
 
 Inside the plugin, code is grouped by system (building, people, economy, story, career), not by file type.
 

@@ -52,6 +52,18 @@ public static class DevScript
         ["dump-assets"] = IsEmpty,
         ["screenshot"] = Word.IsMatch,
         ["status"] = IsEmpty,
+        // Wait for a second player, on this PC only.
+        ["host"] = IsEmpty,
+        ["host-with-password"] = Word.IsMatch,
+        // Connect to the other copy and wait for the result, good or bad.
+        ["join"] = IsEmpty,
+        ["join-with-password"] = Word.IsMatch,
+        // Wait until the other player is in, or gone.
+        ["wait-joined"] = IsEmpty,
+        ["wait-ended"] = IsEmpty,
+        ["leave"] = IsEmpty,
+        // Give a wrong answer in the handshake from now on, or the real one again.
+        ["pretend"] = value => value is "protocol" or "mod" or "game" or "code" or "content" or "nothing",
         ["quit"] = IsEmpty,
     };
 

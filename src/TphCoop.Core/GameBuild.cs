@@ -28,6 +28,18 @@ public static class GameBuild
             : $"Co-op is off. The game's version is right, but its code is different from the supported one (Assembly-CSharp.dll {Shorten(codeHash)}).";
     }
 
+    /// <summary>The hash as bytes, the way the handshake sends it.</summary>
+    public static byte[] HashBytes(string hash)
+    {
+        var bytes = new byte[hash.Length / 2];
+        for (var i = 0; i < bytes.Length; i++)
+        {
+            bytes[i] = Convert.ToByte(hash.Substring(i * 2, 2), 16);
+        }
+
+        return bytes;
+    }
+
     public static string HashFile(string path)
     {
         using var file = File.OpenRead(path);

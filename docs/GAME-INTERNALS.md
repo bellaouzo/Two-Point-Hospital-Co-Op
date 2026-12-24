@@ -67,6 +67,7 @@ General lesson: do not change static fields of game classes in `Awake` without c
 - `SaveData` holds the `Level`. `MetagameSaveData` holds the `Metagame`. The whole object graph is serialized.
 - Members are saved unless marked `DontSave`. That makes the save a complete list of the game's lasting state.
 - Game content is stored by numeric asset ID instead of being written out.
+- `App.AssetIDs` holds all of these IDs, 66,539 in this build. They are made once when the game starts, from asset IDs, asset names and paths, and nothing adds to them later (read). Two copies get the same list (tested), so its hash is what the handshake compares. *Guess:* it is also the same when the two players own different DLC. Card M1.9 can check that.
 - There are 3 slots under `Cloud/<account>/Saves/Slot1..3`. Hospitals use `.sav`, the career uses `career.csav`, and room templates use `.tsav`.
 - `Directories.CachedPersistentDataPath` is the root of every data path. `SaveSystem` copies paths from it into static fields, so a redirect must happen before `SaveSystem` is first used (tested).
 - Using `SaveSystem` before the platform is set up makes its static constructor fail, and the class stays broken for the rest of the run (tested).

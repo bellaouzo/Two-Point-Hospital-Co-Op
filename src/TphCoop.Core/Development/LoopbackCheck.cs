@@ -1,66 +1,33 @@
 using System;
 using System.Diagnostics;
-using System.Net;
 using System.Threading;
-using LiteNetLib;
-using LiteNetLib.Utils;
+using TphCoop.Core.Transport;
 
 namespace TphCoop.Core.Development;
 
 /// <summary>Proves that the network library works in the current runtime by talking to itself.</summary>
 public static class LoopbackCheck
 {
-    private const string Key = "tphcoop-loopback";
-
-    /// <summary>Sends a message to a local server and waits for the reply. Blocks for up to the timeout.</summary>
+    /// <summary>Sends a message to a local host and waits for the reply. Blocks for up to the timeout.</summary>
     public static bool Run(TimeSpan timeout)
     {
-        const int question = 20180830;
+        var question = new byte[] { 30, 8, 20, 18 };
         var answered = false;
 
-        var serverEvents = new EventBasedNetListener();
-        var clientEvents = new EventBasedNetListener();
-        var server = new NetManager(serverEvents);
-        var client = new NetManager(clientEvents);
+        using var host = DirectIpTransport.Host(0, thisPcOnly: true);
+        using var client = DirectIpTransport.Join("127.0.0.1", host.Port);
+        host.Received += (channel, data) => host.Send(channel, data);
+        client.Connected += () => client.Send(Channel.Main, new ArraySegment<byte>(question));
+        client.Received += (_, data) => answered = data.Count == question.Length && data.Array![data.Offset] == question[0];
 
-        serverEvents.ConnectionRequestEvent += request => request.AcceptIfKey(Key);
-        serverEvents.NetworkReceiveEvent += (peer, reader, _, method) =>
+        var elapsed = Stopwatch.StartNew();
+        while (!answered && elapsed.Elapsed < timeout)
         {
-            var writer = new NetDataWriter();
-            writer.Put(reader.GetInt() + 1);
-            peer.Send(writer, method);
-        };
-        clientEvents.PeerConnectedEvent += peer =>
-        {
-            var writer = new NetDataWriter();
-            writer.Put(question);
-            peer.Send(writer, DeliveryMethod.ReliableOrdered);
-        };
-        clientEvents.NetworkReceiveEvent += (_, reader, _, _) => answered = reader.GetInt() == question + 1;
-
-        try
-        {
-            if (!server.Start(IPAddress.Loopback, IPAddress.IPv6Loopback, 0) || !client.Start())
-            {
-                return false;
-            }
-
-            client.Connect(new IPEndPoint(IPAddress.Loopback, server.LocalPort), Key);
-
-            var elapsed = Stopwatch.StartNew();
-            while (!answered && elapsed.Elapsed < timeout)
-            {
-                server.PollEvents();
-                client.PollEvents();
-                Thread.Sleep(5);
-            }
-
-            return answered;
+            host.Poll();
+            client.Poll();
+            Thread.Sleep(5);
         }
-        finally
-        {
-            client.Stop();
-            server.Stop();
-        }
+
+        return answered;
     }
 }

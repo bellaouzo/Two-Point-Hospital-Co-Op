@@ -1,0 +1,20 @@
+using System.Collections.Generic;
+using TphCoop.Core.Transport;
+
+namespace TphCoop.Core.Messages;
+
+/// <summary>Every message there is. docs/PROTOCOL.md describes them, and a test compares the two.</summary>
+public static class MessageTypes
+{
+    /// <summary>Goes up with every change to a message.</summary>
+    public const int ProtocolVersion = 1;
+
+    public static readonly MessageType<Hello> Hello = new(1, Sender.Client, Channel.Main, Messages.Hello.Read);
+    public static readonly MessageType<Accept> Accept = new(2, Sender.Host, Channel.Main, Messages.Accept.Read);
+    public static readonly MessageType<Reject> Reject = new(3, Sender.Host, Channel.Main, Messages.Reject.Read);
+    public static readonly MessageType<Goodbye> Goodbye = new(5, Sender.Both, Channel.Main, Messages.Goodbye.Read);
+    public static readonly MessageType<Ping> Ping = new(6, Sender.Both, Channel.Movement, Messages.Ping.Read);
+    public static readonly MessageType<Pong> Pong = new(7, Sender.Both, Channel.Movement, Messages.Pong.Read);
+
+    public static readonly IReadOnlyList<MessageType> All = new MessageType[] { Hello, Accept, Reject, Goodbye, Ping, Pong };
+}
