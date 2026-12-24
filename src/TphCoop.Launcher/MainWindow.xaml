@@ -1,0 +1,54 @@
+<Window x:Class="TphCoop.Launcher.MainWindow" x:ClassModifier="internal"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:c="clr-namespace:TphCoop.Launcher.Controls"
+        Title="Two Point Hospital Co-op" Width="960" Height="600" MinWidth="760" MinHeight="480" Icon="Art/launcher.ico"
+        ResizeMode="CanResize" TextOptions.TextFormattingMode="Ideal" UseLayoutRounding="True" WindowStartupLocation="CenterScreen">
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="50" CornerRadius="0" GlassFrameThickness="0,1,0,0" ResizeBorderThickness="6" UseAeroCaptionButtons="False" />
+    </WindowChrome.WindowChrome>
+    <Grid x:Name="Root" Background="#76BC4C" ClipToBounds="True">
+        <!-- The room. Its size and place follow the window. -->
+        <Canvas x:Name="Room" Width="960" Height="600" HorizontalAlignment="Left" VerticalAlignment="Top">
+            <c:Art x:Name="SceneArt" Width="960" Height="600" />
+            <Grid x:Name="HostName" Canvas.Left="609" Canvas.Top="232" Width="200" />
+            <Grid x:Name="FriendName" Canvas.Left="706" Canvas.Top="291" Width="200" />
+        </Canvas>
+
+        <Border x:Name="StatusPill" Height="32" Margin="536,0,0,16" Padding="12,0,14,0" HorizontalAlignment="Left" VerticalAlignment="Bottom"
+                Background="{StaticResource StatusBack}" CornerRadius="16">
+            <StackPanel Orientation="Horizontal">
+                <Ellipse x:Name="StatusDot" Width="10" Height="10" Margin="0,0,8,0" />
+                <TextBlock x:Name="StatusText" VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite" FontSize="13" FontWeight="Bold"
+                           Foreground="{StaticResource Paper}" LineHeight="19" Style="{StaticResource Text.Base}" TextWrapping="NoWrap" />
+            </StackPanel>
+        </Border>
+
+        <Grid Height="56" VerticalAlignment="Top" Background="{StaticResource Header}">
+            <TabControl x:Name="Tabs" Margin="24,12,0,0" HorizontalAlignment="Left" AutomationProperties.Name="Pages" SelectionChanged="OnTabChanged"
+                        Style="{StaticResource TabStrip}">
+                <c:FolderTab x:Name="InstallTab" Header="Install" IconName="download" TabWidth="142" />
+                <c:FolderTab x:Name="PlayTab" Header="Play" IconName="play" TabWidth="126" />
+                <c:FolderTab x:Name="SettingsTab" Header="Settings" IconName="settings" TabWidth="162" />
+                <c:FolderTab x:Name="HelpTab" Header="Help" IconName="help" TabWidth="126" />
+            </TabControl>
+            <TextBlock Margin="0,18,132,0" HorizontalAlignment="Right" VerticalAlignment="Top" FontWeight="Bold" Foreground="{StaticResource Paper}"
+                       Style="{StaticResource Text.Small}" Text="Two Point Hospital Co-op" />
+            <c:Art Width="32" Height="32" Margin="0,12,92,0" HorizontalAlignment="Right" VerticalAlignment="Top" Source="{StaticResource Mark}" />
+            <Button Margin="0,10,44,0" HorizontalAlignment="Right" VerticalAlignment="Top" AutomationProperties.Name="Minimise" Click="OnMinimise"
+                    Content="{StaticResource IconWhite.minimise}" Style="{StaticResource Button.Window}" />
+            <Button Margin="0,10,8,0" HorizontalAlignment="Right" VerticalAlignment="Top" AutomationProperties.Name="Close" Click="OnClose"
+                    Content="{StaticResource IconWhite.close}" Style="{StaticResource Button.Window}" />
+        </Grid>
+
+        <Grid x:Name="Sheet" Width="488" Margin="24,56,0,0" HorizontalAlignment="Left" VerticalAlignment="Top">
+            <Border x:Name="SheetShadow" Margin="0,6,0,-6" Background="{StaticResource SheetShadow}" CornerRadius="0,0,24,24" />
+            <Border x:Name="SheetBack" Background="{StaticResource Paper}" CornerRadius="0,0,24,24" />
+            <ScrollViewer x:Name="Scroller" ScrollChanged="OnScrollChanged" Style="{StaticResource SheetScroller}">
+                <ContentControl x:Name="PageHost" Focusable="False" />
+            </ScrollViewer>
+        </Grid>
+
+        <Grid x:Name="DialogHost" Visibility="Collapsed" />
+    </Grid>
+</Window>

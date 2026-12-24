@@ -24,7 +24,7 @@ internal sealed class Steam(IReadOnlyList<string> folders)
             ReadRegistry(@"HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\Valve\Steam", "InstallPath"),
             ReadRegistry(@"HKEY_LOCAL_MACHINE\SOFTWARE\Valve\Steam", "InstallPath"),
         };
-        return new Steam(found.OfType<string>().Select(TryFullPath).OfType<string>().Distinct(StringComparer.OrdinalIgnoreCase).ToList());
+        return new Steam(found.OfType<string>().Select(folder => TryFullPath(folder)).OfType<string>().Distinct(StringComparer.OrdinalIgnoreCase).ToList());
     }
 
     /// <summary>The player's own names in Steam, to keep them out of a bug report.</summary>

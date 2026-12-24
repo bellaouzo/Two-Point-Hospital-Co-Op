@@ -1,0 +1,17 @@
+<p:SheetPage x:Class="TphCoop.Launcher.Pages.RunningPage" x:ClassModifier="internal"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:TphCoop.Launcher.Controls"
+             xmlns:p="clr-namespace:TphCoop.Launcher.Pages">
+    <c:Stack Margin="28" Gap="16">
+        <c:Stack Gap="8">
+            <TextBlock Style="{StaticResource Text.Title}" Text="The game is open" />
+            <TextBlock x:Name="ModeText" Style="{StaticResource Text.Soft}" />
+        </c:Stack>
+        <c:Notice x:Name="NextNotice" />
+        <Button x:Name="ShowButton" Content="Show the game" Style="{StaticResource Button.Primary}" />
+        <Button x:Name="CopyButton" Content="Copy your friend's address" Style="{StaticResource Button.Link}" Visibility="Collapsed" />
+        <TextBlock Style="{StaticResource Text.SmallSoft}"
+                   Text="You can close this window. Updating and removing co-op have to wait until you quit the game." />
+    </c:Stack>
+</p:SheetPage>

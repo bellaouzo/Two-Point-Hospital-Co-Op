@@ -17,6 +17,10 @@ internal sealed class LauncherMemory
     [DataMember(Name = "updateCheckOff")]
     public bool IsUpdateCheckOff { get; set; }
 
+    /// <summary>The last session was by IP address and not through Steam.</summary>
+    [DataMember(Name = "byAddress")]
+    public bool IsByAddress { get; set; }
+
     /// <summary>The address of the friend, from the last time.</summary>
     [DataMember(Name = "friendAddress")]
     public string? FriendAddress { get; set; }
@@ -27,6 +31,9 @@ internal sealed class LauncherMemory
 
     public static string DefaultPath =>
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "TphCoop", "launcher.json");
+
+    /// <summary>What went wrong inside the launcher itself.</summary>
+    public static string DefaultErrorLog => Path.Combine(Path.GetDirectoryName(DefaultPath)!, "launcher-errors.log");
 
     /// <summary>A missing or damaged file gives a fresh start.</summary>
     public static LauncherMemory Load(string path)

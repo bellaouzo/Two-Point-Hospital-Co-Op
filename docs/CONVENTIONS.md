@@ -7,7 +7,8 @@ Short on purpose. If a rule gets in the way, change it here in the same commit a
 ```
 src/TphCoop.Core/       messages, session, transport, locks. No Unity, no game
 src/TphCoop.Plugin/     patches, sync systems, UI, grouped by game system
-tests/                  unit tests for Core
+src/TphCoop.Launcher/   the program that installs the mod and starts the game (WPF)
+tests/                  unit tests
 tools/                  state tool (inventory and save diff) and its lists
 scripts/                build, deploy, launch, test saves, logs, decompile (PowerShell)
 docs/                   documentation

@@ -1,0 +1,25 @@
+<p:SheetPage x:Class="TphCoop.Launcher.Pages.HostPage" x:ClassModifier="internal"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:TphCoop.Launcher.Controls"
+             xmlns:p="clr-namespace:TphCoop.Launcher.Pages">
+    <c:Stack Margin="28,22,28,24" Gap="14">
+        <DockPanel>
+            <Button x:Name="BackButton" Margin="0,0,14,0" Style="{StaticResource Button.Back}" />
+            <TextBlock VerticalAlignment="Center" Style="{StaticResource Text.Title}" Text="Host" />
+        </DockPanel>
+        <c:Stack x:Name="WayPart" Gap="8">
+            <TextBlock Style="{StaticResource Text.Strong}" Text="How your friend joins" />
+            <c:ConnectBy x:Name="Way" AutomationProperties.Name="How your friend joins" />
+        </c:Stack>
+        <c:Stack x:Name="AddressPart" Gap="14">
+            <c:Stack Gap="16" IsRow="True">
+                <c:Field x:Name="PortField" Label="Port" MaxLength="5" />
+                <c:Field x:Name="PasswordField" IsSecret="True" Label="Password (optional)" />
+            </c:Stack>
+            <c:Notice x:Name="AddressNotice" />
+        </c:Stack>
+        <TextBlock x:Name="NextText" Style="{StaticResource Text.Soft}" />
+        <Button x:Name="StartButton" Content="Start the game" IsDefault="True" Style="{StaticResource Button.Primary}" />
+    </c:Stack>
+</p:SheetPage>

@@ -9,7 +9,7 @@ using TphCoop.Core;
 namespace TphCoop.Launcher.Logic;
 
 /// <summary>Collects the logs in a .zip file, without names, addresses and passwords. Nothing is sent anywhere.</summary>
-internal sealed class BugReport(string? gameFolder, string playerLog, string facts, Scrubber scrubber)
+internal sealed class BugReport(IReadOnlyList<string> logs, string facts, Scrubber scrubber)
 {
     public const string FileName = "coop-report";
 
@@ -22,7 +22,8 @@ internal sealed class BugReport(string? gameFolder, string playerLog, string fac
         "facts.txt         versions, and which co-op files are in place\r\n" +
         "coop.log          what the co-op mod did in the last game\r\n" +
         "LogOutput.log     what the mod loader did in the last game\r\n" +
-        "Player.log        what the game itself did in the last game\r\n\r\n" +
+        "Player.log        what the game itself did in the last game\r\n" +
+        "launcher-errors.log   errors in the launcher itself\r\n\r\n" +
         "The launcher replaced your Windows name, player name, Steam numbers, internet addresses and co-op password.\r\n" +
         "A log can hold things it does not know, such as the name of a hospital. Have a look before you share it.\r\n";
 
@@ -47,7 +48,7 @@ internal sealed class BugReport(string? gameFolder, string playerLog, string fac
             using var archive = new ZipArchive(file, ZipArchiveMode.Create);
             Add(archive, "what-is-inside.txt", About);
             Add(archive, "facts.txt", scrubber.Clean(facts));
-            foreach (var log in Logs())
+            foreach (var log in logs)
             {
                 Add(archive, Path.GetFileName(log), scrubber.Clean(ReadLog(log)));
             }
@@ -61,15 +62,19 @@ internal sealed class BugReport(string? gameFolder, string playerLog, string fac
         return path;
     }
 
-    private IEnumerable<string> Logs()
+    /// <summary>The logs that belong into a report. Some may not exist.</summary>
+    public static IReadOnlyList<string> FindLogs(string? gameFolder)
     {
+        var logs = new List<string>();
         if (gameFolder != null)
         {
-            yield return Path.Combine(gameFolder, CoopLog.RelativePath);
-            yield return Path.Combine(gameFolder, SafePath.LoaderFolder, "LogOutput.log");
+            logs.Add(Path.Combine(gameFolder, CoopLog.RelativePath));
+            logs.Add(Path.Combine(gameFolder, SafePath.LoaderFolder, "LogOutput.log"));
         }
 
-        yield return playerLog;
+        logs.Add(DefaultPlayerLog);
+        logs.Add(LauncherMemory.DefaultErrorLog);
+        return logs;
     }
 
     private static void Add(ZipArchive archive, string name, string text)

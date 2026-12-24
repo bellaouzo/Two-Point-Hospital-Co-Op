@@ -1,7 +1,7 @@
 # 0006: Players use a launcher
 
 **Date:** 2026-12-24
-**Status:** Accepted. Not built yet. The design comes first (cards M1.12 to M1.15).
+**Status:** Accepted. Built, except that Host and Join still lead through the game's menu (card M1.15).
 
 ## Context
 

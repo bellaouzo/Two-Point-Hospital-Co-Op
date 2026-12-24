@@ -73,6 +73,13 @@ internal sealed class FileTransaction(string gameFolder)
         var time = File.GetLastWriteTimeUtc(path);
         _undo.Push(() =>
         {
+            // The step that failed usually left its own file as it was, and that file may still be in use.
+            if (File.Exists(path) && File.GetLastWriteTimeUtc(path) == time && File.ReadAllBytes(path).SequenceEqual(content))
+            {
+                File.SetAttributes(path, attributes);
+                return;
+            }
+
             File.WriteAllBytes(path, content);
             File.SetLastWriteTimeUtc(path, time);
             File.SetAttributes(path, attributes);

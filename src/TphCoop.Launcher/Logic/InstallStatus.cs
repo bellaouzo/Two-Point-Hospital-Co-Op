@@ -74,8 +74,8 @@ internal sealed class InstallStatus
     /// <summary>Compares version numbers. One that cannot be read counts as the oldest.</summary>
     internal static int Compare(string left, string right)
     {
-        var a = Version.TryParse(left, out var first) ? first : new Version(0, 0);
-        var b = Version.TryParse(right, out var second) ? second : new Version(0, 0);
+        var a = System.Version.TryParse(left, out var first) ? first : new System.Version(0, 0);
+        var b = System.Version.TryParse(right, out var second) ? second : new System.Version(0, 0);
         return a.CompareTo(b);
     }
 

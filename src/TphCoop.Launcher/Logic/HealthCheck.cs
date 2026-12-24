@@ -26,7 +26,7 @@ internal static class HealthCheck
     private static readonly string[] s_numbers = { "No", "One", "Two", "Three", "Four", "Five" };
 
     /// <summary>The lines to show. What needs attention comes first.</summary>
-    public static IReadOnlyList<CheckLine> Run(Launcher launcher, bool isSteamRunning)
+    public static IReadOnlyList<CheckLine> Run(LauncherModel launcher, bool isSteamRunning)
     {
         var lines = new List<CheckLine> { CheckGame(launcher.Game) };
         if (launcher.Game != null)
@@ -46,8 +46,8 @@ internal static class HealthCheck
         if (launcher.IsSteamCopy)
         {
             lines.Add(isSteamRunning
-                ? new CheckLine(CheckStatus.Good, "Steam is running", "The game starts through Steam.")
-                : new CheckLine(CheckStatus.Good, "Steam isn't running", "It opens on its own when you start the game."));
+                ? new CheckLine(CheckStatus.Good, "Steam is running", "You can invite friends and accept invites.")
+                : new CheckLine(CheckStatus.Attention, "Steam isn't running", "It opens with the game. To see an invite before that, start Steam."));
         }
 
         return lines.OrderBy(line => line.Status == CheckStatus.Good).ToList();
@@ -76,7 +76,7 @@ internal static class HealthCheck
         return new CheckLine(game.Problem == GameProblem.None ? CheckStatus.Good : CheckStatus.Problem, title, game.FolderPath);
     }
 
-    private static CheckLine CheckInstall(Launcher launcher)
+    private static CheckLine CheckInstall(LauncherModel launcher)
     {
         var install = launcher.Install;
         var version = install?.Version;

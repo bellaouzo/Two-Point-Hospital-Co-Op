@@ -1,0 +1,19 @@
+<p:SheetPage x:Class="TphCoop.Launcher.Pages.HelpPage" x:ClassModifier="internal"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:TphCoop.Launcher.Controls"
+             xmlns:p="clr-namespace:TphCoop.Launcher.Pages">
+    <c:Stack Margin="28" Gap="16">
+        <TextBlock x:Name="TitleText" Style="{StaticResource Text.Title}" />
+        <c:Stack x:Name="Checks" Gap="16" />
+        <Rectangle Height="2" Fill="{StaticResource Mist}" />
+        <TextBlock x:Name="AboutText" Style="{StaticResource Text.Soft}"
+                   Text="Still stuck? A bug report collects the logs. It leaves out names, addresses and passwords. Nothing is sent, the file stays on your PC." />
+        <c:Notice x:Name="Result" Kind="Done" Visibility="Collapsed" />
+        <c:Stack Gap="12" IsRow="True">
+            <Button x:Name="ReportButton" Content="Make a bug report" Style="{StaticResource Button.Primary}" />
+            <Button x:Name="ShowButton" Content="Show the file" Style="{StaticResource Button.Primary}" Visibility="Collapsed" />
+            <Button x:Name="LogsButton" Content="Open the logs" Style="{StaticResource Button.Secondary}" />
+        </c:Stack>
+    </c:Stack>
+</p:SheetPage>

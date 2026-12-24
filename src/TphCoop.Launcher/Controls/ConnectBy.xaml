@@ -1,0 +1,13 @@
+<UserControl x:Class="TphCoop.Launcher.Controls.ConnectBy" x:ClassModifier="internal"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:TphCoop.Launcher.Controls"
+             Focusable="False">
+    <Border Padding="4" Background="{StaticResource MistLip}" CornerRadius="16">
+        <c:Stack Gap="4" IsRow="True" KeyboardNavigation.DirectionalNavigation="Contained" KeyboardNavigation.TabNavigation="Once">
+            <RadioButton x:Name="SteamPart" Checked="OnChecked" Content="Steam invite" Style="{StaticResource Segment}" Tag="{StaticResource Icon.join}" />
+            <RadioButton x:Name="AddressPart" Checked="OnChecked" Content="IP address" IsChecked="True" Style="{StaticResource Segment}"
+                         Tag="{StaticResource Icon.address}" />
+        </c:Stack>
+    </Border>
+</UserControl>

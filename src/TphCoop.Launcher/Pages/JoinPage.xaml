@@ -1,0 +1,46 @@
+<p:SheetPage x:Class="TphCoop.Launcher.Pages.JoinPage" x:ClassModifier="internal"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:TphCoop.Launcher.Controls"
+             xmlns:p="clr-namespace:TphCoop.Launcher.Pages">
+    <c:Stack Margin="28" Gap="16">
+        <DockPanel>
+            <Button x:Name="BackButton" Margin="0,0,14,0" Style="{StaticResource Button.Back}" />
+            <TextBlock VerticalAlignment="Center" Style="{StaticResource Text.Title}" Text="Join a friend" />
+        </DockPanel>
+        <c:ConnectBy x:Name="Way" AutomationProperties.Name="How you join" />
+        <c:Stack x:Name="SteamPart" Gap="16">
+            <DockPanel>
+                <Border Width="36" Height="36" Margin="0,0,14,0" VerticalAlignment="Center" Background="{StaticResource Friend}" CornerRadius="18">
+                    <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" Style="{StaticResource Text.Label}" Text="1" />
+                </Border>
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock FontSize="16" LineHeight="23" Style="{StaticResource Text.Strong}" Text="Start the game from here" />
+                    <TextBlock Style="{StaticResource Text.SmallSoft}" Text="This switches co-op on." />
+                </StackPanel>
+            </DockPanel>
+            <DockPanel>
+                <Border Width="36" Height="36" Margin="0,0,14,0" VerticalAlignment="Center" Background="{StaticResource Friend}" CornerRadius="18">
+                    <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" Style="{StaticResource Text.Label}" Text="2" />
+                </Border>
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock FontSize="16" LineHeight="23" Style="{StaticResource Text.Strong}" Text="Accept your friend's Steam invite" />
+                    <TextBlock Style="{StaticResource Text.SmallSoft}" Text="You go straight into their hospital." />
+                </StackPanel>
+            </DockPanel>
+        </c:Stack>
+        <c:Stack x:Name="AddressPart" Gap="16">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition />
+                    <ColumnDefinition Width="136" />
+                </Grid.ColumnDefinitions>
+                <c:Field x:Name="AddressField" Label="Your friend's address" MaxLength="253" />
+                <c:Field x:Name="PortField" Grid.Column="1" Margin="16,0,0,0" Label="Port" MaxLength="5" />
+            </Grid>
+            <c:Field x:Name="PasswordField" IsSecret="True" Label="Password" />
+            <TextBlock Style="{StaticResource Text.Soft}" Text="Your friend's Host screen shows what to enter here." />
+        </c:Stack>
+        <Button x:Name="StartButton" Content="Start the game" IsDefault="True" Style="{StaticResource Button.Primary}" />
+    </c:Stack>
+</p:SheetPage>

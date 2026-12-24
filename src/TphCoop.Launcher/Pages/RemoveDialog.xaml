@@ -1,0 +1,22 @@
+<UserControl x:Class="TphCoop.Launcher.Pages.RemoveDialog" x:ClassModifier="internal"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:TphCoop.Launcher.Controls"
+             xmlns:p="clr-namespace:TphCoop.Launcher.Pages">
+    <Grid Background="{StaticResource Scrim}" KeyboardNavigation.ControlTabNavigation="Cycle" KeyboardNavigation.DirectionalNavigation="Cycle"
+          KeyboardNavigation.TabNavigation="Cycle">
+        <Border Width="460" Padding="28" HorizontalAlignment="Center" VerticalAlignment="Center" Background="{StaticResource Paper}" CornerRadius="24">
+            <c:Stack Gap="22">
+                <c:Stack Gap="8">
+                    <TextBlock Style="{StaticResource Text.Title}" Text="Remove co-op?" />
+                    <TextBlock x:Name="MainText" Style="{StaticResource Text.Soft}" />
+                </c:Stack>
+                <CheckBox x:Name="SettingsSwitch" Content="Delete my co-op settings too" Style="{StaticResource Switch}" />
+                <c:Stack Gap="12" IsRow="True">
+                    <Button x:Name="RemoveButton" Content="Remove co-op" Style="{StaticResource Button.Danger}" />
+                    <Button x:Name="KeepButton" Content="Keep co-op" IsCancel="True" Style="{StaticResource Button.Secondary}" />
+                </c:Stack>
+            </c:Stack>
+        </Border>
+    </Grid>
+</UserControl>

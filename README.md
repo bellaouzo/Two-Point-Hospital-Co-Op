@@ -19,7 +19,7 @@ One player hosts and runs the game. The other joins and sees a live copy of it. 
 
 You invite a friend through Steam, and Steam handles the connection, so there is no port forwarding. Both players need to own the game on Steam for this. Connecting by IP address also works, for LAN or for playing without Steam.
 
-A launcher will install the mod, hold the settings and start the game, so there are no files to copy by hand. Starting the game from Steam will still give you the normal game, so start from the launcher before you accept an invite.
+A launcher installs the mod, holds the settings and starts the game, so there are no files to copy by hand. It is built but not released yet. Starting the game from Steam will still give you the normal game, so start from the launcher before you accept an invite.
 
 ## Requirements
 
@@ -65,6 +65,8 @@ You need Windows, the .NET SDK 10 and your own copy of the game.
 ```
 
 To run only the unit tests, without the game: `dotnet test TphCoop.Tests.slnf`
+
+The launcher is in `src\TphCoop.Launcher`. Its build needs the game, and downloads the mod loader once.
 
 Test copies keep their saves in `%LOCALAPPDATA%\TphCoop\profiles`, away from your real ones.
 

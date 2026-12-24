@@ -29,7 +29,7 @@ internal enum StartPhase
 }
 
 /// <summary>Follows a start of the game from what can be seen from outside.</summary>
-internal sealed class StartWatcher(PlayMode mode, DateTime startedUtc, double usualSeconds)
+internal sealed class StartWatcher(PlayMode mode, DateTime startedUtc, double usualSeconds, bool isBySteam = false)
 {
     // Steam may have to open and update itself first.
     private static readonly TimeSpan s_patience = TimeSpan.FromMinutes(3);
@@ -45,6 +45,9 @@ internal sealed class StartWatcher(PlayMode mode, DateTime startedUtc, double us
     private DateTime _lastSeen;
 
     public PlayMode Mode { get; } = mode;
+
+    /// <summary>The friends meet through a Steam invite and not by address.</summary>
+    public bool IsBySteam { get; } = isBySteam;
 
     public DateTime StartedUtc { get; } = startedUtc;
 

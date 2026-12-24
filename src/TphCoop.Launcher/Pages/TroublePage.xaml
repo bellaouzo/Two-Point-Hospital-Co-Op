@@ -1,0 +1,24 @@
+<p:SheetPage x:Class="TphCoop.Launcher.Pages.TroublePage" x:ClassModifier="internal"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:TphCoop.Launcher.Controls"
+             xmlns:p="clr-namespace:TphCoop.Launcher.Pages">
+    <c:Stack Margin="28" Gap="16">
+        <c:Stack Gap="8">
+            <TextBlock x:Name="TitleText" Style="{StaticResource Text.Title}" />
+            <TextBlock x:Name="MainText" AutomationProperties.LiveSetting="Assertive" Style="{StaticResource Text.Soft}" />
+        </c:Stack>
+        <c:CheckRow x:Name="Check" Visibility="Collapsed" />
+        <c:Stack x:Name="Together" Gap="8" Visibility="Collapsed">
+            <TextBlock Style="{StaticResource Text.Strong}" Text="Check together:" />
+            <c:Stack x:Name="Points" Gap="4" />
+        </c:Stack>
+        <c:Notice x:Name="Hint" Visibility="Collapsed" />
+        <TextBlock x:Name="Advice" Style="{StaticResource Text.Strong}" Visibility="Collapsed" />
+        <c:Stack Gap="12" IsRow="True">
+            <Button x:Name="PrimaryButton" IsDefault="True" Style="{StaticResource Button.Primary}" />
+            <Button x:Name="SecondaryButton" Style="{StaticResource Button.Secondary}" />
+        </c:Stack>
+        <Button x:Name="HelpButton" Content="Get more help" Style="{StaticResource Button.Link}" Visibility="Collapsed" />
+    </c:Stack>
+</p:SheetPage>

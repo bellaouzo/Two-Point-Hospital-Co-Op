@@ -1,0 +1,15 @@
+<UserControl x:Class="TphCoop.Launcher.Controls.CheckRow" x:ClassModifier="internal"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:TphCoop.Launcher.Controls"
+             Focusable="False">
+    <DockPanel>
+        <Border x:Name="Badge" Width="32" Height="32" Margin="0,0,12,0" VerticalAlignment="Center" CornerRadius="16">
+            <c:Art x:Name="Icon" Width="24" Height="24" />
+        </Border>
+        <StackPanel VerticalAlignment="Center">
+            <TextBlock x:Name="TitleText" Style="{StaticResource Text.Strong}" />
+            <TextBlock x:Name="DetailText" Style="{StaticResource Text.Detail}" />
+        </StackPanel>
+    </DockPanel>
+</UserControl>

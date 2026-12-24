@@ -12,6 +12,9 @@ internal sealed class CoopSettings
     public const string RelativePath = @"BepInEx\config\tphcoop.cfg";
     public const int MaxTextLength = 32;
 
+    private const string PasswordNote =
+        "Filled in when you host or join by IP address. This file is not protected, so do not reuse a real password.";
+
     private const string Bool = "Boolean", Text = "String", Number = "Int32";
 
     public bool SkipIntro { get; set; } = true;
@@ -41,10 +44,10 @@ internal sealed class CoopSettings
         var path = Path.Combine(gameFolder, RelativePath);
         var file = ConfigFile.Load(path);
         file.Set("Start", "SkipIntro", SkipIntro ? "true" : "false", "Go straight to loading, without the video, the logo and the legal notice.", Bool, "true");
-        file.Set("Player", "Name", Name, "Your name in co-op. Leave it empty to use your Steam name.", Text, "");
+        file.Set("Player", "Name", Name, "The name your friend sees. Empty for your Steam name.", Text, "");
         var port = Port.ToString(CultureInfo.InvariantCulture);
-        file.Set("Connection", "Port", port, "The UDP port for connecting by IP address.", Number, DirectIpTransport.DefaultPort.ToString(CultureInfo.InvariantCulture));
-        file.Set("Connection", "Password", Password, "The password for connecting by IP address. Leave it empty for none.", Text, "");
+        file.Set("Connection", "Port", port, "Filled in when you host or join by IP address.", Number, DirectIpTransport.DefaultPort.ToString(CultureInfo.InvariantCulture));
+        file.Set("Connection", "Password", Password, PasswordNote, Text, "");
         file.Save(path);
     }
 

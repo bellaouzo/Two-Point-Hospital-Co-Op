@@ -16,6 +16,7 @@ Data can match while the screen looks wrong, and that is why number 4 exists.
 | Test | Finds | When |
 |---|---|---|
 | Unit tests (`dotnet test TphCoop.Tests.slnf`, works without the game) | Broken messages, session logic, locks | Every change |
+| Launcher tests (part of `dotnet test TphCoop.slnx`, need the game to build) | Installing, removing, settings, bug report | Every launcher change |
 | Self-test in the game (`launch.ps1 -SelfTest -ExitAtMenu`) | Network library, patching and error handling | Loader or patching changes |
 | Two copies on one PC | Most sync bugs | Every sync change |
 | Live hashes | Which system drifted | Always on in development |
@@ -50,6 +51,19 @@ Data can match while the screen looks wrong, and that is why number 4 exists.
 - With a profile, the mod stops the game at once if it ever points at another folder. The script also compares the real save folder before and after the run.
 - Keep a set of test saves: a new hospital, a medium one, a very large one, and one with an event running. So far there is only a medium one.
 - Check both windows. A bug often shows on the side that did *not* act.
+
+## Launcher
+
+Test it on a separate copy of the game **without** a mod loader. The development copy has its own loader, so the launcher refuses it. Never use your normal game folder for a test of installing or removing.
+
+1. Build with `dotnet build src/TphCoop.Launcher -c Release` and start `TphCoop.Launcher.exe` from `bin\Release\net472`.
+2. Choose the copy and install.
+3. `.\scripts\launch.ps1 -InstalledCopy <folder>` starts that copy the way the launcher does, but with a test profile. "Start the game" in the launcher uses your **real** saves, like normal play.
+4. Remove, and compare the folder with how it was before.
+
+The launcher reads some lines of `coop.log` to tell how a start went: "Main menu reached", "Co-op is off" and "Ended (...)". When you change those texts, change `CoopLog.cs` and `Trouble.cs` too.
+
+The program carries the mod's files. Do not hand out the `.pdb` files, because they contain folder names of the PC that built them.
 
 ## State tool
 

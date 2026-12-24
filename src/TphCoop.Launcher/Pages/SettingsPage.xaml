@@ -1,0 +1,29 @@
+<p:SheetPage x:Class="TphCoop.Launcher.Pages.SettingsPage" x:ClassModifier="internal"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:TphCoop.Launcher.Controls"
+             xmlns:p="clr-namespace:TphCoop.Launcher.Pages">
+    <c:Stack Margin="28,20,28,22" Gap="13">
+        <TextBlock Style="{StaticResource Text.Title}" Text="Settings" />
+        <c:Field x:Name="NameField" Hint="Your Steam name" Label="Your name in the game" />
+        <c:Stack Gap="8">
+            <TextBlock Style="{StaticResource Text.Strong}" Text="Connecting by IP address" />
+            <c:Stack Gap="16" IsRow="True">
+                <c:Field x:Name="PortField" Label="Port" MaxLength="5" />
+                <c:Field x:Name="PasswordField" IsSecret="True" Label="Password (optional)" />
+            </c:Stack>
+        </c:Stack>
+        <CheckBox x:Name="SkipIntroSwitch" Content="Skip the intro when the game starts" Style="{StaticResource Switch}" />
+        <CheckBox x:Name="UpdateSwitch" Content="Look for updates when the launcher opens" Style="{StaticResource Switch}" />
+        <Rectangle Height="2" Fill="{StaticResource Mist}" />
+        <c:Stack Gap="2">
+            <TextBlock Style="{StaticResource Text.Strong}" Text="Game folder" />
+            <TextBlock x:Name="FolderText" Style="{StaticResource Text.SmallSoft}" />
+        </c:Stack>
+        <c:Stack Gap="10" IsRow="True">
+            <Button x:Name="ChangeButton" AutomationProperties.Name="Change the game folder" Content="Change" Style="{StaticResource Button.Secondary}" />
+            <Button x:Name="RepairButton" AutomationProperties.Name="Repair co-op" Content="Repair" Style="{StaticResource Button.Secondary}" />
+            <Button x:Name="RemoveButton" AutomationProperties.Name="Remove co-op" Content="Remove" Style="{StaticResource Button.Secondary}" />
+        </c:Stack>
+    </c:Stack>
+</p:SheetPage>

@@ -1,0 +1,15 @@
+<p:SheetPage x:Class="TphCoop.Launcher.Pages.WorkingPage" x:ClassModifier="internal"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:TphCoop.Launcher.Controls"
+             xmlns:p="clr-namespace:TphCoop.Launcher.Pages">
+    <c:Stack Margin="28" Gap="16">
+        <c:Stack Gap="8">
+            <TextBlock x:Name="TitleText" Style="{StaticResource Text.Title}" />
+            <TextBlock x:Name="MainText" Style="{StaticResource Text.Soft}" />
+        </c:Stack>
+        <ProgressBar x:Name="Bar" Style="{StaticResource Progress}" />
+        <TextBlock x:Name="Caption" AutomationProperties.LiveSetting="Polite" Style="{StaticResource Text.SmallStrongSoft}" />
+        <Button x:Name="StopButton" Content="Stop waiting" Style="{StaticResource Button.Link}" Visibility="Collapsed" />
+    </c:Stack>
+</p:SheetPage>

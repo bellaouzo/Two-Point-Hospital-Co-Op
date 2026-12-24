@@ -105,7 +105,7 @@ internal sealed class Trouble(string title, string text)
             },
             InstallProblem.NoAccess => new Trouble("Windows said no", $"The launcher is not allowed to change files in the game folder.{unchanged}")
             {
-                Advice = "Close other programs that use the game folder, then try again.",
+                Advice = "Close the launcher, right-click it and choose Run as administrator.",
             },
             InstallProblem.FileTakenAway => new Trouble("A file disappeared", $"Another program removed {exception.Detail} right after it was added.{unchanged}")
             {
@@ -132,9 +132,14 @@ internal sealed class Trouble(string title, string text)
         }.With(("Try again", TroubleAction.StartAgain), ("Back", TroubleAction.GoHome));
 
     /// <summary>For when the game was closed after joining did not work.</summary>
-    public static Trouble ForJoin(CoopLog log, string address, int port)
+    public static Trouble ForJoin(CoopLog log, bool isBySteam, string address, int port)
     {
-        var trouble = log.HadNoAnswer
+        var trouble = log.HadNoAnswer && isBySteam
+            ? new Trouble("Couldn't reach your friend", "Steam didn't get an answer from your friend's game.")
+            {
+                CheckTogether = new[] { "Your friend's game is still open, and they are hosting.", "You are both signed in to Steam." },
+            }
+            : log.HadNoAnswer
             ? new Trouble("Couldn't reach your friend", address.Length > 0 ? $"Nothing answered at {address}, port {port}." : "Nothing answered.")
             {
                 CheckTogether = new[]
@@ -145,7 +150,8 @@ internal sealed class Trouble(string title, string text)
             }
             : new Trouble("Couldn't join your friend", log.JoinProblem ?? "");
         trouble.HasHelpLink = true;
-        return trouble.With(("Try again", TroubleAction.StartAgain), ("Change address", TroubleAction.ChangeAddress));
+        return trouble.With(
+            ("Try again", TroubleAction.StartAgain), isBySteam ? ("Back", TroubleAction.GoHome) : ("Change address", TroubleAction.ChangeAddress));
     }
 
     private Trouble With((string, TroubleAction) primary, (string, TroubleAction) secondary)

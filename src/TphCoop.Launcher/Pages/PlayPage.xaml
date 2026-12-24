@@ -1,0 +1,32 @@
+<p:SheetPage x:Class="TphCoop.Launcher.Pages.PlayPage" x:ClassModifier="internal"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:TphCoop.Launcher.Controls"
+             xmlns:p="clr-namespace:TphCoop.Launcher.Pages">
+    <c:Stack Margin="28" Gap="16">
+        <Border x:Name="Banner" Padding="16,12,12,12" Background="{StaticResource Warn}" CornerRadius="16" Visibility="Collapsed">
+            <DockPanel>
+                <Button x:Name="BannerButton" Width="120" Margin="12,0,0,0" DockPanel.Dock="Right" Style="{StaticResource Button.Primary}" />
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock x:Name="BannerTitle" FontSize="16" LineHeight="23" Style="{StaticResource Text.Strong}" />
+                    <TextBlock x:Name="BannerText" Style="{StaticResource Text.Small}" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+        <TextBlock Style="{StaticResource Text.Title}" Text="Whose hospital is it?" />
+        <c:Notice x:Name="SteamNotice" Kind="Warning" Visibility="Collapsed" />
+        <c:Stack Gap="16" IsRow="True">
+            <c:Choice x:Name="HostButton" Title="Host" Background="{StaticResource HostPale}" BorderBrush="{StaticResource Host}"
+                      Detail="Run your own career. Your friend joins you." Icon="{StaticResource Icon.host}" Lip="{StaticResource HostLip}"
+                      Portrait="{StaticResource Portrait.host}" />
+            <c:Choice x:Name="JoinButton" Title="Join a friend" Background="{StaticResource FriendPale}" BorderBrush="{StaticResource Friend}"
+                      Detail="Help run your friend's hospital." Icon="{StaticResource Icon.join}" Lip="{StaticResource FriendLip}"
+                      Portrait="{StaticResource Portrait.friend}" />
+        </c:Stack>
+        <Rectangle x:Name="Rule" Height="2" Fill="{StaticResource Mist}" />
+        <DockPanel>
+            <Button x:Name="SoloButton" Content="Play without co-op" DockPanel.Dock="Right" Style="{StaticResource Button.Link}" />
+            <TextBlock x:Name="SoloText" VerticalAlignment="Center" Style="{StaticResource Text.Soft}" Text="Playing alone today?" />
+        </DockPanel>
+    </c:Stack>
+</p:SheetPage>

@@ -1,0 +1,14 @@
+<p:SheetPage x:Class="TphCoop.Launcher.Pages.FindGamePage" x:ClassModifier="internal"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:TphCoop.Launcher.Controls"
+             xmlns:p="clr-namespace:TphCoop.Launcher.Pages">
+    <c:Stack Margin="28" Gap="16">
+        <c:Stack Gap="8">
+            <TextBlock Style="{StaticResource Text.Title}" Text="Where is your game?" />
+            <TextBlock x:Name="Reason" Style="{StaticResource Text.Soft}" />
+        </c:Stack>
+        <Button x:Name="ChooseButton" Content="Choose the game folder" IsDefault="True" Style="{StaticResource Button.Primary}" />
+        <c:Notice Message="In Steam: right-click Two Point Hospital, then Manage, then Browse local files. That opens the right folder." />
+    </c:Stack>
+</p:SheetPage>

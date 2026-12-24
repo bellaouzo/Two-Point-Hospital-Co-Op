@@ -1,0 +1,16 @@
+<p:SheetPage x:Class="TphCoop.Launcher.Pages.InstallPage" x:ClassModifier="internal"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:TphCoop.Launcher.Controls"
+             xmlns:p="clr-namespace:TphCoop.Launcher.Pages">
+    <c:Stack Margin="28" Gap="16">
+        <c:Stack Gap="8">
+            <TextBlock Style="{StaticResource Text.Title}" Text="Add co-op to your game" />
+            <TextBlock Style="{StaticResource Text.Soft}" Text="Run the same hospital with a friend. Installing takes a few seconds." />
+        </c:Stack>
+        <c:Stack x:Name="Checks" Gap="16" />
+        <c:Notice x:Name="Promise" />
+        <Button x:Name="InstallButton" Content="Install co-op" IsDefault="True" Style="{StaticResource Button.Primary}" />
+        <Button x:Name="OtherFolderButton" Content="Use a different game folder" Style="{StaticResource Button.Link}" />
+    </c:Stack>
+</p:SheetPage>

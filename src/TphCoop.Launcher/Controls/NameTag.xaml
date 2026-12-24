@@ -1,0 +1,16 @@
+<UserControl x:Class="TphCoop.Launcher.Controls.NameTag" x:ClassModifier="internal"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:TphCoop.Launcher.Controls"
+             Focusable="False" IsHitTestVisible="False">
+    <StackPanel>
+        <Grid>
+            <Border Margin="-3" Background="{StaticResource Paper}" CornerRadius="18" />
+            <Border x:Name="Pill" Height="30" Padding="14,0" CornerRadius="15">
+                <TextBlock x:Name="LabelText" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="15" LineHeight="17"
+                           Style="{StaticResource Text.Label}" />
+            </Border>
+        </Grid>
+        <Path Margin="0,1,0,0" HorizontalAlignment="Center" Data="M0,0 L14,0 L7,8 Z" Fill="{StaticResource Paper}" />
+    </StackPanel>
+</UserControl>

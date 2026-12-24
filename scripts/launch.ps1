@@ -24,6 +24,8 @@ param(
     [switch]$ExitAtMenu,
     # Return as soon as the games are running instead of following the logs.
     [switch]$NoFollow,
+    # A separate copy of the game where the launcher installed the mod. The mod loader is switched on the way the launcher does it.
+    [string]$InstalledCopy,
     [int]$TimeoutSeconds = 90
 )
 
@@ -31,7 +33,8 @@ param(
 
 if ($Deploy) { & "$PSScriptRoot\deploy.ps1" }
 
-$game = Get-DevGameDir
+$game = if ($InstalledCopy) { $InstalledCopy.TrimEnd('\') } else { Get-DevGameDir }
+if ($InstalledCopy -and -not (Test-Path (Join-Path $game 'BepInEx\tphcoop-install.json'))) { throw "The launcher did not install the mod in '$game'." }
 $exe = Join-Path $game 'TPH.exe'
 $profileNames = @('host', 'client')[0..($Count - 1)]
 $realBefore = Get-FolderHash $RealDataDir
@@ -97,6 +100,7 @@ try {
 
         $arguments = @('-coop-profile', $name, '-logFile', "`"$(Join-Path $folder 'Player.log')`"",
             '-screen-fullscreen', '0', '-screen-width', '1280', '-screen-height', '720')
+        if ($InstalledCopy) { $arguments = @('--doorstop-enabled', 'true') + $arguments }
         if ($SelfTest) { $arguments += '-coop-selftest' }
         if ($Run) { $arguments += '-coop-run', ('"{0}"' -f $Run[[Math]::Min($copies.Count, $Run.Count - 1)]) }
 

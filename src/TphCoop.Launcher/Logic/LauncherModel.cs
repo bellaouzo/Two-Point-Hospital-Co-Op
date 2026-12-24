@@ -4,11 +4,11 @@ using System.IO;
 namespace TphCoop.Launcher.Logic;
 
 /// <summary>What the launcher knows about this PC right now, and what it can do with it.</summary>
-internal sealed class Launcher
+internal sealed class LauncherModel
 {
     private readonly Func<string, int?> _findGame;
 
-    public Launcher(Bundle bundle, Steam steam, LauncherMemory memory, Func<string, int?>? findGame = null)
+    public LauncherModel(Bundle bundle, Steam steam, LauncherMemory memory, Func<string, int?>? findGame = null)
     {
         Bundle = bundle;
         Steam = steam;
@@ -35,6 +35,12 @@ internal sealed class Launcher
 
     /// <summary>True when Steam manages this copy of the game.</summary>
     public bool IsSteamCopy { get; private set; }
+
+    /// <summary>Whether to begin with a Steam invite. Without a Steam copy there are none.</summary>
+    public bool UsesSteam => IsSteamCopy && !Memory.IsByAddress;
+
+    /// <summary>What the button for an IP address is called in the game. With Steam there are two buttons to host.</summary>
+    public string HostButton => IsSteamCopy ? "Host by IP address" : "Host";
 
     public bool IsInstalled => Install is { IsInstalled: true };
 
@@ -80,6 +86,12 @@ internal sealed class Launcher
         }
 
         Refresh();
+    }
+
+    public void RememberWay(bool isSteam)
+    {
+        Memory.IsByAddress = !isSteam;
+        Memory.Save();
     }
 
     /// <summary>The process number of the game, or null.</summary>

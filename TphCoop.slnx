@@ -1,10 +1,12 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/TphCoop.Core/TphCoop.Core.csproj" />
+    <Project Path="src/TphCoop.Launcher/TphCoop.Launcher.csproj" />
     <Project Path="src/TphCoop.Plugin/TphCoop.Plugin.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/TphCoop.Core.Tests/TphCoop.Core.Tests.csproj" />
+    <Project Path="tests/TphCoop.Launcher.Tests/TphCoop.Launcher.Tests.csproj" />
     <Project Path="tests/TphCoop.StateTool.Tests/TphCoop.StateTool.Tests.csproj" />
   </Folder>
   <Folder Name="/tools/">

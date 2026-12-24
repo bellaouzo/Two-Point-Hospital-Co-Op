@@ -69,6 +69,21 @@ internal static class RunningGame
         }
     }
 
+    /// <summary>Brings the window of the first launcher to the front, when a second one was started.</summary>
+    public static void ShowOther(Process self)
+    {
+        foreach (var process in Process.GetProcessesByName(self.ProcessName))
+        {
+            using (process)
+            {
+                if (process.Id != self.Id)
+                {
+                    Show(process.Id);
+                }
+            }
+        }
+    }
+
     public static bool HasWindow(int processId)
     {
         try
