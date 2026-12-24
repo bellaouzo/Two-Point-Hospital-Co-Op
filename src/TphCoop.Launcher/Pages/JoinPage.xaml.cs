@@ -1,4 +1,5 @@
 using System.Windows;
+using TphCoop.Core.Launch;
 using TphCoop.Launcher.Controls;
 using TphCoop.Launcher.Logic;
 
@@ -46,6 +47,7 @@ internal partial class JoinPage : SheetPage
     private void ShowWay()
     {
         AddressPart.Visibility = Way.IsSteam ? Visibility.Collapsed : Visibility.Visible;
+        StartButton.Content = Way.IsSteam ? "Start the game" : "Connect";
         SteamPart.Visibility = Way.IsSteam ? Visibility.Visible : Visibility.Collapsed;
     }
 
@@ -64,7 +66,7 @@ internal partial class JoinPage : SheetPage
     {
         if (Way.IsSteam)
         {
-            _flow.Start(PlayMode.Join, isBySteam: true);
+            _flow.Start(StartRequest.JoinBySteam());
             return;
         }
 
@@ -77,7 +79,7 @@ internal partial class JoinPage : SheetPage
         }
         else if (_editor.Save())
         {
-            _flow.Start(PlayMode.Join);
+            _flow.Start(StartRequest.JoinByAddress(AddressField.Text.Trim()));
         }
     }
 }

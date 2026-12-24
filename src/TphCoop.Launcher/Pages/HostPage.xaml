@@ -3,24 +3,33 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:c="clr-namespace:TphCoop.Launcher.Controls"
              xmlns:p="clr-namespace:TphCoop.Launcher.Pages">
-    <c:Stack Margin="28,21,28,24" Gap="14">
+    <c:Stack Margin="28,21,28,22" Gap="12">
         <DockPanel>
             <Button x:Name="BackButton" Margin="0,0,14,0" IsCancel="True" Style="{StaticResource Button.Back}" />
             <TextBlock VerticalAlignment="Center" Style="{StaticResource Text.Title}" Text="Host" />
         </DockPanel>
+        <c:Stack Gap="8">
+            <TextBlock Style="{StaticResource Text.Strong}" Text="Career to play" />
+            <c:Stack x:Name="SlotPart" AutomationProperties.Name="Career to play" Gap="12" IsRow="True" KeyboardNavigation.DirectionalNavigation="Contained"
+                     KeyboardNavigation.TabNavigation="Once">
+                <RadioButton Content="Slot 1" Style="{StaticResource Slot}" />
+                <RadioButton Content="Slot 2" Style="{StaticResource Slot}" />
+                <RadioButton Content="Slot 3" Style="{StaticResource Slot}" />
+            </c:Stack>
+        </c:Stack>
         <c:Stack x:Name="WayPart" Gap="8">
             <TextBlock Style="{StaticResource Text.Strong}" Text="How your friend joins" />
             <c:ConnectBy x:Name="Way" AutomationProperties.Name="How your friend joins" />
         </c:Stack>
-        <c:Stack x:Name="AddressPart" Gap="14">
+        <c:Stack x:Name="AddressPart" Gap="12">
             <c:Stack Gap="16" IsRow="True">
                 <c:Field x:Name="PortField" Label="Port" MaxLength="5" />
                 <c:Field x:Name="PasswordField" IsSecret="True" Label="Password (optional)" />
             </c:Stack>
             <c:Notice x:Name="AddressNotice" />
-            <Button x:Name="CopyButton" Content="Copy address and port for your friend" Style="{StaticResource Button.Link}" />
+            <Button x:Name="CopyButton" Height="24" Content="Copy address and port for your friend" Style="{StaticResource Button.Link}" />
         </c:Stack>
-        <TextBlock x:Name="NextText" Style="{StaticResource Text.Soft}" />
-        <Button x:Name="StartButton" Content="Start the game" IsDefault="True" Style="{StaticResource Button.Primary}" />
+        <TextBlock x:Name="InviteText" Style="{StaticResource Text.Soft}" Text="Once your hospital is open, press Esc and choose Invite friend." />
+        <Button x:Name="StartButton" Content="Start hosting" IsDefault="True" Style="{StaticResource Button.Primary}" />
     </c:Stack>
 </p:SheetPage>

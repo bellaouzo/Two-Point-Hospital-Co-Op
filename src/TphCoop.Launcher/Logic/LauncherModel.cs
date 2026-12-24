@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
+using TphCoop.Core.Launch;
 
 namespace TphCoop.Launcher.Logic;
 
@@ -7,12 +9,14 @@ namespace TphCoop.Launcher.Logic;
 internal sealed class LauncherModel
 {
     private readonly Func<string, int?> _findGame;
+    private readonly string _careers;
 
-    public LauncherModel(Bundle bundle, Steam steam, LauncherMemory memory, Func<string, int?>? findGame = null)
+    public LauncherModel(Bundle bundle, Steam steam, LauncherMemory memory, Func<string, int?>? findGame = null, string? careers = null)
     {
         Bundle = bundle;
         Steam = steam;
         Memory = memory;
+        _careers = careers ?? Careers.DefaultFolder;
         _findGame = findGame ?? (folder => RunningGame.Find(folder));
         Installer = new Installer(bundle, folder => _findGame(folder) != null);
     }
@@ -38,9 +42,6 @@ internal sealed class LauncherModel
 
     /// <summary>Whether to begin with a Steam invite. Without a Steam copy there are none.</summary>
     public bool UsesSteam => IsSteamCopy && !Memory.IsByAddress;
-
-    /// <summary>What the button for an IP address is called in the game. With Steam there are two buttons to host.</summary>
-    public string HostButton => IsSteamCopy ? "Host by IP address" : "Host";
 
     public bool IsInstalled => Install is { IsInstalled: true };
 
@@ -92,6 +93,31 @@ internal sealed class LauncherModel
     {
         Memory.IsByAddress = !isSteam;
         Memory.Save();
+    }
+
+    public void RememberSlot(int slot)
+    {
+        Memory.Slot = slot;
+        Memory.Save();
+    }
+
+    /// <summary>When each career slot was last played. Null for an empty one.</summary>
+    public IReadOnlyList<DateTime?> FindCareers() => Careers.Find(_careers, IsSteamCopy ? Steam.FindAccount() : 0);
+
+    /// <summary>Leaves the player's choice for the mod, or takes an old one away for a start without co-op.</summary>
+    /// <exception cref="IOException">Windows did not write or delete the file.</exception>
+    /// <exception cref="UnauthorizedAccessException">The same, because the folder does not allow it.</exception>
+    public void LeaveRequest(StartRequest? request)
+    {
+        var path = SafePath.Resolve(Game!.FolderPath, StartRequest.RelativePath);
+        if (request != null)
+        {
+            request.Write(path, DateTime.UtcNow);
+        }
+        else if (File.Exists(path))
+        {
+            File.Delete(path);
+        }
     }
 
     /// <summary>The process number of the game, or null.</summary>

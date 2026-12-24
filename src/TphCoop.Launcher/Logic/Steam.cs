@@ -100,6 +100,19 @@ internal sealed class Steam(IReadOnlyList<string> folders)
         }
     }
 
+    /// <summary>The number of the account that is signed in to Steam, or 0.</summary>
+    public static uint FindAccount()
+    {
+        try
+        {
+            return Registry.GetValue(UserKey + @"\ActiveProcess", "ActiveUser", null) is int account ? (uint)account : 0;
+        }
+        catch (Exception exception) when (exception is IOException or System.Security.SecurityException)
+        {
+            return 0;
+        }
+    }
+
     private static string? ReadRegistry(string key, string name)
     {
         try

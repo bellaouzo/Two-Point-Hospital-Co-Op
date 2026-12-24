@@ -12,6 +12,7 @@ public class RemoveTests : GameTest
         Write(@"BepInEx\LogOutput.log");
         Write(@"BepInEx\LogOutput.log.1");
         Write(@"BepInEx\coop.log");
+        Write(@"BepInEx\tphcoop-start.txt");
         Write(@"BepInEx\cache\chainloader_typeloader.dat");
         Write(@"BepInEx\config\BepInEx.cfg");
         Write("preloader_20261224_101112_123.log");

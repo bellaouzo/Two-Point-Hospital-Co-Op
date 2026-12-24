@@ -61,6 +61,8 @@ Test it on a separate copy of the game **without** a mod loader. The development
 3. `.\scripts\launch.ps1 -InstalledCopy <folder>` starts that copy the way the launcher does, but with a test profile. "Start the game" in the launcher uses your **real** saves, like normal play.
 4. Remove, and compare the folder with how it was before.
 
+A test copy takes the launcher's choice from its own profile folder instead of the game folder: `profiles\<name>\tphcoop-start.txt`. The lines are `time` (UTC, not older than 10 minutes), `mode`, `steam`, `slot`, `new` and `address`, as in `StartRequest.cs`.
+
 The launcher reads some lines of `coop.log` to tell how a start went: "Main menu reached", "Co-op is off" and "Ended (...)". When you change those texts, change `CoopLog.cs` and `Trouble.cs` too.
 
 The program carries the mod's files. Do not hand out the `.pdb` files, because they contain folder names of the PC that built them.

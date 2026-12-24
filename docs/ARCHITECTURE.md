@@ -134,6 +134,8 @@ Editing takes a **lock** on a room, item or staff member. The host owns all lock
 4. Client loads it from a temporary folder, using the game's normal loading. From here until it is back in the main menu, `VisitGuard` protects its own saves, profile, Steam statistics and achievements.
 5. Client reports ready, and the host plays on. Until M2 the client's clock stays frozen, because it must not simulate and nothing is sent yet.
 
+From the launcher, step 1 happens by itself. The launcher writes the player's choice into `BepInEx\tphcoop-start.txt` (`StartRequest`), and the mod reads and deletes it at the start. It counts for 10 minutes and for one start. It is a file and not a command line option, because other programs can read the command line and the friend's address is private. The game has the last word about a career slot: the launcher only sees files, so an existing career is never replaced, and one that cannot be read is not taken for an empty slot.
+
 When the host closes the hospital or loads another one, the client goes back to the main menu, stays connected and receives the next snapshot from there.
 
 | Class | Runs on | Job |

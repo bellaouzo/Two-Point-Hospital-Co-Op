@@ -79,6 +79,14 @@ internal sealed class RenderTool
 
         CopyFolder(Path.Combine(_work, "game"), _game);
         File.WriteAllText(Path.Combine(_steam, "steam.exe"), "");
+        foreach (var (slot, days) in new[] { (1, 0), (2, 12) })
+        {
+            var career = Path.Combine(_work, "careers", Steam.FindAccount().ToString(System.Globalization.CultureInfo.InvariantCulture), "Saves", $"Slot{slot}", "career.csav");
+            Directory.CreateDirectory(Path.GetDirectoryName(career)!);
+            File.WriteAllText(career, "");
+            File.SetLastWriteTime(career, DateTime.Now.AddDays(-days));
+        }
+
         File.WriteAllText(
             Path.Combine(_steam, "steamapps", $"appmanifest_{Steam.GameId}.acf"), "\"AppState\" { \"installdir\" \"TwoPointHospital\" }");
     }
@@ -89,7 +97,8 @@ internal sealed class RenderTool
         memory.GameFolder = null;
         memory.FriendAddress = "192.168.1.20";
         memory.IsByAddress = false;
-        var launcher = new LauncherModel(Bundle.Load(), new Steam(steamFolders), memory, _ => _runningGame);
+        memory.Slot = null;
+        var launcher = new LauncherModel(Bundle.Load(), new Steam(steamFolders), memory, _ => _runningGame, Path.Combine(_work, "careers"));
         launcher.Refresh();
         return launcher;
     }
@@ -177,6 +186,18 @@ internal sealed class RenderTool
         await Save("06 Host");
         host.Way.IsSteam = false;
         await Save("07 Host by IP address");
+
+        // The made-up Steam cannot start anything, but the choice for the mod has to be there.
+        ((System.Windows.Controls.RadioButton)host.SlotPart.Children[1]).IsChecked = true;
+        host.StartButton.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+        for (var i = 0; i < 50 && _window.Page == host; i++)
+        {
+            await Task.Delay(100);
+        }
+
+        var request = Core.Launch.StartRequest.Take(Path.Combine(_game, Core.Launch.StartRequest.RelativePath), DateTime.UtcNow);
+        Check(request is { Mode: Core.Launch.StartMode.Host, IsBySteam: false, Slot: 1, IsNewCareer: false }, "The choice did not arrive.");
+        await Save("x Game did not open");
         var join = new JoinPage(_flow);
         _flow.Show(join);
         await Save("09 Join by IP address");

@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
 using System.Threading;
+using TphCoop.Core.Launch;
 
 namespace TphCoop.Launcher.Logic;
 
@@ -239,7 +240,8 @@ internal sealed class Installer(Bundle bundle, Func<string, bool> isRunning)
     {
         var found = NamesIn(gameFolder, "").Where(SafePath.IsCrashLog).ToList();
         found.AddRange(NamesIn(gameFolder, SafePath.LoaderFolder)
-            .Where(name => s_loaderLog.IsMatch(name) || name.Equals("coop.log", StringComparison.OrdinalIgnoreCase))
+            .Where(name => s_loaderLog.IsMatch(name) || name.Equals("coop.log", StringComparison.OrdinalIgnoreCase)
+                || name.Equals(Path.GetFileName(StartRequest.RelativePath), StringComparison.OrdinalIgnoreCase))
             .Select(name => $@"{SafePath.LoaderFolder}\{name}"));
         found.AddRange(NamesIn(gameFolder, CacheFolder).Select(name => $@"{CacheFolder}\{name}"));
         if (!keepLoaderConfig && File.Exists(Path.Combine(gameFolder, LoaderConfig)))

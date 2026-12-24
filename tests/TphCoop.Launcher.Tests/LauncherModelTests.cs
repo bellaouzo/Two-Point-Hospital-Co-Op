@@ -1,6 +1,8 @@
+using System;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using TphCoop.Core.Launch;
 using TphCoop.Launcher.Logic;
 using Xunit;
 
@@ -71,7 +73,23 @@ public class LauncherModelTests : GameTest
         launcher.RememberWay(isSteam: true);
         launcher.ChooseFolder(Root);
         Assert.False(launcher.UsesSteam);
-        Assert.Equal("Host", launcher.HostButton);
+    }
+
+    [Fact]
+    public void The_choice_lies_in_the_game_folder_until_a_start_without_coop()
+    {
+        Write("TPH.exe");
+        Directory.CreateDirectory(Path.Combine(Root, "BepInEx"));
+        var launcher = Make();
+        launcher.ChooseFolder(Root);
+        var path = Path.Combine(Root, StartRequest.RelativePath);
+        launcher.LeaveRequest(StartRequest.Host(false, 1, false));
+        Assert.Equal(1, StartRequest.Take(path, DateTime.UtcNow)!.Slot);
+
+        launcher.LeaveRequest(StartRequest.JoinByAddress("192.168.1.20"));
+        launcher.LeaveRequest(null);
+        Assert.False(File.Exists(path));
+        launcher.LeaveRequest(null);
     }
 
     [Fact]

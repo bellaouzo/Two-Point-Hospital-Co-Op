@@ -132,6 +132,11 @@ internal sealed class Trouble(string title, string text)
         }.With(("Try again", TroubleAction.StartAgain), ("Back", TroubleAction.GoHome));
 
     /// <summary>For when the game was closed after joining did not work.</summary>
+    /// <summary>The player's choice could not be left for the mod.</summary>
+    public static Trouble ForRequest(string reason) =>
+        new Trouble("The game was not started", $"The launcher could not write to the game folder. Windows reported: {reason}")
+            .With(("Try again", TroubleAction.StartAgain), ("Back", TroubleAction.GoHome));
+
     public static Trouble ForJoin(CoopLog log, bool isBySteam, string address, int port)
     {
         var trouble = log.HadNoAnswer && isBySteam

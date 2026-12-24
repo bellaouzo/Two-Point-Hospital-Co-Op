@@ -10,7 +10,7 @@
         </c:Stack>
         <c:Notice x:Name="NextNotice" />
         <Button x:Name="ShowButton" Content="Show the game" Style="{StaticResource Button.Primary}" />
-        <Button x:Name="CopyButton" Content="Copy your friend's address" Style="{StaticResource Button.Link}" Visibility="Collapsed" />
+        <Button x:Name="CopyButton" Content="Copy address and port for your friend" Style="{StaticResource Button.Link}" Visibility="Collapsed" />
         <TextBlock Style="{StaticResource Text.SmallSoft}"
                    Text="You can close this window. Updating and removing co-op have to wait until you quit the game." />
     </c:Stack>

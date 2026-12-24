@@ -16,12 +16,11 @@ internal partial class RunningPage : SheetPage
         Status = "Game running";
         ShowButton.Click += (_, _) => flow.ShowGame();
 
-        var address = flow.Launcher.Memory.FriendAddress ?? "";
         ModeText.Text = watcher.Mode switch
         {
             PlayMode.Solo => "This is the normal game, without co-op.",
             PlayMode.AlreadyOpen => "It was open before the launcher.",
-            _ => "Co-op is switched on.",
+            _ => flow.Describe(watcher),
         };
         if (watcher.IsCoopMissing || watcher.OffReason != null)
         {
@@ -50,13 +49,16 @@ internal partial class RunningPage : SheetPage
         NextNotice.Message = watcher.Mode switch
         {
             PlayMode.Host when watcher.IsBySteam =>
-                "In the game, choose Co-op, then Host with Steam. To invite your friend, press Esc in your hospital and choose Invite friend.",
-            PlayMode.Host => $"In the game, choose Co-op, then {flow.Launcher.HostButton}, and pick the career to play.",
+                "Open a hospital on the map. To invite your friend, press Esc in it and choose Invite friend.",
+            PlayMode.Host => "Open a hospital on the map. Your friend comes in once it is open.",
             PlayMode.Join when watcher.IsBySteam => "Now accept your friend's Steam invite. You go straight into their hospital.",
-            PlayMode.Join => $"In the game, choose Co-op, then Join by IP address. Your friend's address is {address}, port {flow.LoadSettings().Port}.",
+            PlayMode.Join => "The game connects by itself. You go into your friend's hospital as soon as it is open.",
             _ => null,
         };
-        CopyButton.Visibility = watcher is { Mode: PlayMode.Join, IsBySteam: false } && address.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
-        CopyButton.Click += (_, _) => CopyButton.Content = Support.CopyText(address);
+        if (watcher is { Mode: PlayMode.Host, IsBySteam: false } && LocalNetwork.FindAddress() is { } address)
+        {
+            CopyButton.Visibility = Visibility.Visible;
+            CopyButton.Click += (_, _) => CopyButton.Content = Support.CopyText(FriendAddress.Join(address, flow.LoadSettings().Port));
+        }
     }
 }

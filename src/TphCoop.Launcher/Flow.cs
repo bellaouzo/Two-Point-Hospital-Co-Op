@@ -1,8 +1,10 @@
 using System;
 using System.ComponentModel;
+using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Threading;
+using TphCoop.Core.Launch;
 using TphCoop.Launcher.Logic;
 using TphCoop.Launcher.Pages;
 
@@ -22,7 +24,7 @@ internal sealed class Flow
     private CancellationTokenSource? _work;
     private StartWatcher? _watcher;
     private CoopLog _log = new();
-    private (PlayMode Mode, bool IsBySteam) _last;
+    private StartRequest? _last;
     private string _lastWork = "";
     private bool _closeAfterWork;
 
@@ -100,8 +102,11 @@ internal sealed class Flow
     }
 
     /// <summary>Starts the game, after a last look at the files.</summary>
-    public async void Start(PlayMode mode, bool isBySteam = false)
+    /// <param name="request">What the mod should do, or null for the game without co-op.</param>
+    public async void Start(StartRequest? request)
     {
+        var mode = request == null ? PlayMode.Solo : request.Mode == StartMode.Host ? PlayMode.Host : PlayMode.Join;
+        var isBySteam = request is { IsBySteam: true };
         await Task.Run(Launcher.Refresh);
         if (Launcher.Game is not { Problem: GameProblem.None } || (mode != PlayMode.Solo && !Launcher.IsInstalled))
         {
@@ -115,7 +120,7 @@ internal sealed class Flow
             return;
         }
 
-        _last = (mode, isBySteam);
+        _last = request;
         _watcher = null;
         if (Launcher.FindRunningGame() != null)
         {
@@ -127,6 +132,7 @@ internal sealed class Flow
         {
             var watcher = new StartWatcher(mode, DateTime.UtcNow, Launcher.Memory.StartSeconds, isBySteam);
             LauncherLog.Info("Start", $"{mode}, {(isBySteam ? "Steam invite" : "no Steam invite")}, game started {(Launcher.IsSteamCopy ? "through Steam" : "directly")}");
+            Launcher.LeaveRequest(request);
             Launcher.StartGame(withCoop: mode != PlayMode.Solo);
             Watch(watcher);
         }
@@ -135,7 +141,20 @@ internal sealed class Flow
             LauncherLog.Problem("Start", $"Windows did not start the game: {exception.Message}");
             Show(new TroublePage(this, Trouble.ForStart(Launcher.IsSteamCopy)));
         }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            LauncherLog.Problem("Start", "Windows did not let the launcher write the choice for the mod");
+            Show(new TroublePage(this, Trouble.ForRequest(exception.Message)));
+        }
     }
+
+    /// <summary>What the player asked for, in one sentence.</summary>
+    public string Describe(StartWatcher watcher) => watcher.Mode switch
+    {
+        PlayMode.Host when _last is { Mode: StartMode.Host } host => $"Hosting career slot {host.Slot + 1}.",
+        PlayMode.Join => "Joining your friend.",
+        _ => "Co-op is switched on.",
+    };
 
     /// <summary>Follows a start from now on.</summary>
     internal void Watch(StartWatcher watcher)
@@ -167,7 +186,7 @@ internal sealed class Flow
     }
 
     public void OpenLogFolder(LogKind kind) =>
-        Support.OpenFolder(System.IO.Path.GetDirectoryName(LogView.PathOf(kind, Launcher.Game!.FolderPath))!);
+        Support.OpenFolder(Path.GetDirectoryName(LogView.PathOf(kind, Launcher.Game!.FolderPath))!);
 
     public void Do(TroubleAction action)
     {
@@ -190,7 +209,7 @@ internal sealed class Flow
                 OpenLogs();
                 break;
             case TroubleAction.StartAgain:
-                Start(_last.Mode, _last.IsBySteam);
+                Start(_last);
                 break;
             case TroubleAction.ChangeAddress:
                 Show(new JoinPage(this));
@@ -231,7 +250,7 @@ internal sealed class Flow
 
         if (_watcher is { } watcher)
         {
-            return MakeStartPage(watcher.Mode);
+            return MakeStartPage(watcher);
         }
 
         return Launcher switch
@@ -244,13 +263,10 @@ internal sealed class Flow
         };
     }
 
-    private WorkingPage MakeStartPage(PlayMode mode)
+    private WorkingPage MakeStartPage(StartWatcher starting)
     {
-        var next = mode switch
-        {
-            PlayMode.Solo => "This is the normal game, without co-op.",
-            _ => "With co-op.",
-        };
+        var mode = starting.Mode;
+        var next = mode == PlayMode.Solo ? "This is the normal game, without co-op." : Describe(starting);
         var names = mode == PlayMode.Host ? RoomNames.YouHost : mode == PlayMode.Join ? RoomNames.FriendHosts : RoomNames.None;
         var page = new WorkingPage("Starting the game", $"{next} This usually takes about half a minute.", mode == PlayMode.Solo ? "together" : "waiting", names, "Starting");
         page.StopButton.Click += (_, _) =>

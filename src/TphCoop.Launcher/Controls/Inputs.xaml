@@ -66,6 +66,42 @@
         </Setter>
     </Style>
 
+    <!-- A career slot. The line below its name is in Tag. -->
+    <Style x:Key="Slot" TargetType="RadioButton">
+        <Setter Property="Height" Value="66" />
+        <Setter Property="FocusVisualStyle" Value="{StaticResource Focus.Button}" />
+        <Setter Property="AutomationProperties.Name" Value="{Binding Content, RelativeSource={RelativeSource Self}}" />
+        <Setter Property="AutomationProperties.HelpText" Value="{Binding Tag, RelativeSource={RelativeSource Self}}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="RadioButton">
+                    <Grid>
+                        <Border x:Name="Face" Background="{StaticResource Paper}" BorderBrush="{StaticResource MistLip}" BorderThickness="2" CornerRadius="16" />
+                        <Ellipse x:Name="Ring" Width="22" Height="22" Margin="13,12,0,0" HorizontalAlignment="Left" VerticalAlignment="Top" Stroke="{StaticResource Line}"
+                                 StrokeThickness="2" />
+                        <Ellipse x:Name="Dot" Width="12" Height="12" Margin="18,17,0,0" HorizontalAlignment="Left" VerticalAlignment="Top" Fill="{StaticResource HostLip}"
+                                 Visibility="Hidden" />
+                        <TextBlock Margin="43,13,6,0" VerticalAlignment="Top" Style="{StaticResource Text.Label}" Text="{TemplateBinding Content}" />
+                        <TextBlock Margin="14,38,6,0" VerticalAlignment="Top" Style="{StaticResource Text.Detail}" Text="{TemplateBinding Tag}"
+                                   TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Face" Property="Background" Value="{StaticResource Mist}" />
+                        </Trigger>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Face" Property="Background" Value="{StaticResource Mist}" />
+                            <Setter TargetName="Face" Property="BorderBrush" Value="{StaticResource HostLip}" />
+                            <Setter TargetName="Face" Property="BorderThickness" Value="3" />
+                            <Setter TargetName="Ring" Property="Stroke" Value="{StaticResource HostLip}" />
+                            <Setter TargetName="Dot" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <Style x:Key="Progress" TargetType="ProgressBar">
         <Setter Property="Height" Value="16" />
         <Setter Property="Maximum" Value="1" />

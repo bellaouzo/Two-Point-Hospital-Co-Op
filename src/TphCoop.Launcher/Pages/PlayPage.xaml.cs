@@ -35,7 +35,7 @@ internal partial class PlayPage : SheetPage
 
         HostButton.Click += (_, _) => flow.Show(new HostPage(flow));
         JoinButton.Click += (_, _) => flow.Show(new JoinPage(flow));
-        SoloButton.Click += (_, _) => flow.Start(PlayMode.Solo);
+        SoloButton.Click += (_, _) => flow.Start(null);
     }
 
     private void ShowBanner(Flow flow, string title, string text, string button, string workTitle)

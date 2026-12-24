@@ -21,6 +21,10 @@ internal sealed class LauncherMemory
     [DataMember(Name = "byAddress")]
     public bool IsByAddress { get; set; }
 
+    /// <summary>The career slot that was hosted last. Counts from 0.</summary>
+    [DataMember(Name = "slot")]
+    public int? Slot { get; set; }
+
     /// <summary>The address of the friend, from the last time.</summary>
     [DataMember(Name = "friendAddress")]
     public string? FriendAddress { get; set; }
