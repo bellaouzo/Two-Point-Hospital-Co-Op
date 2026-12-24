@@ -88,6 +88,19 @@ internal sealed class LogView(LogKind kind, string path)
         return text.Length > 0 || _tail.IsNewFile;
     }
 
+    /// <summary>Empties the file. The program that writes to it has to be closed.</summary>
+    /// <exception cref="IOException">Another program uses the file.</exception>
+    /// <exception cref="UnauthorizedAccessException">The folder does not allow it.</exception>
+    public void Clear()
+    {
+        if (File.Exists(path))
+        {
+            using var file = new FileStream(path, FileMode.Truncate, FileAccess.Write, FileShare.ReadWrite);
+        }
+
+        Refresh();
+    }
+
     private void Add(string line)
     {
         if (Kind == LogKind.Game)

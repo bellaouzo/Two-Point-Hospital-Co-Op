@@ -284,6 +284,14 @@ internal sealed class RenderTool
         logs.FilterButton.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
         Check(logs.List.Items.Count == 2, "The filter does not show the two problems.");
         await Save("x Logs, only problems");
+        var press = new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent);
+        logs.FilterButton.RaiseEvent(press);
+        logs.ClearButton.RaiseEvent(press);
+        Check(logs.List.Items.Count > 0, "One press must not clear the log.");
+        await Save("x Logs, about to clear");
+        logs.ClearButton.RaiseEvent(press);
+        Check(logs.List.Items.Count == 0, "The log was not cleared.");
+        await Save("x Logs, cleared");
         logs.Show(LogKind.Loader);
         await Save("x Logs, nothing yet");
         File.Delete(Path.Combine(_game, CoopLog.RelativePath));

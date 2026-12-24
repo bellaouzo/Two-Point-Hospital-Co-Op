@@ -81,6 +81,36 @@ public sealed class LogTests : TestFolder
     }
 
     [Fact]
+    public void Clearing_empties_the_file_and_later_lines_still_show()
+    {
+        var path = Write("coop.log", First + Fault);
+        var view = new LogView(LogKind.Coop, path);
+        view.Refresh();
+        view.Clear();
+        Assert.Empty(view.Entries);
+        Assert.Equal(0, new FileInfo(path).Length);
+
+        File.AppendAllText(path, Detail);
+        view.Refresh();
+        Assert.Equal("Sent Ready, 1 bytes", Assert.Single(view.Entries).Text);
+    }
+
+    [Fact]
+    public void A_log_that_another_program_holds_is_not_cleared()
+    {
+        var path = Write("coop.log", First);
+        var view = new LogView(LogKind.Coop, path);
+        view.Refresh();
+        using (new FileStream(path, FileMode.Open, FileAccess.ReadWrite, FileShare.Read))
+        {
+            Assert.Throws<IOException>(view.Clear);
+        }
+
+        Assert.Single(view.Entries);
+        Assert.Equal(First, File.ReadAllText(path));
+    }
+
+    [Fact]
     public void Understands_the_mod_loader_and_the_game()
     {
         var loader = new LogView(LogKind.Loader, Write("LogOutput.log", "[Warning:   BepInEx] Careful\r\n[Info   :Coop.Startup] Hello\r\n"));

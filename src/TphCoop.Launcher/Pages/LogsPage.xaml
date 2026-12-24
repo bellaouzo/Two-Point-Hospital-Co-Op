@@ -34,14 +34,15 @@
             </Grid>
         </Border>
         <DockPanel Grid.Row="3" Margin="0,14,0,0">
-            <c:Stack Width="290" Margin="24,0,0,0" VerticalAlignment="Center" DockPanel.Dock="Right" Gap="10" IsRow="True">
-                <Button x:Name="CopyButton" Content="Copy" Style="{StaticResource Button.Secondary}" />
-                <Button x:Name="FolderButton" Content="Open folder" Style="{StaticResource Button.Secondary}" />
-            </c:Stack>
+            <StackPanel Margin="24,0,0,0" VerticalAlignment="Center" DockPanel.Dock="Right" Orientation="Horizontal">
+                <Button x:Name="CopyButton" Width="136" Content="Copy" Style="{StaticResource Button.Secondary}" />
+                <Button x:Name="ClearButton" Width="96" Margin="10,0" Content="Clear" Style="{StaticResource Button.Secondary}" />
+                <Button x:Name="FolderButton" Width="136" Content="Open folder" Style="{StaticResource Button.Secondary}" />
+            </StackPanel>
             <StackPanel VerticalAlignment="Center">
                 <CheckBox x:Name="VerboseSwitch" MaxWidth="400" HorizontalAlignment="Left" Content="Verbose logging" Style="{StaticResource Switch}" />
                 <TextBlock x:Name="VerboseText" Style="{StaticResource Text.Detail}"
-                           Text="Writes down much more, to find a problem. Counts from the next start of the game." />
+                           Text="Writes down much more. Counts from the next start of the game." />
             </StackPanel>
         </DockPanel>
     </Grid>
