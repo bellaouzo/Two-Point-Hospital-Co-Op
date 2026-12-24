@@ -53,6 +53,13 @@ decompiled/             local only, git-ignored
 - Never use `Debug.Log` or `Debug.LogError`. The game sends errors from there to its developers.
 - No player names, addresses or passwords in the log.
 
+## Messages to the player
+
+- `Notice.Read` for what the player has to know, such as why a session ended. It uses the game's message window and waits until the game can show one.
+- `Notice.Say` for short news. `Notice.Hold` for news that stays until `Notice.Release`.
+- `PlayerNotice` only when co-op is off, because on an unsupported build the game's own windows may not work.
+- A message must never stop the work around it.
+
 ## Comments
 
 - Explain why, a game quirk, or a workaround. Do not repeat what the code says.

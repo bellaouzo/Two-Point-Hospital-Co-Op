@@ -3,8 +3,8 @@ using UnityEngine;
 namespace TphCoop.Plugin.Diagnostics;
 
 /// <summary>
-/// Tells the player that something is wrong, such as why co-op is off. It uses only Unity itself, because the game's own menus may not work as expected
-/// on an unsupported build.
+/// Tells the player why co-op is off. It uses only Unity itself, because the game's own menus may not work as expected on an
+/// unsupported build. Everything else goes through <see cref="Notice"/>.
 /// </summary>
 internal sealed class PlayerNotice : MonoBehaviour
 {
@@ -18,9 +18,6 @@ internal sealed class PlayerNotice : MonoBehaviour
         var notice = host.GetComponent<PlayerNotice>();
         (notice != null ? notice : host.AddComponent<PlayerNotice>())._message = message;
     }
-
-    /// <summary>Removes a message that is no longer true.</summary>
-    public static void Hide(GameObject host) => Destroy(host.GetComponent<PlayerNotice>());
 
     private void OnGUI()
     {

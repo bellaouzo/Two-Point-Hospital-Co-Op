@@ -19,7 +19,6 @@ internal sealed class HospitalSharing
     private readonly App _app;
     private readonly CoopSession _session;
     private readonly SnapshotSender _sender;
-    private readonly GameObject _notices;
     private Level? _level;
     private bool _isCovered;
     private bool _uncover;
@@ -30,11 +29,10 @@ internal sealed class HospitalSharing
     private VisitState _stateBefore;
     private bool _inputBefore;
 
-    public HospitalSharing(App app, CoopSession session, GameObject notices)
+    public HospitalSharing(App app, CoopSession session)
     {
         _app = app;
         _session = session;
-        _notices = notices;
         _sender = new SnapshotSender(session);
     }
 
@@ -128,14 +126,14 @@ internal sealed class HospitalSharing
             if (!_toldHost && !_app.LoadSaveProgressScreen.IsVisible)
             {
                 _toldHost = true;
-                PlayerNotice.Show(_notices, "Your friend is waiting to come in. Finish what you are building, carrying or reading first.");
+                Notice.Hold("Your friend is waiting to come in. Finish what you are building, carrying or reading first.");
             }
 
             return;
         }
 
         _toldHost = false;
-        PlayerNotice.Hide(_notices);
+        Notice.Release();
         _level = _app.Level;
         _isCovered = true;
         TimeFreeze.Start(_level);
@@ -155,8 +153,7 @@ internal sealed class HospitalSharing
             if (problem != null && problem != _problem)
             {
                 _log.LogInfo($"Not shared, because it uses: {problem}");
-                PlayerNotice.Show(
-                    _notices, $"Your friend cannot come into this hospital. Co-op works with the base game only, and this hospital uses: {problem}.");
+                Notice.Read($"Your friend cannot come into this hospital. Co-op works with the base game only, and this hospital uses: {problem}.");
             }
 
             _problem = problem;

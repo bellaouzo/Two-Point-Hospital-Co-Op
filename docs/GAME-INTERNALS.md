@@ -208,6 +208,13 @@ In numbers (tested): of 651 items 331 belong to a DLC and 71 to Prime. Hospital 
 - `App.QuitToMenu` saves the hospital, or the career on the map, and then opens the main menu. Sandbox hospitals can forbid saving (`GameMode.AllowGameToBeSaved`).
 - `HKCU\Software\Valve\Steam\ActiveProcess` holds the process and the signed-in account of the Steam app. `SteamCheck` compares it with the account in the game, and hides the Steam buttons when they differ.
 
+## Message window and career slots (tested)
+
+- `App.MessageBox` is one window for the whole game, on top of the menus. `Show` does nothing while it is already open, and Esc closes it (`App.ProcessMessageBox`). It has no key for its button.
+- `_bgPanelMaterialSolid` is empty in this build, so do not rely on it.
+- The game's panels use the sprites `T_UI_Panel_o16px_...`. While a room is built, a bar covers the top 80 of 1080 lines.
+- A career is `Cloud\<Steam account>\Saves\Slot1` to `Slot3`, with `career.csav` in it. `SaveSystem.GetMetagameSaveHeaderForSlot` is null for an empty slot and also for a career that cannot be read.
+
 ## Useful for testing (read)
 
 The managers register many developer console commands, for example to spawn patients or ghosts, set attributes and change speed. **None of them exist in the release build**, because `ConsoleCommandsDatabase.RegisterCommand` is empty there. The methods behind them are still in the code and can be called directly. That is how the steps of `launch.ps1 -Run` work.

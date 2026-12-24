@@ -7,6 +7,7 @@ using BepInEx.Logging;
 using HarmonyLib;
 using TphCoop.Core;
 using TphCoop.Core.Development;
+using TphCoop.Core.Launch;
 using TphCoop.Plugin.Development;
 using TphCoop.Plugin.Diagnostics;
 using TphCoop.Plugin.Menu;
@@ -78,7 +79,8 @@ public sealed class CoopPlugin : BaseUnityPlugin
         var invites = InviteFlow.Prepare(gameObject, runner);
         var steam = SteamLobby.Prepare(gameObject, runner, invites);
         PauseMenuPatch.Steam = steam;
-        CoopMenu.Prepare(gameObject, runner, steam);
+        Notice.Prepare(gameObject);
+        CoopMenu.Prepare(gameObject, runner, steam, TakeRequest(options.Profile));
         MainMenuPatch.Reached += _ => _log.LogInfo("Main menu reached");
         if (options.SelfTest)
         {
@@ -127,6 +129,29 @@ public sealed class CoopPlugin : BaseUnityPlugin
         {
             _log.LogError(exception);
             return "Co-op is off. The mod could not check the game's files. Details are in coop.log.";
+        }
+    }
+
+    /// <summary>What the player chose in the launcher, or null. A test copy has its own, because two copies share the game folder.</summary>
+    private StartRequest? TakeRequest(string? profile)
+    {
+        try
+        {
+            var path = profile == null
+                ? Path.Combine(Paths.GameRootPath, StartRequest.RelativePath)
+                : Path.Combine(SaveProfile.FolderFor(profile), Path.GetFileName(StartRequest.RelativePath));
+            var request = StartRequest.Take(path, DateTime.UtcNow);
+            if (request != null)
+            {
+                _log.LogInfo($"From the launcher: {request.Mode}, {(request.IsBySteam ? "Steam" : "IP address")}");
+            }
+
+            return request;
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            _log.LogWarning($"The choice from the launcher could not be read: {exception.Message}");
+            return null;
         }
     }
 

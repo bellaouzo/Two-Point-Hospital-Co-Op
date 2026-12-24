@@ -1,9 +1,9 @@
 using System;
 using System.IO;
-using BepInEx.Logging;
 using TH20;
 using TH20.UI;
 using TMPro;
+using TphCoop.Core.Launch;
 using TphCoop.Core.Session;
 using TphCoop.Core.Transport;
 using TphCoop.Plugin.Diagnostics;
@@ -17,7 +17,6 @@ namespace TphCoop.Plugin.Menu;
 /// <summary>The Co-op button in the main menu and the pages behind it.</summary>
 internal sealed class CoopMenu : MonoBehaviour
 {
-    private readonly ManualLogSource _log = PluginLog.For("Menu");
     private App _app = null!;
     private SessionRunner _runner = null!;
     private SteamLobby _steam = null!;
@@ -49,12 +48,12 @@ internal sealed class CoopMenu : MonoBehaviour
     private DynamicButton _addressHost = null!;
     private DynamicButton _invite = null!;
 
+    private HostedCareer _career = null!;
+    private StartRequest? _request;
     private bool _isSteamSession;
-    private int _slot;
-    private bool _isNewCareer;
 
     /// <summary>Adds the button when the main menu appears for the first time.</summary>
-    public static void Prepare(GameObject host, SessionRunner runner, SteamLobby steam)
+    public static void Prepare(GameObject host, SessionRunner runner, SteamLobby steam, StartRequest? request)
     {
         CoopMenu? menu = null;
         MainMenuPatch.Reached += app =>
@@ -62,6 +61,7 @@ internal sealed class CoopMenu : MonoBehaviour
             if (menu == null)
             {
                 menu = host.AddComponent<CoopMenu>();
+                menu._request = request;
                 menu.Build(app, runner, steam);
             }
         };
@@ -77,6 +77,7 @@ internal sealed class CoopMenu : MonoBehaviour
         _steam = steam;
         _parts = new MenuParts(MenuParts.Part<OpeningScreenMenu>(app.OpeningScreen, "_openingScreenMenu"));
         _slots = MenuParts.Part<SaveSlotScreen>(app.OpeningScreen, "_saveSlotScreen");
+        _career = new HostedCareer(app, _slots);
 
         var open = _parts.Button(_parts.Content, "Co-op", Open);
         open.transform.parent.SetSiblingIndex(_parts.Content.Find("SaveSlotsButtonLayout").GetSiblingIndex() + 1);
@@ -84,7 +85,7 @@ internal sealed class CoopMenu : MonoBehaviour
 
         _start = new MenuPage(_parts, "Co-op", Close);
         _startMessage = _start.AddText("", 92);
-        _steamHost = _start.AddButton("Host with Steam", () => ChooseCareer(StartSteamHosting));
+        _steamHost = _start.AddButton("Host with Steam", () => _career.Ask(HostBySteam));
         _addressHost = _start.AddButton("Host", () => Show(_host));
         _start.AddButton("Join by IP address", () => Show(_join));
         _start.AddButton("Back", Close);
@@ -122,14 +123,15 @@ internal sealed class CoopMenu : MonoBehaviour
 
     private void Update()
     {
-        if (_page == null)
-        {
-            ReturnFromVisit();
-            return;
-        }
-
         try
         {
+            if (_page == null)
+            {
+                FollowLauncher();
+                ReturnFromVisit();
+                return;
+            }
+
             if (!_app.OpeningScreen.IsVisible)
             {
                 Close();
@@ -167,8 +169,50 @@ internal sealed class CoopMenu : MonoBehaviour
         _navigationBefore = EventSystem.current.sendNavigationEvents;
         EventSystem.current.sendNavigationEvents = false;
         _runner.IsMenuOpen = true;
-        PlayerNotice.Hide(gameObject);
+        Notice.Withdraw();
         Show(_runner.Current == null ? _start : _runner.Current.IsHost ? _hostLobby : _clientLobby);
+    }
+
+    /// <summary>Carries on from what the player already chose in the launcher.</summary>
+    private void FollowLauncher()
+    {
+        if (_request is not { } request || !_app.OpeningScreen.IsVisible || _app.LoadSaveProgressScreen.IsVisible || CareerStart.IsBusy(_app))
+        {
+            return;
+        }
+
+        _request = null;
+        if (request is { Mode: StartMode.Join, IsBySteam: true })
+        {
+            Notice.Say("Accept your friend's Steam invite to go into their hospital.");
+            return;
+        }
+
+        Open();
+        if (request.Mode == StartMode.Join)
+        {
+            Show(_join);
+            _joinAddress.text = request.Address;
+            Connect();
+        }
+        else if (request.IsBySteam && !_steam.IsAvailable)
+        {
+            _startMessage.text = "Steam is not available. Check that it is running and online.";
+        }
+        else if (!_career.TryChoose(request.Slot, request.IsNewCareer))
+        {
+            Show(request.IsBySteam ? _start : _host);
+            (request.IsBySteam ? _startMessage : _hostMessage).text = $"The career in slot {request.Slot + 1} cannot be read. Choose another one.";
+        }
+        else
+        {
+            Show(_host);
+            (request.IsBySteam ? HostBySteam : (Action)HostByAddress)();
+            if (_page == _hostLobby)
+            {
+                OpenHospital();
+            }
+        }
     }
 
     /// <summary>Shows a guest who is back in the main menu how it goes on.</summary>
@@ -302,24 +346,19 @@ internal sealed class CoopMenu : MonoBehaviour
     {
         if (TryReadPort(_hostPort, _hostMessage, out _))
         {
-            ChooseCareer(StartAddressHosting);
+            _career.Ask(HostByAddress);
         }
     }
 
-    private void ChooseCareer(Action<int, bool> start) =>
-        _slots.Show(_app.SaveSystem, _app.MessageBox, slot => start(slot, false), slot => start(slot, true));
-
-    private void StartSteamHosting(int slot, bool isNewCareer)
+    private void HostBySteam()
     {
-        _slot = slot;
-        _isNewCareer = isNewCareer;
         _isSteamSession = true;
         _steam.Host();
         _hostAddress.text = "Your friend starts the game from the co-op launcher first, and then accepts your invite.";
         Show(_hostLobby);
     }
 
-    private void StartAddressHosting(int slot, bool isNewCareer)
+    private void HostByAddress()
     {
         if (!TryReadPort(_hostPort, _hostMessage, out var port))
         {
@@ -329,8 +368,6 @@ internal sealed class CoopMenu : MonoBehaviour
         try
         {
             var transport = Traffic.Follow(DirectIpTransport.Host(port, _runner.ThisPcOnly));
-            _slot = slot;
-            _isNewCareer = isNewCareer;
             _isSteamSession = false;
             _runner.Begin(CoopSession.Host(transport, LocalPlayer.Describe(_app), _hostPassword.text));
             var password = _hostPassword.text.Length > 0 ? " and your password" : "";
@@ -381,19 +418,12 @@ internal sealed class CoopMenu : MonoBehaviour
         StopSession();
     }
 
-    /// <summary>Starts the career the way the main menu does. The session goes on in the hospital.</summary>
     private void OpenHospital()
     {
-        if (CareerStart.IsBusy(_app))
+        if (!CareerStart.IsBusy(_app))
         {
-            return;
+            Close();
+            _career.Open();
         }
-
-        _log.LogInfo(_isNewCareer ? $"Opening a new career in slot {_slot + 1}" : $"Opening the career in slot {_slot + 1}");
-        Close();
-        CareerStart.Open(_app, _slot, _isNewCareer);
-
-        // Coming back from the hospital must not start this career over again.
-        _isNewCareer = false;
     }
 }

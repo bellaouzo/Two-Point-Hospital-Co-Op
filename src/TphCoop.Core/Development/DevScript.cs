@@ -32,6 +32,7 @@ public sealed class DevStep
 public static class DevScript
 {
     private static readonly Regex Word = new("^[A-Za-z0-9_-]{1,64}$");
+    private static readonly Regex Size = new("^[0-9]{3,4}x[0-9]{3,4}$");
 
     private static readonly Dictionary<string, Func<string, bool>> Steps = new(StringComparer.Ordinal)
     {
@@ -52,6 +53,8 @@ public static class DevScript
         // Write the list of types that saves refer to by ID instead of writing them out.
         ["dump-assets"] = IsEmpty,
         ["screenshot"] = Word.IsMatch,
+        // Another window size, such as 1920x1080.
+        ["window"] = Size.IsMatch,
         ["status"] = IsEmpty,
         // Write the layout of all menus to dumps\<name>.ui.txt.
         ["dump-ui"] = Word.IsMatch,

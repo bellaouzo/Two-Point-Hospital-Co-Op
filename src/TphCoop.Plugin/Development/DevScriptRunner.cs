@@ -111,6 +111,10 @@ internal sealed class DevScriptRunner : MonoBehaviour
     {
         switch (step.Name)
         {
+            case "window":
+                var size = step.Argument.Split('x');
+                Screen.SetResolution(int.Parse(size[0]), int.Parse(size[1]), false);
+                break;
             case "save":
                 _app.QuickSaveInstantly();
                 break;

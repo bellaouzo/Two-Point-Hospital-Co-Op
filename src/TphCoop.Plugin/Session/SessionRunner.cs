@@ -69,7 +69,7 @@ internal sealed class SessionRunner : MonoBehaviour
         LastEnd = null;
         Current = session;
         _nextSpeedReport = 0;
-        _sharing = session.IsHost ? new HospitalSharing(_app, session, gameObject) : null;
+        _sharing = session.IsHost ? new HospitalSharing(_app, session) : null;
         _visit = session.IsHost ? null : new HospitalVisit(_app, session);
         session.Joined += OnJoined;
         session.Trouble += details => _log.LogWarning($"Bad data: {details}");
@@ -98,7 +98,7 @@ internal sealed class SessionRunner : MonoBehaviour
             // A mistake in the mod must not repeat every frame or stop the game.
             _log.LogError($"The session failed: {exception}");
             session.Dispose();
-            PlayerNotice.Show(gameObject, "Co-op stopped because of an error in the mod. Details are in coop.log.");
+            Notice.Read("Co-op stopped because of an error in the mod. Details are in coop.log.");
         }
 
         ReportSpeed(session, now);
@@ -179,23 +179,37 @@ internal sealed class SessionRunner : MonoBehaviour
             _log.LogError($"The visit failed: {exception}");
             Current?.StopJoining();
             _visit = null;
-            PlayerNotice.Show(gameObject, "Co-op stopped because of an error in the mod. Restart the game before you play on. Your saves are safe.");
+            Notice.Read("Co-op stopped because of an error in the mod. Restart the game before you play on. Your saves are safe.");
         }
     }
 
     private void OnJoined()
     {
         _log.LogInfo($"Joined, session {Current!.SessionId:x8}");
-        PlayerNotice.Hide(gameObject);
+        Notice.Withdraw();
+        if (Current.IsHost && !IsMenuOpen)
+        {
+            Notice.Say($"{Current.FriendName} joined.");
+        }
     }
 
     private void OnEnded(SessionEnd end)
     {
         LastEnd = end;
         _log.LogInfo($"Ended ({end.Reason}): {end.Message}");
-        if (end.Reason != EndReason.Left && !IsMenuOpen)
+        Notice.Release();
+        if (end.Reason == EndReason.Left || IsMenuOpen)
         {
-            PlayerNotice.Show(gameObject, end.Message);
+            return;
+        }
+
+        if (end.Reason == EndReason.OtherLeft)
+        {
+            Notice.Say(end.Message);
+        }
+        else
+        {
+            Notice.Read(end.Message);
         }
     }
 }
