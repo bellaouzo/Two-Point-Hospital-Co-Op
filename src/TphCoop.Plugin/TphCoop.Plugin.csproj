@@ -11,8 +11,11 @@
   <!-- Referenced from the local game copy. Private=false keeps them out of the build output. -->
   <ItemGroup>
     <Reference Include="Assembly-CSharp" HintPath="$(ManagedDir)Assembly-CSharp.dll" Private="false" />
+    <Reference Include="Assembly-CSharp-firstpass" HintPath="$(ManagedDir)Assembly-CSharp-firstpass.dll" Private="false" />
     <Reference Include="UnityEngine" HintPath="$(ManagedDir)UnityEngine.dll" Private="false" />
     <Reference Include="UnityEngine.CoreModule" HintPath="$(ManagedDir)UnityEngine.CoreModule.dll" Private="false" />
+    <Reference Include="UnityEngine.IMGUIModule" HintPath="$(ManagedDir)UnityEngine.IMGUIModule.dll" Private="false" />
+    <Reference Include="UnityEngine.ScreenCaptureModule" HintPath="$(ManagedDir)UnityEngine.ScreenCaptureModule.dll" Private="false" />
     <Reference Include="BepInEx" HintPath="$(LoaderDir)BepInEx.dll" Private="false" />
     <Reference Include="0Harmony" HintPath="$(LoaderDir)0Harmony.dll" Private="false" />
   </ItemGroup>

@@ -34,6 +34,8 @@ Each section says how sure we are. *Read* means seen in the code. *Guess* means 
 
 About 30 seconds later, `App` creates the game's own log and deletes old ones, and then the main menu (`OpeningScreen.Show`) appears.
 
+Running without focus is fine: `Application.runInBackground` keeps an unfocused copy at full speed. Measured with two copies side by side, both at about 145 fps with clocks that advanced equally.
+
 General lesson: do not change static fields of game classes in `Awake` without checking them again later.
 
 ## Why the simulation is not repeatable (read)
@@ -58,6 +60,7 @@ General lesson: do not change static fields of game classes in `Awake` without c
 - `EntityManager.GetEntityByID` searches a list, which is slow for frequent lookups.
 - `RoomItem`, `Room` and `Character` types are entities. An item exists as a `RoomItem` as soon as it is on the cursor, before it is placed.
 - `ShouldSave()` separates saved entities from temporary ones.
+- **Scenery is not saved** (`LandscapeRoomItem`), but it does get entity IDs. Loading creates it again with **new** IDs and moves `EntityManager._currentID` on, by 1,740 in one test. So the host and a client that just joined have different IDs for scenery, and different next IDs. Card M2.3 has to handle this. All saved entities keep their IDs (tested).
 
 ## Saving (read)
 
@@ -70,7 +73,35 @@ General lesson: do not change static fields of game classes in `Awake` without c
 - All file access goes through `PlatformFileManager`, which is a good single place to block writes.
 - `Level.RestoreFromSave` rebuilds the unsaved managers and restores the rest in a fixed order.
 
-*Guess:* snapshot size, how long serializing takes, and whether it is safe while a room is being edited. Card M1.5 measures these.
+### File format (tested)
+
+A 24-byte header (signature, version, header size, unused, packed size, full size), then a small MessagePack header with a thumbnail, then the body: **JSON packed with LZ4**. The JSON is not quite standard (`NaN`, `\a`, `\0`).
+
+- `$id` and `$ref` connect objects that are used more than once. The numbers depend on writing order and mean nothing between two saves.
+- `$type` is written only when the real type differs from the declared one. It is written where the object is defined, not where it is referred to.
+- Negative IDs are game content, from `AssetIDMapping`. They are the same in every copy of the same build.
+- Nesting follows the first reference found, so most of a hospital is written somewhere under `_buildingLogic`. The path in the file says nothing about which system owns something.
+
+### Which fields are saved (tested)
+
+`SaveSchema` in the state tool repeats the rules of `fsMetaType`. It matches every save checked so far exactly, with no field missing or left over. In short: all fields, private ones too, and automatic properties with a getter and a setter. Not saved: `DontSave`, static, delegates, and get-only properties.
+
+### Measured
+
+| | Medium hospital (12 staff, 12 patients) |
+|---|---|
+| Save size | 350 KB packed, 1.8 MB as JSON |
+| Serialize | About 0.2 seconds |
+| Load, with the scene already loaded once | About 4 seconds |
+
+### What loading changes (tested)
+
+Saving, loading and saving again gives the same state except for a few fields. `tools/state/allowed-differences.csv` lists them with reasons. Two copies that load the same save are the same as each other, apart from that list.
+
+- Props in a character's hands disappear until their next animation.
+- Reloading a hospital does not reload the career. Its state in memory goes on.
+
+*Guess:* whether serializing is safe while a room is being edited or staff are being carried. Card M1.5 checks this and very large hospitals.
 
 ## Events (read)
 
@@ -135,10 +166,13 @@ Most changes are announced through plain C# delegates on these objects, reachabl
 
 ## Useful for testing (read)
 
-The game has a developer console with many commands registered by the managers, for example to spawn patients or ghosts, set attributes and change speed. Whether it can be opened in the release build is a *guess* to check in M0.
+The managers register many developer console commands, for example to spawn patients or ghosts, set attributes and change speed. **None of them exist in the release build**, because `ConsoleCommandsDatabase.RegisterCommand` is empty there. The methods behind them are still in the code and can be called directly. That is how the steps of `launch.ps1 -Run` work.
+
+`UnhandledErrorReporter` sends errors in Unity's log to the game's developers. The mod must log through BepInEx and never through `Debug.LogError`, so that our mistakes do not end up in their reports.
 
 ## Things outside the game that change its files (tested)
 
 - **Single instance:** `TPH_Data/boot.config` contains `single-instance`, which allows only one running copy. `install-loader.ps1` removes it from the development copy.
 - **Unity analytics:** the engine writes a `Unity` folder into the real data folder. It ignores the redirect and holds no game data.
+- **Window size:** Unity stores it in the registry, in one place for every copy of the game, including a real one. `launch.ps1` puts the old values back after each run.
 - **NVIDIA app:** it can rewrite the real `localpreferences.json` when it "optimizes" the game, even if the game never gets that far.

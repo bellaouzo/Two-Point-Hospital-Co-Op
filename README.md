@@ -2,7 +2,7 @@
 
 A mod for two players to run the same hospital together in Two Point Hospital.
 
-**Status: early development. The mod loads in the game but does not add co-op yet.**
+**Status: early development. The mod loads in the game and the test tools work, but there is no co-op yet.**
 
 ## The goal
 
@@ -18,6 +18,8 @@ DLC is turned off in co-op at first. It will be added after the base game is ful
 One player hosts and runs the game. The other joins and sees a live copy of it. The host's save holds the shared career, and the joining player's own saves are never changed.
 
 You invite a friend through Steam, and Steam handles the connection, so there is no port forwarding. Both players need to own the game on Steam for this. Connecting by IP address also works, for LAN or for playing without Steam.
+
+A launcher will install the mod, hold the settings and start the game, so there are no files to copy by hand. Starting the game from Steam will still give you the normal game.
 
 ## Requirements
 
@@ -61,6 +63,8 @@ You need Windows, the .NET SDK 10 and your own copy of the game.
 .\scripts\launch.ps1 -Deploy                   # builds, tests, installs and starts the mod
 .\scripts\launch.ps1 -Count 2                  # starts a host and a client copy
 ```
+
+To run only the unit tests, without the game: `dotnet test TphCoop.Tests.slnf`
 
 Test copies keep their saves in `%LOCALAPPDATA%\TphCoop\profiles`, away from your real ones.
 

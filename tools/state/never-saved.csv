@@ -1,0 +1,4 @@
+# Types (with everything derived from them) that the static search finds, but that a save can never contain.
+type,reason
+TH20.AppState,State of the start-up screens. Only reached because the Mono Beast saves a general state machine.
+TH20.MetagameState,State of the career map screen. Found for the same reason.

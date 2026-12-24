@@ -1,15 +1,26 @@
-using BepInEx.Logging;
+using System;
 using HarmonyLib;
 using TH20;
+using TphCoop.Plugin.Diagnostics;
 
 namespace TphCoop.Plugin;
 
-/// <summary>Shows in the log that patching works and that the game got as far as its main menu.</summary>
+/// <summary>Reports when the game has finished starting and shows its main menu.</summary>
 [HarmonyPatch(typeof(OpeningScreen), nameof(OpeningScreen.Show))]
 internal static class MainMenuPatch
 {
-    internal static ManualLogSource? Log;
+    public static event Action<App>? Reached;
 
     [HarmonyPostfix]
-    private static void Postfix() => Log?.LogInfo("Main menu reached");
+    private static void Postfix(App ____app)
+    {
+        try
+        {
+            Reached?.Invoke(____app);
+        }
+        catch (Exception exception)
+        {
+            PluginLog.Caught(nameof(MainMenuPatch), exception);
+        }
+    }
 }

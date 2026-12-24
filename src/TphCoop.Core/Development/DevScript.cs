@@ -1,0 +1,83 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using System.Text.RegularExpressions;
+
+namespace TphCoop.Core.Development;
+
+/// <summary>One step of a test run, such as "load 901".</summary>
+public sealed class DevStep
+{
+    internal DevStep(string name, string argument)
+    {
+        Name = name;
+        Argument = argument;
+    }
+
+    public string Name { get; }
+
+    /// <summary>Empty for steps that take none.</summary>
+    public string Argument { get; }
+
+    public float Seconds => float.Parse(Argument, CultureInfo.InvariantCulture);
+
+    public override string ToString() => Argument.Length == 0 ? Name : $"{Name} {Argument}";
+}
+
+/// <summary>
+/// Steps that a test copy carries out by itself, separated by semicolons: "load 901; wait 5; dump before; quit".
+/// Everything is checked before the game starts, so a typing mistake does not cost a full start.
+/// </summary>
+public static class DevScript
+{
+    private static readonly Regex Word = new("^[A-Za-z0-9_-]{1,64}$");
+
+    private static readonly Dictionary<string, Func<string, bool>> Steps = new(StringComparer.Ordinal)
+    {
+        // Start a new career and open this hospital.
+        ["new"] = Word.IsMatch,
+        // Open this hospital from the career in slot 1, or from its save when a hospital is already open.
+        ["load"] = Word.IsMatch,
+        ["save"] = IsEmpty,
+        ["pause"] = IsEmpty,
+        ["resume"] = IsEmpty,
+        ["speed"] = value => value is "0" or "1" or "2",
+        ["wait"] = IsSeconds,
+        // Write the hospital and career to dumps\<name>.level.json and .career.json.
+        ["dump"] = Word.IsMatch,
+        // The same, but at the exact moment the next hospital has finished loading.
+        ["dump-on-load"] = Word.IsMatch,
+        // Write the list of types that saves refer to by ID instead of writing them out.
+        ["dump-assets"] = IsEmpty,
+        ["screenshot"] = Word.IsMatch,
+        ["status"] = IsEmpty,
+        ["quit"] = IsEmpty,
+    };
+
+    /// <exception cref="ArgumentException">A step is unknown or has a bad value.</exception>
+    public static IReadOnlyList<DevStep> Parse(string script)
+    {
+        var steps = script.Split(';').Select(s => s.Trim()).Where(s => s.Length > 0).Select(ParseStep).ToList();
+        return steps.Count > 0 ? steps : throw new ArgumentException("The script has no steps.");
+    }
+
+    private static DevStep ParseStep(string text)
+    {
+        var parts = text.Split(new[] { ' ' }, 2, StringSplitOptions.RemoveEmptyEntries);
+        var argument = parts.Length > 1 ? parts[1].Trim() : "";
+        if (!Steps.TryGetValue(parts[0], out var isValid))
+        {
+            throw new ArgumentException($"Unknown step '{parts[0]}'. Known steps: {string.Join(", ", Steps.Keys)}.");
+        }
+
+        return isValid(argument)
+            ? new DevStep(parts[0], argument)
+            : throw new ArgumentException($"The step '{text}' has a missing or wrong value.");
+    }
+
+    private static bool IsEmpty(string value) => value.Length == 0;
+
+    private static bool IsSeconds(string value) =>
+        float.TryParse(value, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var seconds) && seconds <= 3600;
+}

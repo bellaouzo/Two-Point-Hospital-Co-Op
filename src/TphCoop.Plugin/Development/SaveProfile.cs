@@ -4,6 +4,7 @@ using System.Reflection;
 using BepInEx.Logging;
 using HarmonyLib;
 using TH20;
+using TphCoop.Plugin.Diagnostics;
 using UnityEngine;
 
 namespace TphCoop.Plugin.Development;
@@ -16,28 +17,33 @@ internal sealed class SaveProfile : MonoBehaviour
 {
     private static string s_name = "";
     private static string s_folder = "";
-    private static ManualLogSource? s_log;
+    private static readonly ManualLogSource s_log = PluginLog.For("Profile");
     private static bool s_active;
 
     public static string FolderFor(string profile) => Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "TphCoop", "profiles", profile);
 
-    public static void Prepare(string profile, GameObject host, ManualLogSource log)
+    public static void Prepare(string profile, GameObject host)
     {
         s_name = profile;
         s_folder = FolderFor(profile);
-        s_log = log;
         Directory.CreateDirectory(s_folder);
 
         new Harmony("tphcoop.saveprofile").PatchAll(typeof(ApplyPatch));
         host.AddComponent<SaveProfile>();
+
+        // Only one of two test copies can have the focus, and the other one must keep running.
+        Application.runInBackground = true;
     }
 
     private void Update()
     {
+        // The game may set this again while it starts.
+        Application.runInBackground = true;
+
         if (s_active && !IsInUse())
         {
-            GameProcess.StopNow(s_log, $"The game switched to '{Directories.GameOutputDirectory}'.");
+            GameProcess.StopNow(s_log, $"It left the save profile and now uses '{Directories.GameOutputDirectory}'.");
         }
     }
 
@@ -57,7 +63,7 @@ internal sealed class SaveProfile : MonoBehaviour
         }
 
         s_active = true;
-        s_log?.LogInfo($"Save profile '{s_name}' active: {s_folder}");
+        s_log.LogInfo($"Save profile '{s_name}' active: {s_folder}");
     }
 
     /// <summary>

@@ -1,5 +1,6 @@
 # Never commit anything from the game
 decompiled/
+decompiled.partial/
 gamecopy/
 testsaves/
 *.sav

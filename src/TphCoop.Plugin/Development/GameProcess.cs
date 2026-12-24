@@ -1,20 +1,19 @@
 using System.Diagnostics;
-using System.Linq;
 using BepInEx.Logging;
+using TphCoop.Plugin.Diagnostics;
 
 namespace TphCoop.Plugin.Development;
 
 internal static class GameProcess
 {
-    /// <summary>Ends the game without running its shutdown code, which would save.</summary>
-    public static void StopNow(ManualLogSource? log, string reason)
+    /// <summary>
+    /// Ends the game without running its shutdown code. That code can save, and it writes the window size to settings
+    /// that all copies of the game share.
+    /// </summary>
+    public static void StopNow(ManualLogSource log, string reason)
     {
-        log?.LogFatal($"Stopping the game to protect your saves. {reason}");
-        foreach (var listener in Logger.Listeners.OfType<DiskLogListener>())
-        {
-            listener.LogWriter?.Flush();
-        }
-
+        log.LogMessage($"Stopping the game. {reason}");
+        PluginLog.Close();
         Process.GetCurrentProcess().Kill();
     }
 }

@@ -15,7 +15,8 @@ Data can match while the screen looks wrong, and that is why number 4 exists.
 
 | Test | Finds | When |
 |---|---|---|
-| Unit tests | Broken messages, session logic, locks | Every change |
+| Unit tests (`dotnet test TphCoop.Tests.slnf`, works without the game) | Broken messages, session logic, locks | Every change |
+| Self-test in the game (`launch.ps1 -SelfTest -ExitAtMenu`) | Network library, patching and error handling | Loader or patching changes |
 | Two copies on one PC | Most sync bugs | Every sync change |
 | Live hashes | Which system drifted | Always on in development |
 | Save diff | Anything missed | End of each card that adds sync, and each milestone |
@@ -27,10 +28,43 @@ Data can match while the screen looks wrong, and that is why number 4 exists.
 
 `.\scripts\launch.ps1 -Count 2` starts a `host` and a `client` copy. Each has its own save profile and logs in `%LOCALAPPDATA%\TphCoop\profiles\<name>`. The copies connect by direct IP to `127.0.0.1`, because one Steam account cannot connect to itself.
 
+- `-Run` lets the copies work through steps by themselves: `-Run 'load 901; resume; wait 10; status; quit'`. Give two scripts, separated by a comma, for a different one in each copy. `DevScript.cs` lists all steps. They only work in a test profile.
+- `.\scripts\test-save.ps1` stores test saves under a name and copies them into a profile.
+- `.\scripts\merge-logs.ps1` prints the logs of both copies in order of time.
+- The windows open on top of whatever you are doing.
 - Always start test copies through the script. The game folder's `TPH.exe` started by hand uses your **real** saves.
 - With a profile, the mod stops the game at once if it ever points at another folder. The script also compares the real save folder before and after the run.
-- Keep a set of test saves: a new hospital, a medium one, a very large one, and one with an event running. Store them outside the repo.
+- Keep a set of test saves: a new hospital, a medium one, a very large one, and one with an event running. So far there is only a medium one.
 - Check both windows. A bug often shows on the side that did *not* act.
+
+## State tool
+
+`.\scripts\state.ps1` works on saves, without the game running.
+
+| Command | What it does |
+|---|---|
+| `inventory` | Checks the list of saved fields and shows how many are marked in each system |
+| `inventory update` | Run after a game update. Adds and removes fields, and keeps all marks |
+| `verify <saves>` | Checks that real saves contain exactly what the tool expects |
+| `diff <left> <right>` | Compares two saves. With `--players`, fields marked personal are skipped |
+
+Its lists are in `tools/state`:
+
+| File | Contents |
+|---|---|
+| `inventory.csv` | Every saved field, with a status: unmarked, synced, derived, personal or dlc |
+| `systems.csv` | The card for each system. When a system is finished, set `complete` to `yes`. From then on an unmarked field in it is an error |
+| `allowed-differences.csv` | Differences that the unmodified game also makes, each with a reason |
+| `asset-types.txt`, `also-saved.txt`, `never-saved.csv` | Help for finding the fields. Change them when `verify` says so |
+
+To compare a running host and client, pause both and use the `dump` step:
+
+```powershell
+.\scripts\launch.ps1 -Count 2 -Run 'load 901; pause; dump now; quit'
+.\scripts\state.ps1 diff <host>\dumps\now.level.json <client>\dumps\now.level.json --players
+```
+
+Pause before a dump. Otherwise time goes on between two steps, and that shows up as differences.
 
 ## Checklist for a sync card
 

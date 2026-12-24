@@ -8,8 +8,8 @@ Short on purpose. If a rule gets in the way, change it here in the same commit a
 src/TphCoop.Core/       messages, session, transport, locks. No Unity, no game
 src/TphCoop.Plugin/     patches, sync systems, UI, grouped by game system
 tests/                  unit tests for Core
-tools/                  state inventory, save diff
-scripts/                build, deploy, launch, decompile (PowerShell)
+tools/                  state tool (inventory and save diff) and its lists
+scripts/                build, deploy, launch, test saves, logs, decompile (PowerShell)
 docs/                   documentation
 decompiled/             local only, git-ignored
 ```
@@ -32,7 +32,8 @@ decompiled/             local only, git-ignored
 - Prefer hooking a game event to patching a method. Prefer a postfix to a prefix. Use a transpiler only when nothing else works, and explain why in a comment.
 - Patch where state is written, not at the button. A button patch misses the hotkey and the other menu.
 - Name targets with `nameof` where the member is public. Every target is checked at startup, and a missing one turns co-op off with a clear message.
-- A patch never lets an exception reach the game. Log it once and carry on.
+- Install patches through `PatchInstaller`. It checks every target first and changes nothing if one is missing.
+- A patch never lets an exception reach the game. Put the whole body in a `try`, and call `PluginLog.Caught` in the `catch`. It logs a repeating error once. `PatchInstaller` refuses a patch without a `try`.
 - Small methods may be inlined by the runtime and then the patch never runs. Test that each patch fires.
 
 ## Sync code
@@ -42,6 +43,12 @@ decompiled/             local only, git-ignored
 - Send what happened, not which button was pressed.
 - Send the final value along with any change in value. "Balance is now 5,000" fixes a missed update, and "add 100" does not.
 - Every command handler on the host handles: target gone, locked, not affordable, no longer valid.
+
+## Logging
+
+- Get a log source for your system with `PluginLog.For("Rooms")`. The file adds the time (UTC), the role and the system name.
+- Never use `Debug.Log` or `Debug.LogError`. The game sends errors from there to its developers.
+- No player names, addresses or passwords in the log.
 
 ## Comments
 

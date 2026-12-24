@@ -1,6 +1,6 @@
 # Architecture
 
-This is the design the code will follow. So far only the projects, the loader and the test profiles exist. M1 and M2 will test the riskier parts. When the code and this file disagree, fix one of them in the same change.
+This is the design the code will follow. So far the projects, the loader, the test tools and the `ITransport` interface exist. M1 and M2 will test the riskier parts. When the code and this file disagree, fix one of them in the same change.
 
 ## The model
 
@@ -29,7 +29,8 @@ The host's own clicks produce the same results as a client's commands, so both p
 | `src/TphCoop.Core` | Messages, session state, transport interface, locks, hashing helpers | Nothing from Unity or the game |
 | `src/TphCoop.Plugin` | BepInEx entry point, Harmony patches, sync systems, UI | Core, Unity, game |
 | `tests/TphCoop.Core.Tests` | Unit tests | Core |
-| `tools/` | State inventory and save diff | Core, and game assemblies by local path |
+| `tools/TphCoop.StateTool` | State inventory and save diff, on .NET 10 | Reads the game's assemblies, but never runs them |
+| Launcher, planned | What players start: installs the mod, settings, host and join ([0006](decisions/0006-launcher.md)) | Core |
 
 `ITransport` lives in Core. The direct IP transport can live there too, but the Steam transport goes in the plugin, because it uses the game's Steamworks library.
 
@@ -101,6 +102,7 @@ Applying a result should call the game's own methods where possible, because the
 ## Entity IDs
 
 - Loaded entities already share IDs, because the save stores them.
+- Scenery is the exception. It is not saved, so each side numbers it differently ([GAME-INTERNALS.md](GAME-INTERNALS.md)).
 - When the client creates an entity for a result, `EntityManager.AddEntity` returns the ID that the host sent.
 - Everything else the client creates (blueprints, an item on the cursor) gets an ID from a reserved high range and is never sent.
 - When the host confirms a placement, the client's preview is replaced by the real entity.

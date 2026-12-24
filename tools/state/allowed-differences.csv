@@ -1,0 +1,17 @@
+# Differences between a save and the same save after loading it, in the unmodified game.
+# Leave "item" empty to allow the whole field. Otherwise only that item may be missing on one side.
+type,field,item,reason
+Character,_newBehaviour,,Loading marks every behaviour tree as new. The flag is cleared on the next frame.
+Character,_nextBehaviourID,,Loading pushes saved behaviour trees again and each push takes a new number.
+CharacterBehaviorTree.SavedState,serialisedInternalBTSavedState,,Binary state inside Behavior Designer. Host only.
+StaffWorkScheduler,_timeProcessed,,Loading restarts the timer that spreads staff updates over several frames.
+NavPath,_lastRequestTime,,Loading asks for every path again.
+AnimatorSavedState,_stateInfo,,Unity recalculates the animation length with a rounding error in the last digit.
+Character,_rotationForSave,,The rotation passes through a Transform and changes in the last digit.
+TopDownCameraLogic,_currentFocalPoint,,The camera keeps gliding to its target. Each player has their own camera.
+TopDownCameraLogic,_currentFocalPointVelocity,,See _currentFocalPoint.
+TopDownCameraLogic,_frustumPlanes,,Calculated from the camera position.
+EntityManager,_currentID,,"Scenery is not saved, so loading creates it again and gives it new IDs. Matters for card M2.3."
+Entity,_components,BlendAnimationControllerComponent,A short visual blend that loading does not continue.
+Entity,_tickComponents,BlendAnimationControllerComponent,See _components.
+CharacterAnimationEvents,_extras,,"Loading sets the animation graph first, which clears the props in a character's hands before they can be created again. Matters for cards M1.7 and M2.9."

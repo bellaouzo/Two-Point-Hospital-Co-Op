@@ -1,0 +1,11 @@
+{
+  "solution": {
+    "path": "TphCoop.slnx",
+    "projects": [
+      "src/TphCoop.Core/TphCoop.Core.csproj",
+      "tests/TphCoop.Core.Tests/TphCoop.Core.Tests.csproj",
+      "tests/TphCoop.StateTool.Tests/TphCoop.StateTool.Tests.csproj",
+      "tools/TphCoop.StateTool/TphCoop.StateTool.csproj"
+    ]
+  }
+}

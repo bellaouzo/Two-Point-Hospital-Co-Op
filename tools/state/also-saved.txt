@@ -1,0 +1,3 @@
+# Types that exist both as game content and as objects that a save writes out.
+# "state.ps1 verify" reports a type that belongs here.
+TH20.CharacterName

@@ -1,6 +1,6 @@
 # Sync matrix
 
-Every system in the base game and how it will sync. The generated inventory (card M0.9) lists the exact fields. This table is the overview for people.
+Every system in the base game and how it will sync. The generated inventory ([tools/state/inventory.csv](../tools/state/inventory.csv)) lists the exact fields: 2,508 in 64 systems. Behaviour trees save their inner state as one unreadable block, and only the host needs it. This table is the overview for people.
 
 **How it syncs**
 - **Results:** the host sends each change.

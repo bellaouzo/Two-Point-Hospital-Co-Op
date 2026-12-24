@@ -3,6 +3,7 @@
 $ErrorActionPreference = 'Stop'
 $RepoDir = Split-Path $PSScriptRoot -Parent
 $RealDataDir = Join-Path $env:USERPROFILE 'AppData\LocalLow\Two Point Studios\Two Point Hospital'
+$ProfilesDir = Join-Path $env:LOCALAPPDATA 'TphCoop\profiles'
 
 function Get-GameDir {
     $props = Join-Path $RepoDir 'TphCoop.local.props'
@@ -30,4 +31,29 @@ function Get-FolderHash([string]$Path) {
     Get-ChildItem $Path -Recurse -File -Force | Sort-Object FullName | ForEach-Object {
         '{0} {1}' -f (Get-FileHash $_.FullName -Algorithm SHA256).Hash, $_.FullName.Substring($Path.Length)
     }
+}
+
+# Unity keeps the window size of every copy, including your real one, in one place in the registry.
+# These two functions let a test run put your own settings back afterwards.
+$WindowSettingsKey = 'HKCU:\Software\Two Point Studios\Two Point Hospital'
+$WindowSettingsFile = Join-Path $env:LOCALAPPDATA 'TphCoop\window-settings.json'
+
+function Save-WindowSettings {
+    # A file that is still there is from a run that was cut off. It holds the real settings, so it must not be replaced.
+    if ((Test-Path $WindowSettingsFile) -or -not (Test-Path $WindowSettingsKey)) { return }
+    $key = Get-Item $WindowSettingsKey
+    $values = @{}
+    $key.GetValueNames() | Where-Object { $_ -match '^(Screenmanager|UnitySelectMonitor|UnityGraphicsQuality)' } |
+        ForEach-Object { $values[$_] = $key.GetValue($_) }
+    New-Item -ItemType Directory -Force (Split-Path $WindowSettingsFile) | Out-Null
+    $values | ConvertTo-Json | Set-Content $WindowSettingsFile -Encoding utf8
+}
+
+function Restore-WindowSettings {
+    if (-not (Test-Path $WindowSettingsFile)) { return }
+    $values = Get-Content $WindowSettingsFile -Raw | ConvertFrom-Json
+    foreach ($value in $values.PSObject.Properties) {
+        Set-ItemProperty $WindowSettingsKey -Name $value.Name -Value ([int]$value.Value) -Type DWord
+    }
+    Remove-Item $WindowSettingsFile
 }

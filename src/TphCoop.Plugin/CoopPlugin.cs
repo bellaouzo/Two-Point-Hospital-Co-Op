@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Linq;
 using System.Reflection;
 using BepInEx;
 using BepInEx.Logging;
@@ -7,6 +8,8 @@ using HarmonyLib;
 using TphCoop.Core;
 using TphCoop.Core.Development;
 using TphCoop.Plugin.Development;
+using TphCoop.Plugin.Diagnostics;
+using TphCoop.Plugin.Patching;
 using UnityEngine;
 
 namespace TphCoop.Plugin;
@@ -14,6 +17,10 @@ namespace TphCoop.Plugin;
 [BepInPlugin(ModInfo.Id, ModInfo.Name, ModInfo.Version)]
 public sealed class CoopPlugin : BaseUnityPlugin
 {
+    private static readonly Type[] s_patches = { typeof(MainMenuPatch) };
+
+    private readonly ManualLogSource _log = PluginLog.For("Startup");
+
     private void Awake()
     {
         LaunchOptions options;
@@ -22,40 +29,62 @@ public sealed class CoopPlugin : BaseUnityPlugin
             options = LaunchOptions.Parse(Environment.GetCommandLineArgs());
             if (options.Profile != null)
             {
-                var log = Path.Combine(SaveProfile.FolderFor(options.Profile), "coop.log");
-                SaveProfile.Prepare(options.Profile, gameObject, Logger);
-                BepInEx.Logging.Logger.Listeners.Add(new DiskLogListener(log));
+                PluginLog.Role = options.Profile;
+                SaveProfile.Prepare(options.Profile, gameObject);
             }
+
+            PluginLog.WriteTo(Path.Combine(
+                options.Profile != null ? SaveProfile.FolderFor(options.Profile) : Paths.BepInExRootPath, "coop.log"));
         }
         catch (Exception exception)
         {
-            GameProcess.StopNow(Logger, exception.ToString());
+            GameProcess.StopNow(_log, exception.ToString());
             return;
         }
 
-        Logger.LogInfo($"{ModInfo.Name} {ModInfo.Version}, build {BuildId()}");
-        Logger.LogInfo($"Unity {Application.unityVersion}, runtime {Environment.Version}");
+        _log.LogInfo($"{ModInfo.Name} {ModInfo.Version}, build {BuildId()}");
+        _log.LogInfo($"Unity {Application.unityVersion}, runtime {Environment.Version}");
 
-        MainMenuPatch.Log = Logger;
-        new Harmony(ModInfo.Id).PatchAll(typeof(MainMenuPatch));
+        if (FindProblem() is { } problem)
+        {
+            _log.LogError(problem);
+            StartupNotice.Show(gameObject, problem);
+            return;
+        }
 
+        MainMenuPatch.Reached += _ => _log.LogInfo("Main menu reached");
         if (options.SelfTest)
         {
-            RunSelfTest();
+            SelfTest.Run();
+        }
+
+        if (options.Script.Count > 0)
+        {
+            DevScriptRunner.Prepare(gameObject, options.Script, SaveProfile.FolderFor(options.Profile!));
         }
     }
 
-    private void RunSelfTest()
+    /// <summary>Installs the patches. Returns the reason when co-op cannot run on this copy of the game.</summary>
+    private string? FindProblem()
     {
         try
         {
-            var version = typeof(LiteNetLib.NetManager).Assembly.GetName().Version;
-            var works = LoopbackCheck.Run(TimeSpan.FromSeconds(3));
-            Logger.LogInfo($"Self-test: LiteNetLib {version} loopback {(works ? "passed" : "FAILED")}");
+            var problem = GameBuild.FindProblem(
+                File.ReadAllText(Path.Combine(Paths.GameRootPath, "version.txt")),
+                GameBuild.HashFile(Path.Combine(Paths.ManagedPath, "Assembly-CSharp.dll")));
+            if (problem != null)
+            {
+                return problem;
+            }
+
+            var problems = PatchInstaller.Apply(new Harmony(ModInfo.Id), s_patches);
+            problems.ToList().ForEach(text => _log.LogError(text));
+            return problems.Count == 0 ? null : "Co-op is off. The mod could not attach to the game. Details are in coop.log.";
         }
         catch (Exception exception)
         {
-            Logger.LogError($"Self-test: LiteNetLib FAILED: {exception}");
+            _log.LogError(exception);
+            return "Co-op is off. The mod could not check the game's files. Details are in coop.log.";
         }
     }
 
