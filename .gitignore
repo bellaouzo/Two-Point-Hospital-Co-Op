@@ -1,0 +1,30 @@
+# Never commit anything from the game
+decompiled/
+gamecopy/
+testsaves/
+*.sav
+*.csav
+*.tsav
+Assembly-CSharp*.dll
+UnityEngine*.dll
+
+# Local settings
+*.local.props
+*.user
+CLAUDE.md
+CLAUDE.local.md
+.claude/
+
+# Build output
+bin/
+obj/
+artifacts/
+TestResults/
+*.log
+
+# Editors and OS
+.vs/
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
