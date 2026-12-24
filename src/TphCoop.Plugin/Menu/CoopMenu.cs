@@ -328,7 +328,7 @@ internal sealed class CoopMenu : MonoBehaviour
 
         try
         {
-            var transport = DirectIpTransport.Host(port, _runner.ThisPcOnly);
+            var transport = Traffic.Follow(DirectIpTransport.Host(port, _runner.ThisPcOnly));
             _slot = slot;
             _isNewCareer = isNewCareer;
             _isSteamSession = false;
@@ -357,7 +357,7 @@ internal sealed class CoopMenu : MonoBehaviour
         if (TryReadPort(_joinPort, _joinMessage, out var port))
         {
             _isSteamSession = false;
-            _runner.Begin(CoopSession.Join(DirectIpTransport.Join(address, port), LocalPlayer.Describe(_app), _joinPassword.text));
+            _runner.Begin(CoopSession.Join(Traffic.Follow(DirectIpTransport.Join(address, port)), LocalPlayer.Describe(_app), _joinPassword.text));
             Show(_connecting);
         }
     }

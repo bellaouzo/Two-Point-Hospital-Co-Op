@@ -49,6 +49,7 @@ decompiled/             local only, git-ignored
 ## Logging
 
 - Get a log source for your system with `PluginLog.For("Rooms")`. The file adds the time (UTC), the role and the system name.
+- `LogDebug` is for verbose logging, which players switch on in the launcher to find a problem. Without it those lines are not written. Do not collect anything for them while `PluginLog.IsVerbose` is off.
 - Never use `Debug.Log` or `Debug.LogError`. The game sends errors from there to its developers.
 - No player names, addresses or passwords in the log.
 

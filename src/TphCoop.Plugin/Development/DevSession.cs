@@ -29,7 +29,7 @@ internal sealed class DevSession
 
     public IEnumerator Host(App app, string password)
     {
-        _runner.Begin(CoopSession.Host(DirectIpTransport.Host(thisPcOnly: true), Describe(app, "Host"), password));
+        _runner.Begin(CoopSession.Host(Traffic.Follow(DirectIpTransport.Host(thisPcOnly: true)), Describe(app, "Host"), password));
         yield break;
     }
 
@@ -38,7 +38,7 @@ internal sealed class DevSession
         // The other copy may still be starting, so an address where nobody answers is tried again.
         while (true)
         {
-            var session = CoopSession.Join(DirectIpTransport.Join("127.0.0.1"), Describe(app, "Client"), password);
+            var session = CoopSession.Join(Traffic.Follow(DirectIpTransport.Join("127.0.0.1")), Describe(app, "Client"), password);
             _runner.Begin(session);
             while (session.State != SessionState.Joined && _runner.Current != null)
             {
@@ -84,7 +84,7 @@ internal sealed class DevSession
         _invites.Accept(() =>
         {
             _runner.WantsMenu = true;
-            _runner.Begin(CoopSession.Join(DirectIpTransport.Join("127.0.0.1"), Describe(app, "Client"), ""));
+            _runner.Begin(CoopSession.Join(Traffic.Follow(DirectIpTransport.Join("127.0.0.1")), Describe(app, "Client"), ""));
         });
         yield break;
     }

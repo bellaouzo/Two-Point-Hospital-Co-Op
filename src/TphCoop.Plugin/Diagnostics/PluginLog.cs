@@ -18,6 +18,9 @@ internal static class PluginLog
     /// <summary>Shown on every line. A test copy uses its profile name until it joins or hosts a session.</summary>
     public static string Role { get; set; } = "solo";
 
+    /// <summary>The player asked for a detailed log. Then LogDebug lines go into the file too.</summary>
+    public static bool IsVerbose { get; set; }
+
     public static ManualLogSource For(string system) => Logger.CreateLogSource(Prefix + system);
 
     /// <summary>Use this in every catch block of a patch. A fault that repeats is logged once, then only counted.</summary>
@@ -64,17 +67,18 @@ internal static class PluginLog
         public void LogEvent(object sender, LogEventArgs entry)
         {
             // The game's own log lines are already in Player.log.
-            if (entry.Source is UnityLogSource || entry.Level == LogLevel.Debug)
+            var system = entry.Source.SourceName;
+            var isOurs = system.StartsWith(Prefix, StringComparison.Ordinal);
+            if (entry.Source is UnityLogSource || (entry.Level == LogLevel.Debug && !(IsVerbose && isOurs)))
             {
                 return;
             }
 
-            var system = entry.Source.SourceName;
             _writer.WriteLine(LogLine.Format(
                 DateTime.UtcNow,
                 Role,
                 entry.Level.ToString(),
-                system.StartsWith(Prefix, StringComparison.Ordinal) ? system.Substring(Prefix.Length) : system,
+                isOurs ? system.Substring(Prefix.Length) : system,
                 entry.Data?.ToString() ?? ""));
         }
 

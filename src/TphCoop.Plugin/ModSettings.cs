@@ -15,6 +15,8 @@ internal static class ModSettings
 
     public static string Password { get; private set; } = "";
 
+    public static bool IsVerbose { get; private set; }
+
     public static void Read(ConfigFile file)
     {
         SkipIntro = file.Bind(
@@ -30,5 +32,7 @@ internal static class ModSettings
             "Password",
             "",
             "Filled in when you host or join by IP address. This file is not protected, so do not reuse a real password.").Value;
+        IsVerbose = file.Bind(
+            "Logging", "Verbose", false, "Write more into coop.log: connections, messages and traffic. Only needed to find a problem.").Value;
     }
 }

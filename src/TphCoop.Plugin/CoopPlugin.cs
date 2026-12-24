@@ -57,6 +57,13 @@ public sealed class CoopPlugin : BaseUnityPlugin
         _log.LogInfo($"Unity {Application.unityVersion}, runtime {Environment.Version}");
 
         ModSettings.Read(Config);
+        PluginLog.IsVerbose = ModSettings.IsVerbose;
+        if (PluginLog.IsVerbose)
+        {
+            _log.LogInfo("Verbose logging is on");
+            DescribePc();
+        }
+
         if (FindProblem() is { } problem)
         {
             _log.LogError(problem);
@@ -121,6 +128,16 @@ public sealed class CoopPlugin : BaseUnityPlugin
             _log.LogError(exception);
             return "Co-op is off. The mod could not check the game's files. Details are in coop.log.";
         }
+    }
+
+    /// <summary>For the detailed log. Nothing that says who the player is.</summary>
+    private void DescribePc()
+    {
+        _log.LogDebug($"{SystemInfo.operatingSystem}, {SystemInfo.processorType}, {SystemInfo.systemMemorySize} MB of memory");
+        _log.LogDebug($"{SystemInfo.graphicsDeviceName}, {Screen.width} x {Screen.height}, full screen {(Screen.fullScreen ? "on" : "off")}");
+        _log.LogDebug($"Settings: skip intro {ModSettings.SkipIntro}, port {ModSettings.Port}, "
+            + $"name {(ModSettings.Name.Length > 0 ? "set" : "empty")}, password {(ModSettings.Password.Length > 0 ? "set" : "empty")}");
+        _log.LogDebug($"Mods: {string.Join(", ", BepInEx.Bootstrap.Chainloader.PluginInfos.Values.Select(plugin => $"{plugin.Metadata.Name} {plugin.Metadata.Version}"))}");
     }
 
     private static string BuildId() =>

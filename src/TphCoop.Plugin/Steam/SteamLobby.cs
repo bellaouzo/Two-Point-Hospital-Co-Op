@@ -73,7 +73,7 @@ internal sealed class SteamLobby : MonoBehaviour
         Problem = null;
         var attempt = ++_attempt;
         _runner.Begin(CoopSession.Host(
-            PeerTransport.Host(new SteamPeerNetwork(this), Clock, IsInLobby), LocalPlayer.Describe(_app), ""));
+            Traffic.Follow(PeerTransport.Host(new SteamPeerNetwork(this), Clock, IsInLobby)), LocalPlayer.Describe(_app), ""));
         _onCreated = CallResult<LobbyCreated_t>.Create();
         _onCreated.Set(
             SteamMatchmaking.CreateLobby(ELobbyType.k_ELobbyTypeFriendsOnly, Players),
@@ -171,7 +171,7 @@ internal sealed class SteamLobby : MonoBehaviour
         {
             _lobby = lobby;
             _runner.Begin(CoopSession.Join(
-                PeerTransport.Join(new SteamPeerNetwork(this), Clock, host.m_SteamID), LocalPlayer.Describe(_app), ""));
+                Traffic.Follow(PeerTransport.Join(new SteamPeerNetwork(this), Clock, host.m_SteamID)), LocalPlayer.Describe(_app), ""));
         }
         else if (isIn)
         {

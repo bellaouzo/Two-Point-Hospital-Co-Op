@@ -10,11 +10,16 @@ namespace TphCoop.Plugin.Session;
 /// <summary>Keeps the current session going, once per frame, and tells the player when it ends.</summary>
 internal sealed class SessionRunner : MonoBehaviour
 {
+    private const double SpeedInterval = 10;
+
     private readonly ManualLogSource _log = PluginLog.For("Session");
     private App? _app;
     private HospitalSharing? _sharing;
     private HospitalVisit? _visit;
     private string _roleBefore = "";
+    private double _nextSpeedReport;
+    private float _slowestFrame;
+    private int _frames;
 
     /// <summary>Null when this player neither hosts nor joins.</summary>
     public CoopSession? Current { get; private set; }
@@ -63,6 +68,7 @@ internal sealed class SessionRunner : MonoBehaviour
         PluginLog.Role = session.IsHost ? "host" : "client";
         LastEnd = null;
         Current = session;
+        _nextSpeedReport = 0;
         _sharing = session.IsHost ? new HospitalSharing(_app, session, gameObject) : null;
         _visit = session.IsHost ? null : new HospitalVisit(_app, session);
         session.Joined += OnJoined;
@@ -95,6 +101,7 @@ internal sealed class SessionRunner : MonoBehaviour
             PlayerNotice.Show(gameObject, "Co-op stopped because of an error in the mod. Details are in coop.log.");
         }
 
+        ReportSpeed(session, now);
         if (session.State == SessionState.Closed)
         {
             Current = null;
@@ -103,6 +110,31 @@ internal sealed class SessionRunner : MonoBehaviour
             _log.LogInfo("Session closed");
             PluginLog.Role = _roleBefore;
         }
+    }
+
+    /// <summary>For the detailed log. A slow game explains many a connection problem.</summary>
+    private void ReportSpeed(CoopSession session, double now)
+    {
+        if (!PluginLog.IsVerbose)
+        {
+            return;
+        }
+
+        _frames++;
+        _slowestFrame = Math.Max(_slowestFrame, Time.unscaledDeltaTime);
+        if (now < _nextSpeedReport)
+        {
+            return;
+        }
+
+        if (_nextSpeedReport > 0)
+        {
+            _log.LogDebug($"Round trip {session.RoundTrip?.ToString() ?? "unknown"} ms, {_frames / SpeedInterval:0} frames per second, slowest frame {_slowestFrame * 1000:0} ms");
+        }
+
+        _nextSpeedReport = now + SpeedInterval;
+        _frames = 0;
+        _slowestFrame = 0;
     }
 
     /// <summary>Tells the friend that this game closes. Without it, they only notice after some seconds.</summary>

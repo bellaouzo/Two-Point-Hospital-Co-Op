@@ -42,6 +42,7 @@ From the bottom up:
 | `ITransport` | Moves bytes on three channels, and says why a connection ended |
 | `MessageLink` | Turns bytes into checked messages and hands each to the code that asked for it |
 | `CoopSession` | Connects, does the handshake, measures the delay and notices the end |
+| `TrafficReport` | Only with verbose logging: sits between `ITransport` and `MessageLink` and writes down what goes through |
 | `SessionRunner` (plugin) | Calls the session once per frame and shows messages to the player |
 
 Inside the plugin, code is grouped by system (building, people, economy, story, career), not by file type.

@@ -43,10 +43,20 @@ internal sealed class HospitalVisit
         Leaving,
     }
 
-    public bool IsInside => _step == Step.Inside;
+    public bool IsInside => CurrentStep == Step.Inside;
+
+    private Step CurrentStep
+    {
+        get => _step;
+        set
+        {
+            _log.LogDebug($"{_step} to {value}");
+            _step = value;
+        }
+    }
 
     /// <summary>True when this player is in the main menu with their own career.</summary>
-    public bool IsOver => _step == Step.Waiting;
+    public bool IsOver => CurrentStep == Step.Waiting;
 
     /// <summary>For the menu, while this player waits.</summary>
     public string Status => _receiver.Host switch
@@ -63,7 +73,7 @@ internal sealed class HospitalVisit
     /// <returns>True when a visit has just ended and the main menu is back.</returns>
     public bool Update(double now)
     {
-        switch (_step)
+        switch (CurrentStep)
         {
             case Step.Waiting:
                 if (_session.State == SessionState.Joined && _app.OpeningScreen.IsVisible && !CareerStart.IsBusy(_app)
@@ -99,7 +109,7 @@ internal sealed class HospitalVisit
         {
             VisitGuard.Begin(_app, snapshot);
             TimeFreeze.Start(null);
-            _step = Step.OpeningCareer;
+            CurrentStep = Step.OpeningCareer;
             CareerStart.Open(_app, 0, isNew: false);
             _log.LogInfo($"Opening hospital {DisplayText.Clean(_levelId, SnapshotBegin.MaxIdBytes)}");
         }
@@ -128,14 +138,14 @@ internal sealed class HospitalVisit
                 return;
             }
 
-            _step = Step.OpeningHospital;
+            CurrentStep = Step.OpeningHospital;
             map.LaunchHospital(level);
         }
         else if (_app.OpeningScreen.IsVisible && !CareerStart.IsBusy(_app))
         {
             // The game goes back to the main menu by itself when it cannot read a career.
             _failed = true;
-            _step = Step.Leaving;
+            CurrentStep = Step.Leaving;
             _log.LogError("The career could not be opened. The reason is in Player.log.");
             _session.StopJoining();
         }
@@ -155,7 +165,7 @@ internal sealed class HospitalVisit
 
         if (_app.Level != null && !map.IsVisible)
         {
-            _step = Step.Inside;
+            CurrentStep = Step.Inside;
             if (!ShouldLeave)
             {
                 _receiver.Ready();
@@ -173,7 +183,7 @@ internal sealed class HospitalVisit
         if (App.IsQuitting || _app.OpeningScreen.IsVisible)
         {
             // Through the game's own "Quit to Menu".
-            _step = Step.Leaving;
+            CurrentStep = Step.Leaving;
             _session.Leave();
         }
         else if (ShouldLeave)
@@ -192,13 +202,13 @@ internal sealed class HospitalVisit
 
     private void Leave()
     {
-        _step = Step.Leaving;
+        CurrentStep = Step.Leaving;
         _app.QuitToMenuDontSave();
     }
 
     private void End()
     {
-        _step = Step.Waiting;
+        CurrentStep = Step.Waiting;
         TimeFreeze.Stop(null);
         VisitGuard.End(_app);
     }

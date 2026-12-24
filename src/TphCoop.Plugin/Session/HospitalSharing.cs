@@ -26,6 +26,8 @@ internal sealed class HospitalSharing
     private bool _toldHost;
     private string? _problem;
     private double _nextCheck;
+    private double _nextReason;
+    private VisitState _stateBefore;
     private bool _inputBefore;
 
     public HospitalSharing(App app, CoopSession session, GameObject notices)
@@ -88,6 +90,11 @@ internal sealed class HospitalSharing
         }
 
         _sender.Update(now);
+        if (_sender.State != _stateBefore)
+        {
+            _log.LogDebug($"The friend: {_stateBefore} to {_sender.State}");
+            _stateBefore = _sender.State;
+        }
     }
 
     /// <summary>For the end of the session.</summary>
@@ -111,6 +118,12 @@ internal sealed class HospitalSharing
         if (_uncover || !SnapshotCapture.IsGoodMoment(_app) || _app.Level.GameTime.IsSuperPaused
             || map.IsVisible || map.IsTransitioning || _app.LoadSaveProgressScreen.IsVisible || _app.MessageBox.IsVisibleOrClosing)
         {
+            if (_nextReason <= now)
+            {
+                _nextReason = now + 5;
+                _log.LogDebug($"Not a good moment: menu {_app.MessageBox.IsVisibleOrClosing}, map {map.IsVisible}, paused by the game {_app.Level.GameTime.IsSuperPaused}");
+            }
+
             _sender.Tell(HospitalState.Busy);
             if (!_toldHost && !_app.LoadSaveProgressScreen.IsVisible)
             {
