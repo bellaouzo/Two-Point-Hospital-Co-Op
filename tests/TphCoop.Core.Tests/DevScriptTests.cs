@@ -16,6 +16,14 @@ public class DevScriptTests
         Assert.Equal(2.5f, steps[1].Seconds);
     }
 
+    [Fact]
+    public void Texts_on_the_screen_can_have_spaces()
+    {
+        var steps = DevScript.Parse("click Join by IP address; type Address=127.0.0.1; key enter");
+
+        Assert.Equal(new[] { "Join by IP address", "Address=127.0.0.1", "enter" }, steps.Select(s => s.Argument));
+    }
+
     [Theory]
     [InlineData("")]
     [InlineData(";")]
@@ -29,6 +37,14 @@ public class DevScriptTests
     [InlineData("join-with-password")]
     [InlineData("pretend nonsense")]
     [InlineData("wait NaN")]
+    [InlineData("click")]
+    [InlineData("type Port")]
+    [InlineData("type =1")]
+    [InlineData("key space")]
+    [InlineData("wait-text")]
+    [InlineData("snapshot ../a")]
+    [InlineData("add-patients 0")]
+    [InlineData("add-patients 5000")]
     public void Refuses_bad_steps(string script)
     {
         Assert.Throws<ArgumentException>(() => DevScript.Parse(script));

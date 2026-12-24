@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Security.Cryptography;
 using BepInEx;
+using Steamworks;
 using TH20;
 using TphCoop.Core;
 using TphCoop.Core.Session;
@@ -16,12 +17,27 @@ internal static class LocalPlayer
     private static byte[]? s_contentHash;
     private static byte[]? s_codeHash;
 
+    public static PlayerIdentity Describe(App app) => Describe(app, FindName());
+
     public static PlayerIdentity Describe(App app, string playerName)
     {
         s_codeHash ??= GameBuild.HashBytes(GameBuild.HashFile(Path.Combine(Paths.ManagedPath, "Assembly-CSharp.dll")));
         s_contentHash ??= HashContent(app.AssetIDs.Keys);
         return new PlayerIdentity(
             ModInfo.Version, File.ReadAllText(Path.Combine(Paths.GameRootPath, "version.txt")).Trim(), s_codeHash, s_contentHash, playerName);
+    }
+
+    /// <summary>The Steam name, or "Player" without Steam.</summary>
+    private static string FindName()
+    {
+        try
+        {
+            return OnlineManager.IsInitializedAndLoggedOn() ? SteamFriends.GetPersonaName() : "Player";
+        }
+        catch (InvalidOperationException)
+        {
+            return "Player";
+        }
     }
 
     /// <summary>

@@ -89,11 +89,15 @@ A 24-byte header (signature, version, header size, unused, packed size, full siz
 
 ### Measured
 
-| | Medium hospital (12 staff, 12 patients) |
-|---|---|
-| Save size | 350 KB packed, 1.8 MB as JSON |
-| Serialize | About 0.2 seconds |
-| Load, with the scene already loaded once | About 4 seconds |
+| | Medium hospital (12 staff, 12 patients) | The same with 150 more patients | With 300 more |
+|---|---|---|---|
+| Hospital, packed | 354 KB | 690 KB | 991 KB |
+| Hospital, as JSON | 1.8 MB | 4.2 MB | |
+| Hospital, time the game stands still | 0.2 seconds | 0.4 seconds, the first time up to 0.6 | 0.4 seconds, the first time 0.5 |
+| Career, packed | 37 KB in 0.02 seconds | 38 KB in 0.02 seconds | 35 KB in 0.02 seconds |
+| Load, with the scene already loaded once | About 4 seconds | | |
+
+The extra patients come from the game's own debug command. A hospital that is also large in rooms and items has not been measured yet, because there is no such test save.
 
 ### What loading changes (tested)
 
@@ -102,7 +106,19 @@ Saving, loading and saving again gives the same state except for a few fields. `
 - Props in a character's hands disappear until their next animation.
 - Reloading a hospital does not reload the career. Its state in memory goes on.
 
-*Guess:* whether serializing is safe while a room is being edited or staff are being carried. Card M1.5 checks this and very large hospitals.
+### Saving to memory (tested)
+
+`SaveSystem.SaveLevelImplementationInner` and `SaveMetagameImplementationInner` build the whole file and hand it to `PlatformFileManager.Save` in one call. `SnapshotCapture` stops the bytes there, so nothing reaches the disk. The result is a complete `.sav` and `.csav`, and singleplayer loads them as normal saves. All of it happens within one frame, so time cannot go on in between.
+
+Serializing works at any moment. The game's autosave does not check for one either. What differs is how well the result loads:
+
+| Moment | After loading |
+|---|---|
+| Normal play, also with 150 extra patients | The same hospital, apart from two animation values |
+| Staff member in the hand | They are put down and lose their job. Two patients lost what they were doing |
+| Room being edited | `BuildingLogic.RestoreFromSave` cancels the edit. The room opens again, and its door gets a **new ID** |
+
+So a snapshot for a joining player has to wait until the host has finished: `BuildingLogic.CurrentState` is `Null` and `CursorSelect` is the active cursor mode. `SnapshotCapture.IsGoodMoment` checks this.
 
 ## Events (read)
 
@@ -171,9 +187,18 @@ The managers register many developer console commands, for example to spawn pati
 
 `UnhandledErrorReporter` sends errors in Unity's log to the game's developers. The mod must log through BepInEx and never through `Debug.LogError`, so that our mistakes do not end up in their reports.
 
+## Menus (tested)
+
+- The main menu is `OpeningScreen` with `OpeningScreenMenu`. Its buttons are `DynamicButton`, which acts when the mouse goes **down**. The pause menu has normal Unity buttons, and it is made anew each time it opens.
+- Copied texts keep their `Localize` component, which puts the old text back. Remove it from the copy.
+- Listeners added in code are not copied with a button.
+- The main menu has no keyboard control. `EventSystem.sendNavigationEvents` is on, so Enter still presses a selected button.
+- `OpeningScreen._currentOperationCoroutine` is set while a career is being opened. The menu's buttons do nothing then.
+
 ## Things outside the game that change its files (tested)
 
 - **Single instance:** `TPH_Data/boot.config` contains `single-instance`, which allows only one running copy. `install-loader.ps1` removes it from the development copy.
 - **Unity analytics:** the engine writes a `Unity` folder into the real data folder. It ignores the redirect and holds no game data.
+- **Workshop list:** `ExtContentSourceWorkshop` rewrites `SubIDsLast.txt`, the last known Workshop subscriptions, in the real data folder. It asks Unity for the path directly, so the redirect does not catch it. So far the contents stayed the same. It is not a save.
 - **Window size:** Unity stores it in the registry, in one place for every copy of the game, including a real one. `launch.ps1` puts the old values back after each run.
 - **NVIDIA app:** it can rewrite the real `localpreferences.json` when it "optimizes" the game, even if the game never gets that far.

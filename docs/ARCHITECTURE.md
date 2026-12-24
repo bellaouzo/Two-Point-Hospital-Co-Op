@@ -127,7 +127,7 @@ Editing takes a **lock** on a room, item or staff member. The host owns all lock
 ## Joining
 
 1. Connect: a Steam invite or "Join game" opens the lobby and starts a peer-to-peer session, or the player enters an address. Then the handshake checks versions, game build and base content.
-2. Host pauses at a safe moment and serializes `Metagame` and `Level` to memory, plus co-op state the game does not save (locks, open decisions).
+2. Host waits until nobody edits a room or carries something, because the game drops both when it loads (`docs/GAME-INTERNALS.md`). Then it pauses and serializes `Metagame` and `Level` to memory, plus co-op state the game does not save (locks, open decisions).
 3. Host sends it in chunks and queues every result that happens afterwards.
 4. Client loads it from a temporary folder, using the game's normal loading.
 5. Client reports ready, receives the queued results, and play continues.

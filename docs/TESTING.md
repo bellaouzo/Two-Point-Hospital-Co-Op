@@ -35,6 +35,12 @@ Data can match while the screen looks wrong, and that is why number 4 exists.
   .\scripts\launch.ps1 -Count 2 -Run 'host; wait-joined; wait-ended; quit','pretend mod; join; wait 2; pretend nothing; join; wait-joined; wait 5; leave; quit'
   ```
 
+- To test the menus, use `click`, `type`, `key` and `wait-text`. A click goes to whatever is on top at that place, so a covered button fails the run:
+
+  ```powershell
+  .\scripts\launch.ps1 -Count 2 -Run 'click Co-op; click Host; click Choose career; wait 2; click Two Point Foundation; wait-text is here; wait 3; quit','wait 6; click Co-op; click Join by IP address; type Address=127.0.0.1; click Connect; wait-text You are connected; wait 5; quit'
+  ```
+
 - `.\scripts\test-save.ps1` stores test saves under a name and copies them into a profile.
 - `.\scripts\merge-logs.ps1` prints the logs of both copies in order of time.
 - The windows open on top of whatever you are doing.

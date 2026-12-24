@@ -9,6 +9,7 @@ using TphCoop.Core;
 using TphCoop.Core.Development;
 using TphCoop.Plugin.Development;
 using TphCoop.Plugin.Diagnostics;
+using TphCoop.Plugin.Menu;
 using TphCoop.Plugin.Patching;
 using TphCoop.Plugin.Session;
 using UnityEngine;
@@ -18,7 +19,7 @@ namespace TphCoop.Plugin;
 [BepInPlugin(ModInfo.Id, ModInfo.Name, ModInfo.Version)]
 public sealed class CoopPlugin : BaseUnityPlugin
 {
-    private static readonly Type[] s_patches = { typeof(MainMenuPatch) };
+    private static readonly Type[] s_patches = { typeof(MainMenuPatch), typeof(SnapshotCapture.KeepInMemoryPatch), typeof(PauseMenuPatch) };
 
     private readonly ManualLogSource _log = PluginLog.For("Startup");
 
@@ -54,6 +55,8 @@ public sealed class CoopPlugin : BaseUnityPlugin
         }
 
         var runner = SessionRunner.Prepare(gameObject);
+        PauseMenuPatch.Runner = runner;
+        CoopMenu.Prepare(gameObject, runner);
         MainMenuPatch.Reached += _ => _log.LogInfo("Main menu reached");
         if (options.SelfTest)
         {

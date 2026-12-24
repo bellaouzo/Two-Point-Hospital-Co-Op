@@ -1,5 +1,6 @@
 using System;
 using BepInEx.Logging;
+using TH20;
 using TphCoop.Core.Session;
 using TphCoop.Plugin.Diagnostics;
 using UnityEngine;
@@ -10,6 +11,7 @@ namespace TphCoop.Plugin.Session;
 internal sealed class SessionRunner : MonoBehaviour
 {
     private readonly ManualLogSource _log = PluginLog.For("Session");
+    private App? _app;
     private string _roleBefore = "";
 
     /// <summary>Null when this player neither hosts nor joins.</summary>
@@ -18,7 +20,18 @@ internal sealed class SessionRunner : MonoBehaviour
     /// <summary>Why the last connection ended. Null while there was none since the session started.</summary>
     public SessionEnd? LastEnd { get; private set; }
 
-    public static SessionRunner Prepare(GameObject host) => host.AddComponent<SessionRunner>();
+    /// <summary>The co-op menu is open and shows by itself why a connection ended.</summary>
+    public bool IsMenuOpen { get; set; }
+
+    /// <summary>For test copies: nobody else can connect, and Windows does not ask about its firewall.</summary>
+    public bool ThisPcOnly { get; set; }
+
+    public static SessionRunner Prepare(GameObject host)
+    {
+        var runner = host.AddComponent<SessionRunner>();
+        MainMenuPatch.Reached += app => runner._app = app;
+        return runner;
+    }
 
     public void Begin(CoopSession session)
     {
@@ -46,6 +59,7 @@ internal sealed class SessionRunner : MonoBehaviour
 
         try
         {
+            session.IsBusy = _app != null && _app.IsLoading;
             session.Update(Time.realtimeSinceStartupAsDouble);
         }
         catch (Exception exception)
@@ -76,7 +90,7 @@ internal sealed class SessionRunner : MonoBehaviour
     {
         LastEnd = end;
         _log.LogInfo($"Ended ({end.Reason}): {end.Message}");
-        if (end.Reason != EndReason.Left)
+        if (end.Reason != EndReason.Left && !IsMenuOpen)
         {
             PlayerNotice.Show(gameObject, end.Message);
         }

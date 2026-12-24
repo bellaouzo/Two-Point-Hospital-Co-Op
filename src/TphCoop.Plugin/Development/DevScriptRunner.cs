@@ -23,6 +23,7 @@ internal sealed class DevScriptRunner : MonoBehaviour
     private string _folder = "";
     private App _app = null!;
     private DevSession _session = null!;
+    private DevSnapshot _snapshots = null!;
     private string? _dumpOnLoad;
     private bool _started;
 
@@ -31,7 +32,9 @@ internal sealed class DevScriptRunner : MonoBehaviour
         var runner = host.AddComponent<DevScriptRunner>();
         runner._steps = steps;
         runner._folder = folder;
+        session.ThisPcOnly = true;
         runner._session = new DevSession(session);
+        runner._snapshots = new DevSnapshot(folder);
         MainMenuPatch.Reached += runner.OnMainMenu;
     }
 
@@ -90,6 +93,9 @@ internal sealed class DevScriptRunner : MonoBehaviour
         "wait" => Wait(step.Seconds),
         "screenshot" => Screenshot(step.Argument),
         "status" => Status(),
+        "wait-text" => WaitText(step.Argument),
+        "click" => Click(step.Argument),
+        "quit-to-menu" => _snapshots.QuitToMenu(_app),
         "host" or "host-with-password" => _session.Host(_app, step.Argument),
         "join" or "join-with-password" => _session.Join(_app, step.Argument),
         "wait-joined" => _session.WaitJoined(),
@@ -120,6 +126,35 @@ internal sealed class DevScriptRunner : MonoBehaviour
             case "dump-on-load":
                 _dumpOnLoad = step.Argument;
                 break;
+            case "type":
+                DevUi.Type(step.Argument);
+                break;
+            case "key":
+                DevUi.Key(step.Argument);
+                break;
+            case "dump-ui":
+                UiDump.Write(Path.Combine(_folder, "dumps", step.Argument + ".ui.txt"));
+                break;
+            case "pause-menu":
+                _app.Level.HospitalHUDManager.TogglePauseMenu();
+                break;
+            case "snapshot":
+                _snapshots.Take(_app, step.Argument);
+                break;
+            case "use-snapshot":
+                _snapshots.Use(_app, step.Argument);
+                break;
+            case "add-patients":
+                AccessTools.Method(typeof(CharacterManager), "Debug_SpawnSomePatients")
+                    .Invoke(_app.Level.CharacterManager, new object[] { new[] { step.Argument } });
+                break;
+            case "pick-up-staff":
+                _app.Level.CharacterEvents.OnStaffPickup(_app.Level.CharacterManager.StaffMembers[0], null);
+                break;
+            case "edit-room":
+                _app.Level.BuildingLogic.TransitionToEditRoomBlueprintState(
+                    _app.Level.WorldState.AllRooms.First(room => !room.Definition.IsHospital));
+                break;
             case "pretend":
                 _session.Pretend = step.Argument;
                 break;
@@ -144,9 +179,13 @@ internal sealed class DevScriptRunner : MonoBehaviour
         }
         else
         {
-            var start = AccessTools.Method(typeof(OpeningScreen), "StartGame")
-                ?? throw new MissingMethodException(nameof(OpeningScreen), "StartGame");
-            _app.OpeningScreen.StartCoroutine((IEnumerator)start.Invoke(_app.OpeningScreen, new object[] { newCareer, 0, true }));
+            // The co-op menu may have opened the career already.
+            if (_app.OpeningScreen.IsVisible)
+            {
+                var start = AccessTools.Method(typeof(OpeningScreen), "StartGame")
+                    ?? throw new MissingMethodException(nameof(OpeningScreen), "StartGame");
+                _app.OpeningScreen.StartCoroutine((IEnumerator)start.Invoke(_app.OpeningScreen, new object[] { newCareer, 0, true }));
+            }
 
             MetagameStatePlayer? map;
             while ((map = _app.MetagameMap?.StateMachine?.TopState as MetagameStatePlayer) == null || _app.MetagameMap!.IsTransitioning)
@@ -180,6 +219,33 @@ internal sealed class DevScriptRunner : MonoBehaviour
 
         StateDump.Write(_app, Path.Combine(_folder, "dumps"), _dumpOnLoad);
         _dumpOnLoad = null;
+    }
+
+    private static IEnumerator Click(string text)
+    {
+        // Menus slide in, and a new page gets its layout at the end of the frame.
+        var deadline = Time.realtimeSinceStartup + 5;
+        string? problem;
+        do
+        {
+            yield return null;
+            yield return null;
+            problem = DevUi.TryClick(text);
+        }
+        while (problem != null && Time.realtimeSinceStartup < deadline);
+
+        if (problem != null)
+        {
+            throw new InvalidOperationException(problem);
+        }
+    }
+
+    private static IEnumerator WaitText(string text)
+    {
+        while (!DevUi.Shows(text))
+        {
+            yield return null;
+        }
     }
 
     private static IEnumerator Wait(float seconds)

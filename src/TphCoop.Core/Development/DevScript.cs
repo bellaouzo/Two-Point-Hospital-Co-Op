@@ -37,7 +37,7 @@ public static class DevScript
     {
         // Start a new career and open this hospital.
         ["new"] = Word.IsMatch,
-        // Open this hospital from the career in slot 1, or from its save when a hospital is already open.
+        // Open this hospital from the career in slot 1, or from the map or hospital that is already open.
         ["load"] = Word.IsMatch,
         ["save"] = IsEmpty,
         ["pause"] = IsEmpty,
@@ -52,6 +52,23 @@ public static class DevScript
         ["dump-assets"] = IsEmpty,
         ["screenshot"] = Word.IsMatch,
         ["status"] = IsEmpty,
+        // Write the layout of all menus to dumps\<name>.ui.txt.
+        ["dump-ui"] = Word.IsMatch,
+        ["pause-menu"] = IsEmpty,
+        ["quit-to-menu"] = IsEmpty,
+        // Use the menus like a player: click a button by its text, fill a box ("Port=28018"), press a key.
+        ["click"] = IsText,
+        ["type"] = value => value.IndexOf('=') > 0,
+        ["key"] = value => value is "tab" or "up" or "down" or "enter" or "escape",
+        // Wait until this text is on the screen.
+        ["wait-text"] = IsText,
+        // Take a snapshot the way a joining player gets it, and put it into slot 1 as a normal save.
+        ["snapshot"] = Word.IsMatch,
+        ["use-snapshot"] = Word.IsMatch,
+        // Situations a snapshot has to cope with.
+        ["add-patients"] = value => int.TryParse(value, out var count) && count is > 0 and <= 1000,
+        ["pick-up-staff"] = IsEmpty,
+        ["edit-room"] = IsEmpty,
         // Wait for a second player, on this PC only.
         ["host"] = IsEmpty,
         ["host-with-password"] = Word.IsMatch,
@@ -89,6 +106,8 @@ public static class DevScript
     }
 
     private static bool IsEmpty(string value) => value.Length == 0;
+
+    private static bool IsText(string value) => value.Length > 0;
 
     private static bool IsSeconds(string value) =>
         float.TryParse(value, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var seconds) && seconds <= 3600;
