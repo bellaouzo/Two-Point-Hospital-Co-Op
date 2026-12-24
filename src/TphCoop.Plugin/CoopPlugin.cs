@@ -11,6 +11,7 @@ using TphCoop.Core.Launch;
 using TphCoop.Plugin.Development;
 using TphCoop.Plugin.Diagnostics;
 using TphCoop.Plugin.Menu;
+using TphCoop.Plugin.Mirror;
 using TphCoop.Plugin.Patching;
 using TphCoop.Plugin.Session;
 using TphCoop.Plugin.Steam;
@@ -27,7 +28,7 @@ public sealed class CoopPlugin : BaseUnityPlugin
 
     /// <summary>For classes that must not be touched before the game has started.</summary>
     private static readonly Type[] s_menuPatches =
-        ContentFilterPatches.All.Append(typeof(VisitGuardPatches.SlotFolderPatch)).ToArray();
+        ContentFilterPatches.All.Concat(MirrorPatches.All).Append(typeof(VisitGuardPatches.SlotFolderPatch)).ToArray();
 
     private readonly ManualLogSource _log = PluginLog.For("Startup");
     private readonly Harmony _harmony = new(ModInfo.Id);

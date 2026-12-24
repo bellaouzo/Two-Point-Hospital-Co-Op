@@ -40,7 +40,14 @@ internal static class PatchInstaller
     private static IEnumerable<string> Check(Type patch)
     {
         var target = HarmonyMethodExtensions.GetMergedFromType(patch);
-        if (target.declaringType == null || Find(target) == null)
+        if (patch.GetMethods(AccessTools.allDeclared).FirstOrDefault(method => method.IsDefined(typeof(HarmonyTargetMethods))) is { } list)
+        {
+            if (FindProblem(list) is { } problem)
+            {
+                yield return $"{patch.Name}: {problem}";
+            }
+        }
+        else if (target.declaringType == null || Find(target) == null)
         {
             yield return $"{patch.Name}: {target.declaringType?.FullName ?? "?"}.{target.methodName} was not found in the game.";
         }
@@ -52,6 +59,19 @@ internal static class PatchInstaller
             {
                 yield return $"{patch.Name}.{method.Name} has no try and catch.";
             }
+        }
+    }
+
+    /// <summary>A patch class can name several methods. It throws when one of them is missing.</summary>
+    private static string? FindProblem(MethodInfo targets)
+    {
+        try
+        {
+            return ((IEnumerable<MethodBase>)targets.Invoke(null, null)).ToList().Count > 0 ? null : "It names no methods.";
+        }
+        catch (Exception exception)
+        {
+            return (exception.InnerException ?? exception).Message;
         }
     }
 

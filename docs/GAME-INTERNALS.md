@@ -57,6 +57,16 @@ General lesson: do not change static fields of game classes in `Awake` without c
 
 `GameTime.IsSuperPaused` is the pause that the player cannot end. The career map, story windows and the mod all use it, and each sets it back to off when it closes. `UpdateTimeScale` runs after every change, so `TimeFreeze` hooks in there.
 
+## What moves without `Level.Update` (read)
+
+- `NavMeshAgent`: `NavPath` only gives it a target. Unity then moves the person as long as `Time.timeScale` is above 0. `NavPath.RemoveFromNavWorld` switches the agent off.
+- Animations: `AnimationEventListener.Event` hands events to callbacks by name. "Modify" changes needs and takes money for a vending machine, "SpawnRoomItem" and "SpawnRandomItem" drop litter, "TriggerCharacterAction" makes others react.
+- `VehicleAnimationEventListener.ArrivedEvent` lets people out of a vehicle, and `MonoBeastSpawnEventListener.SpawnBeast` creates a Mono Beast.
+- People have root motion on, so an animation can shift them a little: up to 0.7 units on a client that stood still for a minute (tested).
+- `SMB_CharacterController` chooses walking or standing from `Character.MovementSpeed`, which is saved.
+- Behaviour trees are set to manual, so only `BehaviourTreePool.Tick` and `LevelScriptManager.Update` run them.
+- `TimerManager` is only filled by the behaviour tree task `WaitNamed`.
+
 ## Entities (read)
 
 - `Entity` has an ID and a list of `EntityComponent`. Components derived from `EntityTickComponent` are ticked by `EntityManager`.

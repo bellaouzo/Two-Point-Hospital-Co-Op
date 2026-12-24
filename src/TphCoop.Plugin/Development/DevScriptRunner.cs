@@ -177,6 +177,10 @@ internal sealed class DevScriptRunner : MonoBehaviour
                 _app.Level.BuildingLogic.TransitionToEditRoomBlueprintState(
                     _app.Level.WorldState.AllRooms.First(room => !room.Definition.IsHospital));
                 break;
+            case "look-at-person":
+                _app.Level.CameraLogic.SetFocalPoint(
+                    _app.Level.CharacterManager.AllCharacters[int.Parse(step.Argument)].Transform.position, snap: false);
+                break;
             case "pretend":
                 _session.Pretend = step.Argument;
                 break;
@@ -311,6 +315,12 @@ internal sealed class DevScriptRunner : MonoBehaviour
             _log.LogInfo(
                 $"Status: hospital {level.UniqueID}, day {date.Day}/{date.Month}/{date.Year}, balance {level.FinanceManager.Balance}, " +
                 $"game time {level.GameTime.CurrentGameTime:0}, organisation '{level.OrganisationName}'");
+
+            // For a guest, Position keeps the place from the snapshot, so this shows whether anybody walked off.
+            var people = level.CharacterManager.AllCharacters;
+            var moved = people.Select(person => person.Transform.position - person.Position)
+                .OrderByDescending(way => way.magnitude).Take(3).Select(way => way.ToString("0.00"));
+            _log.LogInfo($"Status: {people.Count} people, moved most: {string.Join(" ", moved)}, time scale {Time.timeScale}, camera at {level.CameraLogic.GetFocalPoint()}");
         }
     }
 }

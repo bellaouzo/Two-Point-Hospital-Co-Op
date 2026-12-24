@@ -108,7 +108,6 @@ internal sealed class HospitalVisit
         try
         {
             VisitGuard.Begin(_app, snapshot);
-            TimeFreeze.Start(null);
             CurrentStep = Step.OpeningCareer;
             CareerStart.Open(_app, 0, isNew: false);
             _log.LogInfo($"Opening hospital {DisplayText.Clean(_levelId, SnapshotBegin.MaxIdBytes)}");
@@ -209,7 +208,6 @@ internal sealed class HospitalVisit
     private void End()
     {
         CurrentStep = Step.Waiting;
-        TimeFreeze.Stop(null);
         VisitGuard.End(_app);
     }
 }

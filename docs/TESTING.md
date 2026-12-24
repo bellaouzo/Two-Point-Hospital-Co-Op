@@ -96,6 +96,14 @@ To compare a running host and client, pause both and use the `dump` step:
 
 Pause before a dump. Otherwise time goes on between two steps, and that shows up as differences.
 
+To see that a client changes nothing by itself, let it dump twice with time in between and compare the two. Only the camera, `GameTime`, `LookAtComponent`, `CharacterLookAtManager`, `RandomLookAtCameraPOI`, `TannoyManager` and animation parameters may differ:
+
+```powershell
+.\scripts\launch.ps1 -Count 2 -Run 'load 901; resume; host; wait-together; wait-ended; quit','join; wait-together; resume; speed 2; dump a; wait 30; dump b; leave; quit'
+```
+
+Keep your hands off the keyboard: the windows have the focus, and Space pauses. After `leave`, wait about 9 seconds before loading something, because the visit is still closing.
+
 ## Steam, without the game
 
 `tools/TphCoop.SteamTest` tries the mod's lobby and connection code between two PCs, through Valve's example app Spacewar ([0008](decisions/0008-steam-test-tool.md)). Nobody needs the game for it.

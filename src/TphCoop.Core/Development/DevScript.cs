@@ -77,6 +77,8 @@ public static class DevScript
         ["add-patients"] = value => int.TryParse(value, out var count) && count is > 0 and <= 1000,
         ["pick-up-staff"] = IsEmpty,
         ["edit-room"] = IsEmpty,
+        // Let the camera glide to this person in the list of the hospital's people, starting at 0.
+        ["look-at-person"] = value => int.TryParse(value, out var index) && index >= 0,
         // Wait for a second player, on this PC only.
         ["host"] = IsEmpty,
         ["host-with-password"] = Word.IsMatch,

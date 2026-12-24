@@ -3,6 +3,7 @@ using System.Runtime.CompilerServices;
 using HarmonyLib;
 using TphCoop.Core.Development;
 using TphCoop.Plugin.Diagnostics;
+using TphCoop.Plugin.Mirror;
 using TphCoop.Plugin.Patching;
 
 namespace TphCoop.Plugin.Development;
@@ -19,6 +20,7 @@ internal static class SelfTest
         Check("missing patch target is refused", () => Problems(typeof(MissingTarget)) == 1);
         Check("unguarded patch is refused", () => Problems(typeof(Unguarded)) == 1);
         Check("error inside a patch stays there", FaultStaysInside);
+        Check("every part of an entity is sorted for a guest", () => MirrorComponents.FindUnsorted().Count == 0);
 
         void Check(string name, Func<bool> test)
         {

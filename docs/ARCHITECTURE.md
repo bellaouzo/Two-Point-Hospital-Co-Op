@@ -64,40 +64,54 @@ A system is not finished until it has all five, a row in [SYNC-MATRIX.md](SYNC-M
 
 ## The client: what runs and what does not
 
-`Level.Update()` calls the managers one by one. This is the plan for the client. *Split* means the class mixes visuals and simulation, so parts of it must be switched off separately.
+`Level.Update()` calls the managers one by one. While `VisitGuard.IsActive` is on, the patches in `Mirror/MirrorPatches.cs` skip what decides something and leave the rest running. That is from before the host's career opens until the client is back in the main menu. *Split* means that the class does both, so only a part of it is skipped.
 
 | Called from `Level.Update` | Client | Note |
 |---|---|---|
-| `GameTime` | Split | Clock and speed follow the host |
+| `GameTime` | Runs | Effects and animations need a clock. It has to follow the host (M2.4). Until then pause and speed only change the client's own picture |
 | `TopDownCameraLogic`, `LevelCameraManager` | Runs | Personal |
 | `AudioListenerManager`, `HospitalAudioMixerManager`, `HospitalAudioAmbienceManager` | Runs | |
 | `CursorManager` | Runs | Previews are local, confirmed actions become commands |
-| `LevelScriptManager` | Off | Story runs on the host |
+| `LevelScriptManager` | Off | Story runs on the host. Objectives and staff challenges hang off it |
 | `ChallengeManager` | Off | |
-| `Advisor` | Split | Triggers off, display on |
+| `Advisor` | Split | Shows messages that are waiting, looks for none |
 | `WorkLifeBalanceManager`, `StaffWorkScheduler` | Off | |
-| `EntityManager.Tick` | Split | Components need sorting into visual and simulation |
+| `EntityManager.Tick`, `LateTick` | Split | `MirrorComponents` sorts every component, see below |
 | `BehaviourTreePool` | Off | No character thinks for itself |
-| `QueuePathManager` | Split | Lists come from the host |
-| `CharacterManager` | Split | No spawning or attribute changes, visuals still update |
+| `QueuePathManager` | Runs | Only calculates where a queue stands. Who is in it comes from the host (M2.11) |
+| `CharacterManager` | Split | `MirrorPeople` updates looks and status icons. No arrivals, departures, needs or behaviour |
 | `AutomaticSlidingDoorsCollision` | Runs | Uses character positions |
-| `MonoBeastManager` | Split | |
+| `MonoBeastManager` | Split | The cursor changes, the beasts stand still |
 | `CharacterLookAtManager` | Runs | Visual only |
-| `TimerManager` | Split | Shared timers off, visual timers on |
-| `TimelineManager` | Split | Date follows the host, and each listener needs a decision |
-| `TutorialManager` | Split | Step comes from the host |
+| `TimerManager` | Off | Only behaviour trees make timers |
+| `TimelineManager` | Off | Date follows the host, and each listener needs a decision |
+| `TutorialManager` | Runs | Points at this player's own menus. The step comes from the host (M6.6) |
 | `InWorldMessages`, `StatusIconManager` | Runs | |
-| `JobApplicantManager` | Off | Pools come from the host |
+| `JobApplicantManager` | Off | Pools come from the host. Until M4.1 the hire list says "XX Days" |
 | `Radio` | Runs | Personal |
-| `TannoyManager` | Split | Plays what the host sends |
+| `TannoyManager` | Runs | Changes nothing. M8.1 decides whether both hear the same |
 | `AttributesManager` | Off | |
-| `WorldState` | Split | |
+| `WorldState` | Split | Plots are not built, the marks for blocked ways fade |
 | `ReputationTracker` | Off | |
 | `DataViewManager`, `VisualManager`, `HospitalHUDManager` | Runs | |
-| `Notifications` | Split | Messages come from the host |
-| `HospitalEventLog` | Split | Entries come from the host |
-| `LevelStatsCapture` | Off | |
-| Autosave | Off | |
+| `Notifications` | Off | An unanswered message would answer itself |
+| `HospitalEventLog` | Runs | Drops old entries by date, and the date comes from the host |
+| `LevelStatsCapture` | Runs | A developer's log that is off in this build |
+| Autosave | Runs | Hangs off the date, and `VisitGuard` stops the saving |
+
+These do not go through `Level.Update` and need their own patch:
+
+| | Client | Note |
+|---|---|---|
+| `NavPath` | Off | Unity moves a `NavMeshAgent` by itself. A loaded person is taken out of it and stands. Movement comes with M2.7 |
+| Animation events | Split | Those that change needs, money, effects or items are blocked by name in `MirrorPeople`. Sounds, props and looks run |
+| Vehicles that bring people, new Mono Beasts | Off | Their animations create the people and beasts |
+| `MetagameObjectiveManager` | Off | Career goals |
+| `EnvironmentRatingCalculator` | Runs | A coroutine that recalculates from the map. To be tested in M5.9 |
+
+**Components.** `MirrorComponents` has three lists: visual ones run, a few show only their icon, and simulation ones do not run. One that is in no list does not run, and the self-test fails. When a system is finished, look there first if something does not move on the client.
+
+Menus and buttons are not blocked yet. What a client does in them changes its own copy until the card of that system turns it into a command.
 
 Managers that are not in `Level.Update` but react to events (`FinanceManager`, `ResearchManager`, `PrestigeTracker`, `LevelStatsDatabase`, `GameplayStatsTracker` and others) need their event handlers sorted in the same way. That is card M2.2.
 
@@ -133,7 +147,7 @@ Editing takes a **lock** on a room, item or staff member. The host owns all lock
 2. Host waits until nobody edits a room or carries something, because the game drops both when it loads (`docs/GAME-INTERNALS.md`). Then it pauses and serializes `Metagame` and `Level` to memory, plus co-op state the game does not save (locks, open decisions).
 3. Host sends it in chunks. The game's loading screen covers the host's hospital and its clock stands still, so nothing can change. Esc on the host stops the joining.
 4. Client loads it from a temporary folder, using the game's normal loading. From here until it is back in the main menu, `VisitGuard` protects its own saves, profile, Steam statistics and achievements.
-5. Client reports ready, and the host plays on. Until M2 the client's clock stays frozen, because it must not simulate and nothing is sent yet.
+5. Client reports ready, and the host plays on. The client shows the hospital but does not simulate, so it stands in the moment of the snapshot until M2 sends what happens.
 
 From the launcher, step 1 happens by itself. The launcher writes the player's choice into `BepInEx\tphcoop-start.txt` (`StartRequest`), and the mod reads and deletes it at the start. It counts for 10 minutes and for one start. It is a file and not a command line option, because other programs can read the command line and the friend's address is private. The game has the last word about a career slot: the launcher only sees files, so an existing career is never replaced, and one that cannot be read is not taken for an empty slot.
 
@@ -145,7 +159,8 @@ When the host closes the hospital or loads another one, the client goes back to 
 | `HospitalSharing` | Host | Waits for a good moment, stops the clock, covers the screen |
 | `HospitalVisit` | Client | Opens the hospital and leads back to the main menu |
 | `VisitGuard`, `VisitGuardPatches` | Client | Keeps the player's own game untouched |
-| `TimeFreeze` | Both | Holds the clock |
+| `TimeFreeze` | Host | Holds the clock while the client joins |
+| `MirrorPatches`, `MirrorComponents`, `MirrorPeople` | Client | Keep the hospital from simulating |
 
 Rejoining, changing hospital and full resync all use these steps.
 

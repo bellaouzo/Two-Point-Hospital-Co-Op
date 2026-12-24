@@ -27,7 +27,7 @@ decompiled/             local only, git-ignored
 
 ## Harmony patches
 
-- One patch class per patched method, in the folder of the system it belongs to.
+- One patch class per patched method, in the folder of the system it belongs to. Methods that are all only switched off share one class with a list (`MirrorPatches.SwitchedOffPatch`).
 - Start every patch with the session check, so it does nothing outside co-op.
 - Patches are thin. They call into a sync system and hold no logic themselves.
 - Prefer hooking a game event to patching a method. Prefer a postfix to a prefix. Use a transpiler only when nothing else works, and explain why in a comment.
