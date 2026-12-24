@@ -1,0 +1,252 @@
+<!-- Made by svg-to-xaml.py. Do not edit. -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:po="http://schemas.microsoft.com/winfx/2006/xaml/presentation/options"
+                    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="po">
+    <DrawingImage x:Key="Scene.closed" po:Freeze="True">
+        <DrawingImage.Drawing>
+            <DrawingGroup ClipGeometry="M0,0 H960 V600 H0 Z">
+                <GeometryDrawing Brush="Transparent" Geometry="M0,0 H960 V600 H0 Z" />
+                <GeometryDrawing Brush="#76bc4c" Geometry="M0,0 H960 V600 H0 Z" />
+                <GeometryDrawing Brush="#80c557" Geometry="M722,-580 L788,-547 L-972,333 L-1038,300 Z" />
+                <GeometryDrawing Brush="#80c557" Geometry="M854,-514 L920,-481 L-840,399 L-906,366 Z" />
+                <GeometryDrawing Brush="#80c557" Geometry="M986,-448 L1052,-415 L-708,465 L-774,432 Z" />
+                <GeometryDrawing Brush="#80c557" Geometry="M1118,-382 L1184,-349 L-576,531 L-642,498 Z" />
+                <GeometryDrawing Brush="#80c557" Geometry="M1250,-316 L1316,-283 L-444,597 L-510,564 Z" />
+                <GeometryDrawing Brush="#80c557" Geometry="M1382,-250 L1448,-217 L-312,663 L-378,630 Z" />
+                <GeometryDrawing Brush="#80c557" Geometry="M1514,-184 L1580,-151 L-180,729 L-246,696 Z" />
+                <GeometryDrawing Brush="#80c557" Geometry="M1646,-118 L1712,-85 L-48,795 L-114,762 Z" />
+                <GeometryDrawing Brush="#80c557" Geometry="M1778,-52 L1844,-19 L84,861 L18,828 Z" />
+                <GeometryDrawing Brush="#80c557" Geometry="M1910,14 L1976,47 L216,927 L150,894 Z" />
+                <GeometryDrawing Brush="#80c557" Geometry="M2042,80 L2108,113 L348,993 L282,960 Z" />
+                <GeometryDrawing Brush="#80c557" Geometry="M2174,146 L2240,179 L480,1059 L414,1026 Z" />
+                <GeometryDrawing Brush="#80c557" Geometry="M2306,212 L2372,245 L612,1125 L546,1092 Z" />
+                <GeometryDrawing Brush="#80c557" Geometry="M2438,278 L2504,311 L744,1191 L678,1158 Z" />
+                <GeometryDrawing Brush="#80c557" Geometry="M2570,344 L2636,377 L876,1257 L810,1224 Z" />
+                <GeometryDrawing Brush="#c9b58a" Geometry="M627.4,428.7 L684.6,457.3 L288.6,655.3 L231.4,626.7 Z" />
+                <GeometryDrawing Brush="#eadbb6" Geometry="M631.8,430.9 L680.2,455.1 L284.2,653.1 L235.8,628.9 Z" />
+                <GeometryDrawing Geometry="M603.2,445.2 L651.6,469.4"><GeometryDrawing.Pen><Pen Brush="#d3c196" Thickness="1.4" StartLineCap="Round" EndLineCap="Round" LineJoin="Round" /></GeometryDrawing.Pen></GeometryDrawing>
+                <GeometryDrawing Geometry="M574.6,459.5 L623,483.7"><GeometryDrawing.Pen><Pen Brush="#d3c196" Thickness="1.4" StartLineCap="Round" EndLineCap="Round" LineJoin="Round" /></GeometryDrawing.Pen></GeometryDrawing>
+                <GeometryDrawing Geometry="M546,473.8 L594.4,498"><GeometryDrawing.Pen><Pen Brush="#d3c196" Thickness="1.4" StartLineCap="Round" EndLineCap="Round" LineJoin="Round" /></GeometryDrawing.Pen></GeometryDrawing>
+                <GeometryDrawing Geometry="M517.4,488.1 L565.8,512.3"><GeometryDrawing.Pen><Pen Brush="#d3c196" Thickness="1.4" StartLineCap="Round" EndLineCap="Round" LineJoin="Round" /></GeometryDrawing.Pen></GeometryDrawing>
+                <GeometryDrawing Geometry="M488.8,502.4 L537.2,526.6"><GeometryDrawing.Pen><Pen Brush="#d3c196" Thickness="1.4" StartLineCap="Round" EndLineCap="Round" LineJoin="Round" /></GeometryDrawing.Pen></GeometryDrawing>
+                <GeometryDrawing Geometry="M460.2,516.7 L508.6,540.9"><GeometryDrawing.Pen><Pen Brush="#d3c196" Thickness="1.4" StartLineCap="Round" EndLineCap="Round" LineJoin="Round" /></GeometryDrawing.Pen></GeometryDrawing>
+                <GeometryDrawing Geometry="M431.6,531 L480,555.2"><GeometryDrawing.Pen><Pen Brush="#d3c196" Thickness="1.4" StartLineCap="Round" EndLineCap="Round" LineJoin="Round" /></GeometryDrawing.Pen></GeometryDrawing>
+                <GeometryDrawing Geometry="M403,545.3 L451.4,569.5"><GeometryDrawing.Pen><Pen Brush="#d3c196" Thickness="1.4" StartLineCap="Round" EndLineCap="Round" LineJoin="Round" /></GeometryDrawing.Pen></GeometryDrawing>
+                <GeometryDrawing Geometry="M374.4,559.6 L422.8,583.8"><GeometryDrawing.Pen><Pen Brush="#d3c196" Thickness="1.4" StartLineCap="Round" EndLineCap="Round" LineJoin="Round" /></GeometryDrawing.Pen></GeometryDrawing>
+                <GeometryDrawing Geometry="M345.8,573.9 L394.2,598.1"><GeometryDrawing.Pen><Pen Brush="#d3c196" Thickness="1.4" StartLineCap="Round" EndLineCap="Round" LineJoin="Round" /></GeometryDrawing.Pen></GeometryDrawing>
+                <GeometryDrawing Brush="#4e9434" Geometry="M550.9 324.1 C550.9 317.28 565.36 311.75 583.2 311.75 C601.04 311.75 615.5 317.28 615.5 324.1 C615.5 330.92 601.04 336.45 583.2 336.45 C565.36 336.45 550.9 330.92 550.9 324.1 Z" />
+                <GeometryDrawing Brush="#7a5232" Geometry="M564.2,308.9 H571.8 V323.2 H564.2 Z" />
+                <GeometryDrawing Brush="#2b7a3c" Geometry="M568 269 C582.253 285.02 591.753 299.587 596.5 312.7 C577.5 322.833 558.5 322.833 539.5 312.7 C544.253 299.587 553.753 285.02 568 269 Z" />
+                <DrawingGroup Opacity="0.45"><GeometryDrawing Brush="#1f6433" Geometry="M568 269 C582.253 285.02 591.753 299.587 596.5 312.7 C587 317.133 578.927 319.667 572.28 320.3 C576.08 303.58 574.653 286.48 568 269 Z" /></DrawingGroup>
+                <GeometryDrawing Brush="#33893f" Geometry="M568 244.3 C579.873 258.933 587.79 272.233 591.75 284.2 C575.917 294.333 560.083 294.333 544.25 284.2 C548.21 272.233 556.127 258.933 568 244.3 Z" />
+                <DrawingGroup Opacity="0.45"><GeometryDrawing Brush="#1f6433" Geometry="M568 244.3 C579.873 258.933 587.79 272.233 591.75 284.2 C583.837 288.633 577.107 291.167 571.56 291.8 C574.727 276.093 573.54 260.26 568 244.3 Z" /></DrawingGroup>
+                <GeometryDrawing Brush="#3e9a48" Geometry="M568 219.6 C577.027 233.533 583.043 246.2 586.05 257.6 C574.017 267.733 561.983 267.733 549.95 257.6 C552.957 246.2 558.973 233.533 568 219.6 Z" />
+                <DrawingGroup Opacity="0.45"><GeometryDrawing Brush="#1f6433" Geometry="M568 219.6 C577.027 233.533 583.043 246.2 586.05 257.6 C580.037 262.033 574.923 264.567 570.71 265.2 C573.117 250 572.213 234.8 568 219.6 Z" /></DrawingGroup>
+                <GeometryDrawing Brush="#4e9434" Geometry="M834.3 289.3 C834.3 281.76 850.28 275.65 870 275.65 C889.72 275.65 905.7 281.76 905.7 289.3 C905.7 296.84 889.72 302.95 870 302.95 C850.28 302.95 834.3 296.84 834.3 289.3 Z" />
+                <GeometryDrawing Brush="#7a5232" Geometry="M849,272.5 H857.4 V288.2 H849 Z" />
+                <GeometryDrawing Brush="#2b7a3c" Geometry="M853.2 228.4 C868.953 246.107 879.453 262.207 884.7 276.7 C863.7 287.9 842.7 287.9 821.7 276.7 C826.953 262.207 837.453 246.107 853.2 228.4 Z" />
+                <DrawingGroup Opacity="0.45"><GeometryDrawing Brush="#1f6433" Geometry="M853.2 228.4 C868.953 246.107 879.453 262.207 884.7 276.7 C874.2 281.6 865.277 284.4 857.93 285.1 C862.13 266.62 860.553 247.72 853.2 228.4 Z" /></DrawingGroup>
+                <GeometryDrawing Brush="#33893f" Geometry="M853.2 201.1 C866.327 217.273 875.077 231.973 879.45 245.2 C861.95 256.4 844.45 256.4 826.95 245.2 C831.323 231.973 840.073 217.273 853.2 201.1 Z" />
+                <DrawingGroup Opacity="0.45"><GeometryDrawing Brush="#1f6433" Geometry="M853.2 201.1 C866.327 217.273 875.077 231.973 879.45 245.2 C870.703 250.1 863.267 252.9 857.14 253.6 C860.64 236.24 859.327 218.74 853.2 201.1 Z" /></DrawingGroup>
+                <GeometryDrawing Brush="#3e9a48" Geometry="M853.2 173.8 C863.173 189.2 869.823 203.2 873.15 215.8 C859.85 227 846.55 227 833.25 215.8 C836.577 203.2 843.227 189.2 853.2 173.8 Z" />
+                <DrawingGroup Opacity="0.45"><GeometryDrawing Brush="#1f6433" Geometry="M853.2 173.8 C863.173 189.2 869.823 203.2 873.15 215.8 C866.503 220.7 860.85 223.5 856.19 224.2 C858.85 207.4 857.853 190.6 853.2 173.8 Z" /></DrawingGroup>
+                <GeometryDrawing Brush="#4e9434" Geometry="M574.7 219.7 C574.7 213.6 587.64 208.65 603.6 208.65 C619.56 208.65 632.5 213.6 632.5 219.7 C632.5 225.8 619.56 230.75 603.6 230.75 C587.64 230.75 574.7 225.8 574.7 219.7 Z" />
+                <GeometryDrawing Brush="#7a5232" Geometry="M586.6,206.1 H593.4 V219 H586.6 Z" />
+                <GeometryDrawing Brush="#2b7a3c" Geometry="M590 170.4 C602.753 184.74 611.253 197.773 615.5 209.5 C598.5 218.567 581.5 218.567 564.5 209.5 C568.753 197.773 577.253 184.74 590 170.4 Z" />
+                <DrawingGroup Opacity="0.45"><GeometryDrawing Brush="#1f6433" Geometry="M590 170.4 C602.753 184.74 611.253 197.773 615.5 209.5 C607 213.467 599.777 215.733 593.83 216.3 C597.223 201.34 595.947 186.04 590 170.4 Z" /></DrawingGroup>
+                <GeometryDrawing Brush="#33893f" Geometry="M590 148.3 C600.627 161.393 607.71 173.293 611.25 184 C597.083 193.067 582.917 193.067 568.75 184 C572.29 173.293 579.373 161.393 590 148.3 Z" />
+                <DrawingGroup Opacity="0.45"><GeometryDrawing Brush="#1f6433" Geometry="M590 148.3 C600.627 161.393 607.71 173.293 611.25 184 C604.17 187.967 598.15 190.233 593.19 190.8 C596.023 176.747 594.96 162.58 590 148.3 Z" /></DrawingGroup>
+                <GeometryDrawing Brush="#3e9a48" Geometry="M590 126.2 C598.073 138.667 603.457 150 606.15 160.2 C595.383 169.267 584.617 169.267 573.85 160.2 C576.543 150 581.927 138.667 590 126.2 Z" />
+                <DrawingGroup Opacity="0.45"><GeometryDrawing Brush="#1f6433" Geometry="M590 126.2 C598.073 138.667 603.457 150 606.15 160.2 C600.77 164.167 596.193 166.433 592.42 167 C594.573 153.4 593.767 139.8 590 126.2 Z" /></DrawingGroup>
+                <GeometryDrawing Brush="#4e9434" Geometry="M908.9 215.9 C908.9 209.08 923.36 203.55 941.2 203.55 C959.04 203.55 973.5 209.08 973.5 215.9 C973.5 222.72 959.04 228.25 941.2 228.25 C923.36 228.25 908.9 222.72 908.9 215.9 Z" />
+                <GeometryDrawing Brush="#7a5232" Geometry="M922.2,200.7 H929.8 V215 H922.2 Z" />
+                <GeometryDrawing Brush="#2b7a3c" Geometry="M926 160.8 C940.253 176.827 949.753 191.393 954.5 204.5 C935.5 214.633 916.5 214.633 897.5 204.5 C902.253 191.393 911.753 176.827 926 160.8 Z" />
+                <DrawingGroup Opacity="0.45"><GeometryDrawing Brush="#1f6433" Geometry="M926 160.8 C940.253 176.827 949.753 191.393 954.5 204.5 C945 208.933 936.927 211.467 930.28 212.1 C934.08 195.38 932.653 178.28 926 160.8 Z" /></DrawingGroup>
+                <GeometryDrawing Brush="#33893f" Geometry="M926 136.1 C937.873 150.733 945.79 164.033 949.75 176 C933.917 186.133 918.083 186.133 902.25 176 C906.21 164.033 914.127 150.733 926 136.1 Z" />
+                <DrawingGroup Opacity="0.45"><GeometryDrawing Brush="#1f6433" Geometry="M926 136.1 C937.873 150.733 945.79 164.033 949.75 176 C941.837 180.433 935.107 182.967 929.56 183.6 C932.727 167.893 931.54 152.06 926 136.1 Z" /></DrawingGroup>
+                <GeometryDrawing Brush="#3e9a48" Geometry="M926 111.4 C935.027 125.333 941.043 138 944.05 149.4 C932.017 159.533 919.983 159.533 907.95 149.4 C910.957 138 916.973 125.333 926 111.4 Z" />
+                <DrawingGroup Opacity="0.45"><GeometryDrawing Brush="#1f6433" Geometry="M926 111.4 C935.027 125.333 941.043 138 944.05 149.4 C938.037 153.833 932.923 156.367 928.71 157 C931.117 141.8 930.213 126.6 926 111.4 Z" /></DrawingGroup>
+                <GeometryDrawing Brush="#295c25" Geometry="M541.6,399 L772.6,514.5 L961.8,419.9 L942,410 L766,498 L546,388 Z" />
+                <GeometryDrawing Brush="#798c97" Geometry="M546,378 L766,488 L766,498 L546,388 Z" />
+                <GeometryDrawing Brush="#69777c" Geometry="M766,488 L942,400 L942,410 L766,498 Z" />
+                <GeometryDrawing Brush="#4c8290" Geometry="M722,290 L942,400 L766,488 L546,378 Z" />
+                <GeometryDrawing Brush="#538796" Geometry="M700,301 L722,312 L700,323 L678,312 Z" />
+                <GeometryDrawing Brush="#538796" Geometry="M656,323 L678,334 L656,345 L634,334 Z" />
+                <GeometryDrawing Brush="#538796" Geometry="M612,345 L634,356 L612,367 L590,356 Z" />
+                <GeometryDrawing Brush="#538796" Geometry="M568,367 L590,378 L568,389 L546,378 Z" />
+                <GeometryDrawing Brush="#538796" Geometry="M744,301 L766,312 L744,323 L722,312 Z" />
+                <GeometryDrawing Brush="#538796" Geometry="M700,323 L722,334 L700,345 L678,334 Z" />
+                <GeometryDrawing Brush="#538796" Geometry="M656,345 L678,356 L656,367 L634,356 Z" />
+                <GeometryDrawing Brush="#538796" Geometry="M612,367 L634,378 L612,389 L590,378 Z" />
+                <GeometryDrawing Brush="#538796" Geometry="M744,323 L766,334 L744,345 L722,334 Z" />
+                <GeometryDrawing Brush="#538796" Geometry="M700,345 L722,356 L700,367 L678,356 Z" />
+                <GeometryDrawing Brush="#538796" Geometry="M656,367 L678,378 L656,389 L634,378 Z" />
+                <GeometryDrawing Brush="#538796" Geometry="M612,389 L634,400 L612,411 L590,400 Z" />
+                <GeometryDrawing Brush="#538796" Geometry="M788,323 L810,334 L788,345 L766,334 Z" />
+                <GeometryDrawing Brush="#538796" Geometry="M744,345 L766,356 L744,367 L722,356 Z" />
+                <GeometryDrawing Brush="#538796" Geometry="M700,367 L722,378 L700,389 L678,378 Z" />
+                <GeometryDrawing Brush="#538796" Geometry="M656,389 L678,400 L656,411 L634,400 Z" />
+                <GeometryDrawing Brush="#538796" Geometry="M788,345 L810,356 L788,367 L766,356 Z" />
+                <GeometryDrawing Brush="#538796" Geometry="M744,367 L766,378 L744,389 L722,378 Z" />
+                <GeometryDrawing Brush="#538796" Geometry="M700,389 L722,400 L700,411 L678,400 Z" />
+                <GeometryDrawing Brush="#538796" Geometry="M656,411 L678,422 L656,433 L634,422 Z" />
+                <GeometryDrawing Brush="#538796" Geometry="M832,345 L854,356 L832,367 L810,356 Z" />
+                <GeometryDrawing Brush="#538796" Geometry="M788,367 L810,378 L788,389 L766,378 Z" />
+                <GeometryDrawing Brush="#538796" Geometry="M744,389 L766,400 L744,411 L722,400 Z" />
+                <GeometryDrawing Brush="#538796" Geometry="M700,411 L722,422 L700,433 L678,422 Z" />
+                <GeometryDrawing Brush="#538796" Geometry="M832,367 L854,378 L832,389 L810,378 Z" />
+                <GeometryDrawing Brush="#538796" Geometry="M788,389 L810,400 L788,411 L766,400 Z" />
+                <GeometryDrawing Brush="#538796" Geometry="M744,411 L766,422 L744,433 L722,422 Z" />
+                <GeometryDrawing Brush="#538796" Geometry="M700,433 L722,444 L700,455 L678,444 Z" />
+                <GeometryDrawing Brush="#538796" Geometry="M876,367 L898,378 L876,389 L854,378 Z" />
+                <GeometryDrawing Brush="#538796" Geometry="M832,389 L854,400 L832,411 L810,400 Z" />
+                <GeometryDrawing Brush="#538796" Geometry="M788,411 L810,422 L788,433 L766,422 Z" />
+                <GeometryDrawing Brush="#538796" Geometry="M744,433 L766,444 L744,455 L722,444 Z" />
+                <GeometryDrawing Brush="#538796" Geometry="M876,389 L898,400 L876,411 L854,400 Z" />
+                <GeometryDrawing Brush="#538796" Geometry="M832,411 L854,422 L832,433 L810,422 Z" />
+                <GeometryDrawing Brush="#538796" Geometry="M788,433 L810,444 L788,455 L766,444 Z" />
+                <GeometryDrawing Brush="#538796" Geometry="M744,455 L766,466 L744,477 L722,466 Z" />
+                <GeometryDrawing Brush="#538796" Geometry="M920,389 L942,400 L920,411 L898,400 Z" />
+                <GeometryDrawing Brush="#538796" Geometry="M876,411 L898,422 L876,433 L854,422 Z" />
+                <GeometryDrawing Brush="#538796" Geometry="M832,433 L854,444 L832,455 L810,444 Z" />
+                <GeometryDrawing Brush="#538796" Geometry="M788,455 L810,466 L788,477 L766,466 Z" />
+                <GeometryDrawing Brush="#1f4456" Geometry="M656,411 L700,433 L678,444 L634,422 Z" />
+                <GeometryDrawing Brush="#285268" Geometry="M656,413.64 L694.72,433 L678,441.36 L639.28,422 Z" />
+                <GeometryDrawing Brush="#6c8da2" Geometry="M722,216 L546,304 L546,378 L722,290 Z" />
+                <GeometryDrawing Brush="#0f5674" Geometry="M722,266 L546,354 L546,378 L722,290 Z" />
+                <GeometryDrawing Brush="#7b98af" Geometry="M722,263 L546,351 L546,354 L722,266 Z" />
+                <GeometryDrawing Brush="#728082" Geometry="M546,304 L535,298.5 L535,372.5 L546,378 Z" />
+                <GeometryDrawing Brush="#859eb8" Geometry="M722,216 L546,304 L535,298.5 L722,205 Z" />
+                <GeometryDrawing Brush="#7a97ae" Geometry="M722,216 L942,326 L942,400 L722,290 Z" />
+                <GeometryDrawing Brush="#146687" Geometry="M722,266 L942,376 L942,400 L722,290 Z" />
+                <GeometryDrawing Brush="#859eb8" Geometry="M722,263 L942,373 L942,376 L722,266 Z" />
+                <GeometryDrawing Brush="#667170" Geometry="M942,326 L953,320.5 L953,394.5 L942,400 Z" />
+                <GeometryDrawing Brush="#859eb8" Geometry="M722,216 L942,326 L953,320.5 L722,205 Z" />
+                <GeometryDrawing Brush="#859eb8" Geometry="M748.4,241.2 L796.8,265.4 L796.8,293.4 L748.4,269.2 Z" />
+                <GeometryDrawing Brush="#4a85ab" Geometry="M751.48,245.74 L793.72,266.86 L793.72,288.86 L751.48,267.74 Z" />
+                <GeometryDrawing Brush="#6792b3" Geometry="M759.4,249.7 L770.4,255.2 L763.8,273.9 L752.8,268.4 Z" />
+                <GeometryDrawing Brush="#859eb8" Geometry="M771.5,255.75 L773.7,256.85 L773.7,278.85 L771.5,277.75 Z" />
+                <GeometryDrawing Brush="#859eb8" Geometry="M871.6,302.8 L920,327 L920,355 L871.6,330.8 Z" />
+                <GeometryDrawing Brush="#4a85ab" Geometry="M874.68,307.34 L916.92,328.46 L916.92,350.46 L874.68,329.34 Z" />
+                <GeometryDrawing Brush="#6792b3" Geometry="M882.6,311.3 L893.6,316.8 L887,335.5 L876,330 Z" />
+                <GeometryDrawing Brush="#859eb8" Geometry="M894.7,317.35 L896.9,318.45 L896.9,340.45 L894.7,339.35 Z" />
+                <GeometryDrawing Brush="#859eb8" Geometry="M816.6,273.3 L851.8,290.9 L851.8,322.9 L816.6,305.3 Z" />
+                <GeometryDrawing Brush="#09698f" Geometry="M819.24,277.12 L849.16,292.08 L849.16,319.08 L819.24,304.12 Z" />
+                <GeometryDrawing Brush="#859eb8" Geometry="M830.57,285.48 L837.83,289.12 L837.83,296.32 L845.09,299.95 L845.09,307.15 L837.83,303.52 L837.83,310.72 L830.57,307.08 L830.57,299.89 L823.31,296.26 L823.31,289.05 L830.57,292.68 Z" />
+                <GeometryDrawing Brush="#859eb8" Geometry="M601,296.5 L565.8,314.1 L565.8,368.1 L601,350.5 Z" />
+                <GeometryDrawing Brush="#7d642a" Geometry="M597.7,301.15 L569.1,315.45 L569.1,366.45 L597.7,352.15 Z" />
+                <GeometryDrawing Brush="#638fae" Geometry="M591.1,311.45 L575.7,319.15 L575.7,335.15 L591.1,327.45 Z" />
+                <GeometryDrawing Brush="#3f2e0d" Geometry="M591.3 332.35 C591.3 331.02 592.2 329.95 593.3 329.95 C594.4 329.95 595.3 331.02 595.3 332.35 C595.3 333.68 594.4 334.75 593.3 334.75 C592.2 334.75 591.3 333.68 591.3 332.35 Z" />
+                <GeometryDrawing Brush="#859eb8" Geometry="M642.8,267.6 L616.4,280.8 L616.4,306.8 L642.8,293.6 Z" />
+                <GeometryDrawing Brush="#808032" Geometry="M640.6,270.7 L618.6,281.7 L618.6,303.7 L640.6,292.7 Z" />
+                <GeometryDrawing Brush="#79362d" Geometry="M623.6 285.2 C623.6 281.55 626.29 278.6 629.6 278.6 C632.91 278.6 635.6 281.55 635.6 285.2 C635.6 288.85 632.91 291.8 629.6 291.8 C626.29 291.8 623.6 288.85 623.6 285.2 Z" />
+                <GeometryDrawing Brush="#205d53" Geometry="M682.4,272 L704.4,283 L704.4,323 L682.4,312 Z" />
+                <GeometryDrawing Brush="#1b5147" Geometry="M704.4,283 L726.4,272 L726.4,312 L704.4,323 Z" />
+                <GeometryDrawing Brush="#296c60" Geometry="M704.4,261 L726.4,272 L704.4,283 L682.4,272 Z" />
+                <GeometryDrawing Brush="#7095a6" Geometry="M719.8,306.3 L711,310.7 L711,313.7 L719.8,309.3 Z" />
+                <GeometryDrawing Brush="#7095a6" Geometry="M719.8,294.3 L711,298.7 L711,301.7 L719.8,297.3 Z" />
+                <GeometryDrawing Brush="#7095a6" Geometry="M719.8,282.3 L711,286.7 L711,289.7 L719.8,285.3 Z" />
+                <GeometryDrawing Brush="#205d53" Geometry="M658.2,284.1 L680.2,295.1 L680.2,335.1 L658.2,324.1 Z" />
+                <GeometryDrawing Brush="#1b5147" Geometry="M680.2,295.1 L702.2,284.1 L702.2,324.1 L680.2,335.1 Z" />
+                <GeometryDrawing Brush="#296c60" Geometry="M680.2,273.1 L702.2,284.1 L680.2,295.1 L658.2,284.1 Z" />
+                <GeometryDrawing Brush="#7095a6" Geometry="M695.6,318.4 L686.8,322.8 L686.8,325.8 L695.6,321.4 Z" />
+                <GeometryDrawing Brush="#7095a6" Geometry="M695.6,306.4 L686.8,310.8 L686.8,313.8 L695.6,309.4 Z" />
+                <GeometryDrawing Brush="#7095a6" Geometry="M695.6,294.4 L686.8,298.8 L686.8,301.8 L695.6,297.4 Z" />
+                <GeometryDrawing Brush="#3a6f7a" Geometry="M902.3 401.55 C902.3 398.24 908.12 395.55 915.3 395.55 C922.48 395.55 928.3 398.24 928.3 401.55 C928.3 404.86 922.48 407.55 915.3 407.55 C908.12 407.55 902.3 404.86 902.3 401.55 Z" />
+                <GeometryDrawing Brush="#673c2a" Geometry="M903.3,386.55 L921.3,386.55 L918.3,402.55 L906.3,402.55 Z" />
+                <GeometryDrawing Brush="#482718" Geometry="M903.3 386.55 C903.3 384.56 907.33 382.95 912.3 382.95 C917.27 382.95 921.3 384.56 921.3 386.55 C921.3 388.54 917.27 390.15 912.3 390.15 C907.33 390.15 903.3 388.54 903.3 386.55 Z" />
+                <GeometryDrawing Brush="#18562d" Geometry="M912.3 386.55 C898.433 379.55 893.1 374.217 896.3 370.55 C905.9 373.55 911.233 378.883 912.3 386.55 Z" />
+                <GeometryDrawing Brush="#216335" Geometry="M912.3 386.55 C926.167 379.183 931.5 373.517 928.3 369.55 C918.7 372.65 913.367 378.317 912.3 386.55 Z" />
+                <GeometryDrawing Brush="#18562d" Geometry="M912.3 386.55 C904.5 375.15 901.5 365.817 903.3 358.55 C908.7 362.75 911.7 372.083 912.3 386.55 Z" />
+                <GeometryDrawing Brush="#216335" Geometry="M912.3 386.55 C920.967 374.783 924.3 365.117 922.3 357.55 C916.3 361.85 912.967 371.517 912.3 386.55 Z" />
+                <GeometryDrawing Brush="#18562d" Geometry="M912.3 386.55 C912.3 373.317 912.3 362.317 912.3 353.55 C912.3 358.25 912.3 369.25 912.3 386.55 Z" />
+                <GeometryDrawing Brush="#417782" Geometry="M649.4,354.9 L724.2,392.3 L693.4,407.7 L618.6,370.3 Z" />
+                <GeometryDrawing Brush="#09698f" Geometry="M625.2,338.6 L695.6,373.8 L695.6,397.8 L625.2,362.6 Z" />
+                <GeometryDrawing Brush="#07526f" Geometry="M695.6,373.8 L724.2,359.5 L724.2,383.5 L695.6,397.8 Z" />
+                <GeometryDrawing Brush="#09698f" Geometry="M653.8,324.3 L724.2,359.5 L695.6,373.8 L625.2,338.6 Z" />
+                <GeometryDrawing Brush="#859eb8" Geometry="M724.2,365.5 L695.6,379.8 L695.6,383.8 L724.2,369.5 Z" />
+                <GeometryDrawing Brush="#859eb8" Geometry="M625.2,344.6 L695.6,379.8 L695.6,383.8 L625.2,348.6 Z" />
+                <GeometryDrawing Brush="#79888c" Geometry="M619.92,334.6 L695.6,372.44 L695.6,376.44 L619.92,338.6 Z" />
+                <GeometryDrawing Brush="#6b7672" Geometry="M695.6,372.44 L729.48,355.5 L729.48,359.5 L695.6,376.44 Z" />
+                <GeometryDrawing Brush="#8599a6" Geometry="M653.8,317.66 L729.48,355.5 L695.6,372.44 L619.92,334.6 Z" />
+                <GeometryDrawing Brush="#21303f" Geometry="M650.5,329.05 L659.3,333.45 L659.3,338.45 L650.5,334.05 Z" />
+                <GeometryDrawing Brush="#1c2835" Geometry="M659.3,333.45 L665.9,330.15 L665.9,335.15 L659.3,338.45 Z" />
+                <GeometryDrawing Brush="#263849" Geometry="M657.1,325.75 L665.9,330.15 L659.3,333.45 L650.5,329.05 Z" />
+                <GeometryDrawing Brush="#203040" Geometry="M645,307.1 L669.2,319.2 L669.2,337.2 L645,325.1 Z" />
+                <GeometryDrawing Brush="#182532" Geometry="M669.2,319.2 L673.16,317.22 L673.16,335.22 L669.2,337.2 Z" />
+                <GeometryDrawing Brush="#2f4459" Geometry="M648.96,305.12 L673.16,317.22 L669.2,319.2 L645,307.1 Z" />
+                <GeometryDrawing Brush="#859eb8" Geometry="M689,348.9 L704.4,356.6 L691.2,363.2 L675.8,355.5 Z" />
+                <GeometryDrawing Brush="#577a93" Geometry="M688.56,351.32 L697.36,355.72 L695.6,356.6 L686.8,352.2 Z" />
+                <GeometryDrawing Brush="#79362d" Geometry="M666.3,342.55 H674.3 V350.55 H666.3 Z" />
+                <GeometryDrawing Brush="#3f1a14" Geometry="M666.3 342.55 C666.3 341.56 668.09 340.75 670.3 340.75 C672.51 340.75 674.3 341.56 674.3 342.55 C674.3 343.54 672.51 344.35 670.3 344.35 C668.09 344.35 666.3 343.54 666.3 342.55 Z" />
+                <GeometryDrawing Brush="#79362d" Geometry="M666.3 350.55 C666.3 349.56 668.09 348.75 670.3 348.75 C672.51 348.75 674.3 349.56 674.3 350.55 C674.3 351.54 672.51 352.35 670.3 352.35 C668.09 352.35 666.3 351.54 666.3 350.55 Z" />
+                <GeometryDrawing Brush="#417782" Geometry="M748.4,404.4 L823.2,441.8 L792.4,457.2 L717.6,419.8 Z" />
+                <GeometryDrawing Brush="#7e5621" Geometry="M724.2,388.1 L794.6,423.3 L794.6,447.3 L724.2,412.1 Z" />
+                <GeometryDrawing Brush="#62431a" Geometry="M794.6,423.3 L823.2,409 L823.2,433 L794.6,447.3 Z" />
+                <GeometryDrawing Brush="#7e5621" Geometry="M752.8,373.8 L823.2,409 L794.6,423.3 L724.2,388.1 Z" />
+                <GeometryDrawing Brush="#859eb8" Geometry="M823.2,415 L794.6,429.3 L794.6,433.3 L823.2,419 Z" />
+                <GeometryDrawing Brush="#859eb8" Geometry="M724.2,394.1 L794.6,429.3 L794.6,433.3 L724.2,398.1 Z" />
+                <GeometryDrawing Brush="#79888c" Geometry="M718.92,384.1 L794.6,421.94 L794.6,425.94 L718.92,388.1 Z" />
+                <GeometryDrawing Brush="#6b7672" Geometry="M794.6,421.94 L828.48,405 L828.48,409 L794.6,425.94 Z" />
+                <GeometryDrawing Brush="#8599a6" Geometry="M752.8,367.16 L828.48,405 L794.6,421.94 L718.92,384.1 Z" />
+                <GeometryDrawing Brush="#21303f" Geometry="M749.5,378.55 L758.3,382.95 L758.3,387.95 L749.5,383.55 Z" />
+                <GeometryDrawing Brush="#1c2835" Geometry="M758.3,382.95 L764.9,379.65 L764.9,384.65 L758.3,387.95 Z" />
+                <GeometryDrawing Brush="#263849" Geometry="M756.1,375.25 L764.9,379.65 L758.3,382.95 L749.5,378.55 Z" />
+                <GeometryDrawing Brush="#203040" Geometry="M744,356.6 L768.2,368.7 L768.2,386.7 L744,374.6 Z" />
+                <GeometryDrawing Brush="#182532" Geometry="M768.2,368.7 L772.16,366.72 L772.16,384.72 L768.2,386.7 Z" />
+                <GeometryDrawing Brush="#2f4459" Geometry="M747.96,354.62 L772.16,366.72 L768.2,368.7 L744,356.6 Z" />
+                <GeometryDrawing Brush="#859eb8" Geometry="M788,398.4 L803.4,406.1 L790.2,412.7 L774.8,405 Z" />
+                <GeometryDrawing Brush="#577a93" Geometry="M787.56,400.82 L796.36,405.22 L794.6,406.1 L785.8,401.7 Z" />
+                <GeometryDrawing Brush="#79362d" Geometry="M765.3,392.05 H773.3 V400.05 H765.3 Z" />
+                <GeometryDrawing Brush="#3f1a14" Geometry="M765.3 392.05 C765.3 391.06 767.09 390.25 769.3 390.25 C771.51 390.25 773.3 391.06 773.3 392.05 C773.3 393.04 771.51 393.85 769.3 393.85 C767.09 393.85 765.3 393.04 765.3 392.05 Z" />
+                <GeometryDrawing Brush="#79362d" Geometry="M765.3 400.05 C765.3 399.06 767.09 398.25 769.3 398.25 C771.51 398.25 773.3 399.06 773.3 400.05 C773.3 401.04 771.51 401.85 769.3 401.85 C767.09 401.85 765.3 401.04 765.3 400.05 Z" />
+                <GeometryDrawing Brush="#417782" Geometry="M739.6,446.2 L792.4,472.6 L774.8,481.4 L722,455 Z" />
+                <GeometryDrawing Brush="#303058" Geometry="M726.4,443.4 L777,468.7 L777,473.7 L726.4,448.4 Z" />
+                <GeometryDrawing Brush="#282849" Geometry="M777,468.7 L794.6,459.9 L794.6,464.9 L777,473.7 Z" />
+                <GeometryDrawing Brush="#383866" Geometry="M744,434.6 L794.6,459.9 L777,468.7 L726.4,443.4 Z" />
+                <GeometryDrawing Brush="#3f3f78" Geometry="M722,435.4 L777,462.9 L777,470.9 L722,443.4 Z" />
+                <GeometryDrawing Brush="#353368" Geometry="M777,462.9 L799,451.9 L799,459.9 L777,470.9 Z" />
+                <GeometryDrawing Brush="#4a4b87" Geometry="M744,424.4 L799,451.9 L777,462.9 L722,435.4 Z" />
+                <GeometryDrawing Brush="#3a6f7a" Geometry="M562.4 381.2 C562.4 377.89 568.22 375.2 575.4 375.2 C582.58 375.2 588.4 377.89 588.4 381.2 C588.4 384.51 582.58 387.2 575.4 387.2 C568.22 387.2 562.4 384.51 562.4 381.2 Z" />
+                <GeometryDrawing Brush="#673c2a" Geometry="M563.4,366.2 L581.4,366.2 L578.4,382.2 L566.4,382.2 Z" />
+                <GeometryDrawing Brush="#482718" Geometry="M563.4 366.2 C563.4 364.21 567.43 362.6 572.4 362.6 C577.37 362.6 581.4 364.21 581.4 366.2 C581.4 368.19 577.37 369.8 572.4 369.8 C567.43 369.8 563.4 368.19 563.4 366.2 Z" />
+                <GeometryDrawing Brush="#18562d" Geometry="M572.4 366.2 C558.533 359.2 553.2 353.867 556.4 350.2 C566 353.2 571.333 358.533 572.4 366.2 Z" />
+                <GeometryDrawing Brush="#216335" Geometry="M572.4 366.2 C586.267 358.833 591.6 353.167 588.4 349.2 C578.8 352.3 573.467 357.967 572.4 366.2 Z" />
+                <GeometryDrawing Brush="#18562d" Geometry="M572.4 366.2 C564.6 354.8 561.6 345.467 563.4 338.2 C568.8 342.4 571.8 351.733 572.4 366.2 Z" />
+                <GeometryDrawing Brush="#216335" Geometry="M572.4 366.2 C581.067 354.433 584.4 344.767 582.4 337.2 C576.4 341.5 573.067 351.167 572.4 366.2 Z" />
+                <GeometryDrawing Brush="#18562d" Geometry="M572.4 366.2 C572.4 352.967 572.4 341.967 572.4 333.2 C572.4 337.9 572.4 348.9 572.4 366.2 Z" />
+                <GeometryDrawing Brush="#427aa8" Geometry="M631.4 412.1 C631.4 403.82 649.31 397.1 671.4 397.1 C693.49 397.1 711.4 403.82 711.4 412.1 C711.4 420.38 693.49 427.1 671.4 427.1 C649.31 427.1 631.4 420.38 631.4 412.1 Z" />
+                <GeometryDrawing Brush="#6992b8" Geometry="M645.4 409.1 C645.4 406.34 653.01 404.1 662.4 404.1 C671.79 404.1 679.4 406.34 679.4 409.1 C679.4 411.86 671.79 414.1 662.4 414.1 C653.01 414.1 645.4 411.86 645.4 409.1 Z" />
+                <GeometryDrawing Brush="#c9481f" Geometry="M625.2,397.9 L636.2,392.9 L647.2,397.9 L636.2,402.9 Z" />
+                <GeometryDrawing Brush="#f2662e" Geometry="M629.2 397.9 L634.6 373.9 C635.667 372.567 636.733 372.567 637.8 373.9 L643.2 397.9 C638.533 401.233 633.867 401.233 629.2 397.9 Z" />
+                <GeometryDrawing Brush="#ffffff" Geometry="M631 389.9 L632.6 382.9 C635 384.567 637.4 384.567 639.8 382.9 L641.4 389.9 C637.933 391.9 634.467 391.9 631 389.9 Z" />
+                <GeometryDrawing Brush="#c9481f" Geometry="M702.2,438.6 L713.2,433.6 L724.2,438.6 L713.2,443.6 Z" />
+                <GeometryDrawing Brush="#f2662e" Geometry="M706.2 438.6 L711.6 414.6 C712.667 413.267 713.733 413.267 714.8 414.6 L720.2 438.6 C715.533 441.933 710.867 441.933 706.2 438.6 Z" />
+                <GeometryDrawing Brush="#ffffff" Geometry="M708 430.6 L709.6 423.6 C712 425.267 714.4 425.267 716.8 423.6 L718.4 430.6 C714.933 432.6 711.467 432.6 708 430.6 Z" />
+                <GeometryDrawing Brush="#ffffff" Geometry="M736,280 L744,296 L752,280 Z" />
+                <GeometryDrawing Brush="#ffffff" Geometry="M719 262 C719 248.19 730.19 237 744 237 C757.81 237 769 248.19 769 262 C769 275.81 757.81 287 744 287 C730.19 287 719 275.81 719 262 Z" />
+                <GeometryDrawing Brush="#e9573f" Geometry="M723.5 262 C723.5 250.68 732.68 241.5 744 241.5 C755.32 241.5 764.5 250.68 764.5 262 C764.5 273.32 755.32 282.5 744 282.5 C732.68 282.5 723.5 273.32 723.5 262 Z" />
+                <GeometryDrawing Geometry="M744,252 L744,264"><GeometryDrawing.Pen><Pen Brush="#ffffff" Thickness="5.5" StartLineCap="Round" EndLineCap="Round" LineJoin="Round" /></GeometryDrawing.Pen></GeometryDrawing>
+                <GeometryDrawing Brush="#ffffff" Geometry="M740.8 272 C740.8 270.23 742.23 268.8 744 268.8 C745.77 268.8 747.2 270.23 747.2 272 C747.2 273.77 745.77 275.2 744 275.2 C742.23 275.2 740.8 273.77 740.8 272 Z" />
+                <GeometryDrawing Brush="#4e9434" Geometry="M883.1 568.1 C883.1 560.56 899.08 554.45 918.8 554.45 C938.52 554.45 954.5 560.56 954.5 568.1 C954.5 575.64 938.52 581.75 918.8 581.75 C899.08 581.75 883.1 575.64 883.1 568.1 Z" />
+                <GeometryDrawing Brush="#7a5232" Geometry="M897.8,551.3 H906.2 V567 H897.8 Z" />
+                <GeometryDrawing Brush="#2b7a3c" Geometry="M902 507.2 C917.753 524.913 928.253 541.013 933.5 555.5 C912.5 566.7 891.5 566.7 870.5 555.5 C875.753 541.013 886.253 524.913 902 507.2 Z" />
+                <DrawingGroup Opacity="0.45"><GeometryDrawing Brush="#1f6433" Geometry="M902 507.2 C917.753 524.913 928.253 541.013 933.5 555.5 C923 560.4 914.077 563.2 906.73 563.9 C910.93 545.42 909.353 526.52 902 507.2 Z" /></DrawingGroup>
+                <GeometryDrawing Brush="#33893f" Geometry="M902 479.9 C915.127 496.073 923.877 510.773 928.25 524 C910.75 535.2 893.25 535.2 875.75 524 C880.123 510.773 888.873 496.073 902 479.9 Z" />
+                <DrawingGroup Opacity="0.45"><GeometryDrawing Brush="#1f6433" Geometry="M902 479.9 C915.127 496.073 923.877 510.773 928.25 524 C919.503 528.9 912.067 531.7 905.94 532.4 C909.44 515.04 908.127 497.54 902 479.9 Z" /></DrawingGroup>
+                <GeometryDrawing Brush="#3e9a48" Geometry="M902 452.6 C911.973 468 918.623 482 921.95 494.6 C908.65 505.8 895.35 505.8 882.05 494.6 C885.377 482 892.027 468 902 452.6 Z" />
+                <DrawingGroup Opacity="0.45"><GeometryDrawing Brush="#1f6433" Geometry="M902 452.6 C911.973 468 918.623 482 921.95 494.6 C915.303 499.5 909.65 502.3 904.99 503 C907.65 486.2 906.653 469.4 902 452.6 Z" /></DrawingGroup>
+                <GeometryDrawing Brush="#4e9434" Geometry="M824 563 C824 558.03 834.74 554 848 554 C861.26 554 872 558.03 872 563 C872 567.97 861.26 572 848 572 C834.74 572 824 567.97 824 563 Z" />
+                <GeometryDrawing Brush="#2b7a3c" Geometry="M822 551 C822 542.72 830.95 536 842 536 C853.05 536 862 542.72 862 551 C862 559.28 853.05 566 842 566 C830.95 566 822 559.28 822 551 Z" />
+                <GeometryDrawing Brush="#3e9a48" Geometry="M824 547 C824 541.48 830.27 537 838 537 C845.73 537 852 541.48 852 547 C852 552.52 845.73 557 838 557 C830.27 557 824 552.52 824 547 Z" />
+                <GeometryDrawing Brush="#4e9434" Geometry="M603.8 534.7 C603.8 530.23 613.47 526.6 625.4 526.6 C637.33 526.6 647 530.23 647 534.7 C647 539.17 637.33 542.8 625.4 542.8 C613.47 542.8 603.8 539.17 603.8 534.7 Z" />
+                <GeometryDrawing Brush="#2b7a3c" Geometry="M602 523.9 C602 516.44 610.06 510.4 620 510.4 C629.94 510.4 638 516.44 638 523.9 C638 531.36 629.94 537.4 620 537.4 C610.06 537.4 602 531.36 602 523.9 Z" />
+                <GeometryDrawing Brush="#3e9a48" Geometry="M603.8 520.3 C603.8 515.33 609.44 511.3 616.4 511.3 C623.36 511.3 629 515.33 629 520.3 C629 525.27 623.36 529.3 616.4 529.3 C609.44 529.3 603.8 525.27 603.8 520.3 Z" />
+                <GeometryDrawing Brush="#4e9434" Geometry="M573.6 522.4 C573.6 518.42 582.2 515.2 592.8 515.2 C603.4 515.2 612 518.42 612 522.4 C612 526.38 603.4 529.6 592.8 529.6 C582.2 529.6 573.6 526.38 573.6 522.4 Z" />
+                <GeometryDrawing Brush="#2b7a3c" Geometry="M572 512.8 C572 506.17 579.16 500.8 588 500.8 C596.84 500.8 604 506.17 604 512.8 C604 519.43 596.84 524.8 588 524.8 C579.16 524.8 572 519.43 572 512.8 Z" />
+                <GeometryDrawing Brush="#3e9a48" Geometry="M573.6 509.6 C573.6 505.18 578.61 501.6 584.8 501.6 C590.99 501.6 596 505.18 596 509.6 C596 514.02 590.99 517.6 584.8 517.6 C578.61 517.6 573.6 514.02 573.6 509.6 Z" />
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+</ResourceDictionary>

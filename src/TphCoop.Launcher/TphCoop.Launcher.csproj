@@ -1,0 +1,67 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <UseWPF>true</UseWPF>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Art\launcher.ico</ApplicationIcon>
+    <AssemblyTitle>Two Point Hospital Co-op</AssemblyTitle>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <PluginProject>..\TphCoop.Plugin\TphCoop.Plugin.csproj</PluginProject>
+    <LoaderScript>..\..\scripts\install-loader.ps1</LoaderScript>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="System.IO.Compression" />
+    <Reference Include="System.Runtime.Serialization" />
+    <ProjectReference Include="..\TphCoop.Core\TphCoop.Core.csproj" />
+    <InternalsVisibleTo Include="TphCoop.Launcher.Tests" />
+  </ItemGroup>
+
+  <!-- Only built, not referenced: the launcher carries the mod's files. Set ModFilesDir to take them from a folder instead. -->
+  <ItemGroup Condition="'$(ModFilesDir)' == ''">
+    <ProjectReference Include="$(PluginProject)" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Fonts\*.ttf" />
+    <Resource Include="Art\launcher.ico" />
+    <None Include="Licences\*.txt;Fonts\OFL-*.txt" Link="licences\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <!-- The version, address and checksum of the mod loader are written down once, in install-loader.ps1. -->
+  <Target Name="FetchLoader">
+    <PropertyGroup>
+      <LoaderScriptText>$([System.IO.File]::ReadAllText('$(MSBuildProjectDirectory)\$(LoaderScript)'))</LoaderScriptText>
+      <LoaderVersion>$([System.Text.RegularExpressions.Regex]::Match($(LoaderScriptText), `version = '([0-9.]+)'`).Groups[1].Value)</LoaderVersion>
+      <LoaderHash>$([System.Text.RegularExpressions.Regex]::Match($(LoaderScriptText), `sha256 = '([0-9a-f]{64})'`).Groups[1].Value)</LoaderHash>
+      <LoaderFile>BepInEx_win_x64_$(LoaderVersion).zip</LoaderFile>
+      <LoaderFolder>$(MSBuildProjectDirectory)\obj\loader\</LoaderFolder>
+    </PropertyGroup>
+    <Error Condition="'$(LoaderVersion)' == '' Or '$(LoaderHash)' == ''" Text="No loader version or checksum found in $(LoaderScript)." />
+    <DownloadFile Condition="!Exists('$(LoaderFolder)$(LoaderFile)')" DestinationFolder="$(LoaderFolder)" DestinationFileName="$(LoaderFile)"
+                  SourceUrl="https://github.com/BepInEx/BepInEx/releases/download/v$(LoaderVersion)/$(LoaderFile)" Retries="2" />
+    <VerifyFileHash File="$(LoaderFolder)$(LoaderFile)" Algorithm="SHA256" Hash="$(LoaderHash)" />
+  </Target>
+
+  <Target Name="FindModFiles" DependsOnTargets="ResolveProjectReferences">
+    <MSBuild Condition="'$(ModFilesDir)' == ''" Projects="$(PluginProject)" Targets="GetTargetPath" Properties="Configuration=$(Configuration)">
+      <Output TaskParameter="TargetOutputs" PropertyName="PluginFile" />
+    </MSBuild>
+    <PropertyGroup>
+      <ModFilesFrom>$(ModFilesDir)</ModFilesFrom>
+      <ModFilesFrom Condition="'$(ModFilesFrom)' == ''">$([System.IO.Path]::GetDirectoryName('$(PluginFile)'))</ModFilesFrom>
+    </PropertyGroup>
+    <ItemGroup>
+      <ModFile Include="$(ModFilesFrom)\TphCoop.Plugin.dll;$(ModFilesFrom)\TphCoop.Core.dll;$(ModFilesFrom)\LiteNetLib.dll" />
+    </ItemGroup>
+    <Error Condition="!Exists('%(ModFile.FullPath)')" Text="Build the plugin first. Missing: %(ModFile.FullPath)" />
+  </Target>
+
+  <!-- Everything to install is inside the program, so installing works offline and no file can go missing. -->
+  <Target Name="AddBundle" BeforeTargets="AssignTargetPaths" DependsOnTargets="FetchLoader;FindModFiles" Condition="'$(DesignTimeBuild)' != 'true'">
+    <ItemGroup>
+      <EmbeddedResource Include="$(LoaderFolder)$(LoaderFile)" LogicalName="loader/$(LoaderVersion)" />
+      <EmbeddedResource Include="@(ModFile)" LogicalName="mod/%(Filename)%(Extension)" />
+    </ItemGroup>
+  </Target>
+</Project>
