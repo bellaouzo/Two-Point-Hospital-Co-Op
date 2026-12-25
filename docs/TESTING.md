@@ -96,11 +96,15 @@ To compare a running host and client, pause both and use the `dump` step:
 
 Pause before a dump. Otherwise time goes on between two steps, and that shows up as differences.
 
-To see that a client changes nothing by itself, let it dump twice with time in between and compare the two. Only the camera, `GameTime`, `LookAtComponent`, `CharacterLookAtManager`, `RandomLookAtCameraPOI`, `TannoyManager` and animation parameters may differ:
+To see that a client changes nothing by itself, let it dump twice with time in between and compare the two. Only the camera, `GameTime`, `TimelineManager`, `LookAtComponent`, `CharacterLookAtManager`, `RandomLookAtCameraPOI`, `TannoyManager` and animation parameters may differ:
 
 ```powershell
-.\scripts\launch.ps1 -Count 2 -Run 'load 901; resume; host; wait-together; wait-ended; quit','join; wait-together; resume; speed 2; dump a; wait 30; dump b; leave; quit'
+.\scripts\launch.ps1 -Count 2 -Run 'load 901; resume; host; wait-together; wait-ended; quit','join; wait-together; speed 2; dump a; wait 30; dump b; leave; quit'
 ```
+
+`raise-event all` tells the client's game that every kind of event happened, including a year end, without anything really happening. Between two dumps it shows what is missing in `HostOnly`. Money, statistics, reputation, research and the career must stay the same. What remains is bookkeeping for people who were "fired" or "died" while they are still there.
+
+`dump-ids` writes all saved entities. Right after joining, the files of both copies are identical. `log-days` writes a line at each new day, and `hold` acts like a story message on the host.
 
 Keep your hands off the keyboard: the windows have the focus, and Space pauses. After `leave`, wait about 9 seconds before loading something, because the visit is still closing.
 

@@ -27,6 +27,9 @@ public class MessageTests
         [MessageTypes.SnapshotChunk] = Of(MessageTypes.SnapshotChunk, new SnapshotChunk(new ArraySegment<byte>(s_hash))),
         [MessageTypes.HospitalStatus] = Of(MessageTypes.HospitalStatus, new HospitalStatus(HospitalState.Busy)),
         [MessageTypes.SnapshotProgress] = Of(MessageTypes.SnapshotProgress, new SnapshotProgress(3, 70_000)),
+        [MessageTypes.ChangeSpeed] = Of(MessageTypes.ChangeSpeed, new ChangeSpeed(300, true, 2)),
+        [MessageTypes.Clock] = Of(
+            MessageTypes.Clock, new Clock(300, ClockState.Held, 2, 800, 3.25f, new GameClocks(3384.7f, 2945.9f, 101_541.26, 119.5, 12.75))),
     };
 
     public static IEnumerable<object[]> Ids => MessageTypes.All.Select(type => new object[] { type.Id });

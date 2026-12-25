@@ -44,6 +44,8 @@ public static class DevScript
         ["autosave"] = IsEmpty,
         ["pause"] = IsEmpty,
         ["resume"] = IsEmpty,
+        // Start or end the pause of a story message.
+        ["hold"] = IsEmpty,
         ["speed"] = value => value is "0" or "1" or "2",
         ["wait"] = IsSeconds,
         // Write the hospital and career to dumps\<name>.level.json and .career.json.
@@ -58,7 +60,7 @@ public static class DevScript
         ["status"] = IsEmpty,
         // Write the layout of all menus to dumps\<name>.ui.txt.
         ["dump-ui"] = Word.IsMatch,
-        // Write which content belongs to a DLC and what is available now to dumps\\<name>.content.txt.
+        // Write which content belongs to a DLC and what is available now to dumps\<name>.content.txt.
         ["dump-content"] = Word.IsMatch,
         // Put an outfit of a DLC on the first staff member that can wear one.
         ["give-dlc-outfit"] = IsEmpty,
@@ -96,6 +98,12 @@ public static class DevScript
         // Like accepting a Steam invite, from wherever this copy is. The friend is the other copy.
         ["accept-invite"] = IsEmpty,
         // Give a wrong answer in the handshake from now on, or the real one again.
+        // For a client in the host's hospital: tell the game that this event happened, or every event it has.
+        ["raise-event"] = Word.IsMatch,
+        // Write the ID and type of everything that is saved to dumps\<name>.ids.txt.
+        ["dump-ids"] = Word.IsMatch,
+        // Write a line to the log whenever a day begins.
+        ["log-days"] = IsEmpty,
         ["pretend"] = value => value is "protocol" or "mod" or "game" or "code" or "content" or "nothing",
         ["quit"] = IsEmpty,
         // Close the game the way a player does, with everything that belongs to it.

@@ -36,6 +36,20 @@ public sealed class MessageWriter
 
     public void Int32(int value) => UInt32(unchecked((uint)value));
 
+    public void Single(float value)
+    {
+        Reserve(4);
+        Buffer.BlockCopy(BitConverter.GetBytes(value), 0, _buffer, _length, 4);
+        _length += 4;
+    }
+
+    public void Double(double value)
+    {
+        var bits = unchecked((ulong)BitConverter.DoubleToInt64Bits(value));
+        UInt32(unchecked((uint)bits));
+        UInt32((uint)(bits >> 32));
+    }
+
     /// <summary>1 byte for numbers up to 127, and at most 5.</summary>
     public void VarUInt(uint value)
     {

@@ -57,6 +57,17 @@ General lesson: do not change static fields of game classes in `Awake` without c
 
 `GameTime.IsSuperPaused` is the pause that the player cannot end. The career map, story windows and the mod all use it, and each sets it back to off when it closes. `UpdateTimeScale` runs after every change, so `TimeFreeze` hooks in there.
 
+- A day is 4 seconds at normal speed (`GameAlgorithms.Config.SecondsPerDay`).
+- Ordinary menus pause in two ways: menus with `IPauseTimeMenu` are counted by the HUD, and `TrainingMenu` sets `IsPausedByMenu`. Story messages (`MessagePresenter`) and the career map use `IsSuperPaused`.
+- The month end runs inside `LevelStatsDatabase.OnTimelineUpdated`, which also pays bills and wages.
+
+## Events (read)
+
+- Most events are public delegates in `BuildEvents`, `CharacterEvents`, `ObjectiveEvents`, `ChallengeEvents` and in the managers. A few, such as `OnStaffHired` and `OnStarAwarded`, are a `GameEvent_Base` with a list of listeners, and call a method with a fixed name (`OnStaffHiredEvent`).
+- `Level.AddTimelineUpdateListener` is a second way to hear about each day.
+- Chains are common: `OnPatientReceivedTreatment` makes `FinanceManager` charge, and its own event then reaches statistics, reputation and staff records.
+- `BuildEvents` and `CharacterEvents` also listen to themselves and carry out orders, for example `DestroyCharacter`, `StaffFired`, `RoomItemDestroy`.
+
 ## What moves without `Level.Update` (read)
 
 - `NavMeshAgent`: `NavPath` only gives it a target. Unity then moves the person as long as `Time.timeScale` is above 0. `NavPath.RemoveFromNavWorld` switches the agent off.
@@ -74,7 +85,7 @@ General lesson: do not change static fields of game classes in `Awake` without c
 - `EntityManager.GetEntityByID` searches a list, which is slow for frequent lookups.
 - `RoomItem`, `Room` and `Character` types are entities. An item exists as a `RoomItem` as soon as it is on the cursor, before it is placed.
 - `ShouldSave()` separates saved entities from temporary ones.
-- **Scenery is not saved** (`LandscapeRoomItem`), but it does get entity IDs. Loading creates it again with **new** IDs and moves `EntityManager._currentID` on, by 1,740 in one test. So the host and a client that just joined have different IDs for scenery, and different next IDs. Card M2.3 has to handle this. All saved entities keep their IDs (tested).
+- **Scenery is not saved** (`LandscapeRoomItem`), but it does get entity IDs. Loading creates it again with **new** IDs and moves `EntityManager._currentID` on, by 1,740 in one test. So the host and a client that just joined have different IDs for scenery, and different next IDs. On a client, scenery therefore gets IDs from a range of its own. All saved entities keep their IDs (tested).
 
 ## Saving (read)
 

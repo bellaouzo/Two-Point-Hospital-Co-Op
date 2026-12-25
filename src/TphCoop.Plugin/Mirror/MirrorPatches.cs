@@ -1,10 +1,12 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
+using System.Diagnostics;
 using System.Reflection;
 using HarmonyLib;
 using TH20;
+using TphCoop.Core;
 using TphCoop.Plugin.Diagnostics;
+using TphCoop.Plugin.Patching;
 using TphCoop.Plugin.Session;
 using UnityEngine;
 
@@ -18,47 +20,49 @@ internal static class MirrorPatches
 {
     public static readonly Type[] All =
     {
-        typeof(SwitchedOffPatch),
+        typeof(HostOnlyPatch),
         typeof(ComponentsPatch),
         typeof(ComponentsLatePatch),
         typeof(PeoplePatch),
         typeof(WalkingPatch),
         typeof(AdvisorPatch),
         typeof(AnimationEventPatch),
+        typeof(BalancePatch),
+        typeof(CalendarPatch),
     };
 
-    /// <summary>These only simulate, so a guest does without them.</summary>
-    [HarmonyPatch]
-    internal static class SwitchedOffPatch
+    private static bool s_isInstalled;
+
+    /// <summary>
+    /// There are many of them, and they take half a second, so only a player who visits somebody waits for them. Afterwards
+    /// they stay and do nothing outside a visit.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">The visit must not start.</exception>
+    public static void Install()
     {
-        private static readonly (Type Type, string Method)[] s_switchedOff =
+        if (s_isInstalled)
         {
-            (typeof(LevelScriptManager), nameof(LevelScriptManager.Update)),
-            (typeof(ChallengeManager), nameof(ChallengeManager.Update)),
-            (typeof(WorkLifeBalanceManager), nameof(WorkLifeBalanceManager.Update)),
-            (typeof(StaffWorkScheduler), nameof(StaffWorkScheduler.Update)),
-            (typeof(BehaviourTreePool), nameof(BehaviourTreePool.Tick)),
-            (typeof(MonoBeast), nameof(MonoBeast.Update)),
-            (typeof(TimerManager), nameof(TimerManager.Update)),
-            (typeof(TimelineManager), nameof(TimelineManager.Update)),
-            (typeof(JobApplicantManager), nameof(JobApplicantManager.Update)),
-            (typeof(AttributesManager), nameof(AttributesManager.Update)),
-            (typeof(HospitalPlot), nameof(HospitalPlot.Update)),
-            (typeof(ReputationTracker), nameof(ReputationTracker.Update)),
+            return;
+        }
 
-            // An unanswered message answers itself after a while.
-            (typeof(Notifications), nameof(Notifications.Update)),
-            (typeof(MetagameObjectiveManager), nameof(MetagameObjectiveManager.Update)),
+        // With a name of their own, because a failure takes back everything under the same name.
+        var watch = Stopwatch.StartNew();
+        var problems = PatchInstaller.Apply(new Harmony($"{ModInfo.Id}.mirror"), All);
+        if (problems.Count > 0)
+        {
+            throw new InvalidOperationException(string.Join(" ", problems));
+        }
 
-            // Called by animations: a new Mono Beast, and the people who get out of a vehicle.
-            (typeof(MonoBeastSpawnEventListener), "SpawnBeast"),
-            (typeof(VehicleAnimationEventListener), nameof(VehicleAnimationEventListener.ArrivedEvent)),
-        };
+        s_isInstalled = true;
+        PluginLog.For("Mirror").LogDebug($"Installed in {watch.ElapsedMilliseconds} ms");
+    }
 
+    /// <summary>What only the host does.</summary>
+    [HarmonyPatch]
+    internal static class HostOnlyPatch
+    {
         [HarmonyTargetMethods]
-        private static IEnumerable<MethodBase> Targets() => s_switchedOff.Select(target =>
-            (MethodBase?)AccessTools.DeclaredMethod(target.Type, target.Method)
-                ?? throw new MissingMethodException(target.Type.FullName, target.Method));
+        private static IEnumerable<MethodBase> Targets() => HostOnly.FindMethods();
 
         [HarmonyPrefix]
         private static bool Prefix()
@@ -69,7 +73,7 @@ internal static class MirrorPatches
             }
             catch (Exception exception)
             {
-                PluginLog.Caught(nameof(SwitchedOffPatch), exception);
+                PluginLog.Caught(nameof(HostOnlyPatch), exception);
                 return false;
             }
         }
@@ -207,6 +211,70 @@ internal static class MirrorPatches
                 PluginLog.Caught(nameof(AnimationEventPatch), exception);
                 return false;
             }
+        }
+    }
+
+    /// <summary>
+    /// A guest's calendar goes to where the host's is. The game still counts the days itself, so the menus hear about each one.
+    /// </summary>
+    [HarmonyPatch(typeof(TimelineManager), nameof(TimelineManager.Update))]
+    internal static class CalendarPatch
+    {
+        [HarmonyPrefix]
+        private static void Prefix(ref float deltaTime, ref float ____elapsedTime, int ____totalGameDaysPassed)
+        {
+            try
+            {
+                if (VisitGuard.IsActive)
+                {
+                    deltaTime = 0;
+                    if (HospitalClock.Current?.FindDate() is { } date && date.Day >= ____totalGameDaysPassed)
+                    {
+                        ____elapsedTime = 0;
+                        deltaTime = ((date.Day - ____totalGameDaysPassed) * GameAlgorithms.Config.SecondsPerDay) + date.TimeOfDay;
+                    }
+                }
+            }
+            catch (Exception exception)
+            {
+                PluginLog.Caught(nameof(CalendarPatch), exception);
+            }
+        }
+    }
+
+    /// <summary>
+    /// All money goes through here. A guest sees the amount rise from the room or item, and the balance itself comes from the host.
+    /// </summary>
+    [HarmonyPatch(typeof(FinanceManager), "ModifyBalance")]
+    internal static class BalancePatch
+    {
+        private static readonly Type s_change = AccessTools.Inner(typeof(FinanceManager), "ModifyBalanceParams");
+        private static readonly FieldInfo s_amount = AccessTools.Field(s_change, "Amount");
+        private static readonly FieldInfo s_place = AccessTools.Field(s_change, "InWorldMessagePosition");
+
+        [HarmonyPrefix]
+        private static bool Prefix(object modifyParams, Level ____level)
+        {
+            try
+            {
+                if (!VisitGuard.IsActive)
+                {
+                    return true;
+                }
+
+                var amount = (int)s_amount.GetValue(modifyParams);
+                if (amount != 0 && s_place.GetValue(modifyParams) is Vector3 place)
+                {
+                    ____level.InWorldMessages?.ShowMessage(
+                        StringUtils.FormatCurrency(amount), place, 2, amount > 0 ? InWorldMessages.MessageType.Income : InWorldMessages.MessageType.Cost);
+                }
+            }
+            catch (Exception exception)
+            {
+                PluginLog.Caught(nameof(BalancePatch), exception);
+            }
+
+            return false;
         }
     }
 }

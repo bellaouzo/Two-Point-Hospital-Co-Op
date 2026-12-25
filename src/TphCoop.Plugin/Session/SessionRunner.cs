@@ -3,6 +3,7 @@ using BepInEx.Logging;
 using TH20;
 using TphCoop.Core.Session;
 using TphCoop.Plugin.Diagnostics;
+using TphCoop.Plugin.Mirror;
 using UnityEngine;
 
 namespace TphCoop.Plugin.Session;
@@ -16,6 +17,7 @@ internal sealed class SessionRunner : MonoBehaviour
     private App? _app;
     private HospitalSharing? _sharing;
     private HospitalVisit? _visit;
+    private HospitalClock? _clock;
     private string _roleBefore = "";
     private double _nextSpeedReport;
     private float _slowestFrame;
@@ -71,6 +73,7 @@ internal sealed class SessionRunner : MonoBehaviour
         _nextSpeedReport = 0;
         _sharing = session.IsHost ? new HospitalSharing(_app, session) : null;
         _visit = session.IsHost ? null : new HospitalVisit(_app, session);
+        _clock = new HospitalClock(session);
         session.Joined += OnJoined;
         session.Trouble += details => _log.LogWarning($"Bad data: {details}");
         session.Ended += OnEnded;
@@ -92,6 +95,7 @@ internal sealed class SessionRunner : MonoBehaviour
             session.IsBusy = _app?.GameMode is GameModeSandbox;
             _sharing?.Update(now);
             session.Update(now);
+            _clock?.Update(IsTogether && session.State == SessionState.Joined ? _app?.Level : null, now);
         }
         catch (Exception exception)
         {
@@ -107,6 +111,9 @@ internal sealed class SessionRunner : MonoBehaviour
             Current = null;
             _sharing?.Stop();
             _sharing = null;
+            _clock?.Update(null, now);
+            _clock = null;
+            Entities.Forget();
             _log.LogInfo("Session closed");
             PluginLog.Role = _roleBefore;
         }

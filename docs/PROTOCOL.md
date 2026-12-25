@@ -1,6 +1,6 @@
 # Protocol
 
-This describes protocol version **3**. The session and snapshot messages exist in code, and a test compares their table with it. Everything from *Commands* on is still a plan.
+This describes protocol version **4**. The session, snapshot and clock messages exist in code, and a test compares their table with it. Everything from *Commands* on is still a plan.
 
 ## Rules
 
@@ -58,7 +58,7 @@ The client sends *open* and the host answers *opened* or *full*. Each side sends
 | Type | Format | Note |
 |---|---|---|
 | Small number | 1 to 5 bytes, 7 bits in each | Used for IDs, counts and lengths |
-| Entity ID | Small number | Host-assigned. IDs in the local range are never sent |
+| Entity ID | Small number | Host-assigned. IDs from 1,000,000,000 up are the client's own and are never sent |
 | Content ID | 32-bit integer | The save system's asset ID for rooms, items, illnesses and so on |
 | Position | Fixed-point X and Z, optional Y | Precision set in M2.7 |
 | Heading | 1 byte | |
@@ -74,10 +74,10 @@ Numbers are fixed once used. Leave gaps for growth.
 |---|---|---|---|
 | 1-19 | Session | Both | Hello, Accept, Reject, Ready, Goodbye, Ping |
 | 20-39 | Snapshot | Both | Begin, Chunk, HospitalStatus, Progress |
-| 40-49 | Commands | Client to host | Command, CommandReply |
+| 40-49 | Commands | Client to host | ChangeSpeed, Command, CommandReply |
 | 50-59 | Checks | Both | Hashes, ResyncRequest, ResyncData |
 | 60-69 | Presence | Both | Cursor, Blueprint, Marker, Activity |
-| 70-89 | Time and locks | Host to client | Clock, Speed, PauseReason, LockChanged |
+| 70-89 | Time and locks | Host to client | Clock, LockChanged |
 | 100-129 | World results | Host to client | RoomBuilt, ItemPlaced, PlotBought |
 | 130-169 | People results | Host to client | Spawned, Movement, Animation, Interaction |
 | 170-199 | Money results | Host to client | Transaction, LoanChanged, ResearchProgress |
@@ -113,6 +113,20 @@ Numbers are fixed once used. Leave gaps for growth.
 The host gives up when nothing is confirmed for 30 seconds, or when Ready does not come within 120 seconds. Then it sends Goodbye with *joining stopped* and goes on waiting for a player.
 
 A snapshot is a save file from the other player, and the game reads it like any other save. So joining someone means trusting them as much as opening a save file from them.
+
+## Clock messages
+
+| Number | Message | Sender | Channel | Fields |
+|---|---|---|---|---|
+| 40 | **ChangeSpeed** | Client | Main | Request number (small number, counts up from 1), paused (yes or no), speed (1 byte, 0 to 6) |
+| 70 | **Clock** | Host | Main | Newest request that is answered (small number), state (1 byte): 1 running, 2 paused by a player, 3 held by the game, speed (1 byte), days since the hospital opened (small number), seconds of this day (float), then the game's five counters: time, unscaled time (floats), in-game time, paused, held (doubles) |
+
+1. The host sends **Clock** 4 times per second while the client is inside, and at once when the state, the speed, the day or the answered request changes. Each one is complete.
+2. Between two messages the client goes on by itself for at most 1 second, but never into the next day.
+3. A press of pause or a speed button on the client shows at once and goes to the host as **ChangeSpeed**. Until a Clock answers that number, the client keeps showing the wish. The host uses only speeds that a player can reach, and answers in any case.
+4. *Held* means that the host reads a story message or looks at the career map. A wish then counts for afterwards.
+
+Numbers that are infinite or "not a number" are refused.
 
 ## Handshake
 

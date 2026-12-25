@@ -28,7 +28,7 @@ public sealed class CoopPlugin : BaseUnityPlugin
 
     /// <summary>For classes that must not be touched before the game has started.</summary>
     private static readonly Type[] s_menuPatches =
-        ContentFilterPatches.All.Concat(MirrorPatches.All).Append(typeof(VisitGuardPatches.SlotFolderPatch)).ToArray();
+        ContentFilterPatches.All.Concat(Entities.Patches).Append(typeof(VisitGuardPatches.SlotFolderPatch)).ToArray();
 
     private readonly ManualLogSource _log = PluginLog.For("Startup");
     private readonly Harmony _harmony = new(ModInfo.Id);
@@ -121,7 +121,7 @@ public sealed class CoopPlugin : BaseUnityPlugin
                 return problem;
             }
 
-            var problems = PatchInstaller.CheckOnly(s_menuPatches);
+            var problems = PatchInstaller.CheckOnly(s_menuPatches.Concat(MirrorPatches.All).ToArray());
             problems = problems.Count > 0 ? problems : PatchInstaller.Apply(_harmony, s_patches);
             problems.ToList().ForEach(text => _log.LogError(text));
             return problems.Count == 0 ? null : "Co-op is off. The mod could not attach to the game. Details are in coop.log.";

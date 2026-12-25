@@ -7,7 +7,7 @@ namespace TphCoop.Core.Messages;
 public static class MessageTypes
 {
     /// <summary>Goes up with every change to a message.</summary>
-    public const int ProtocolVersion = 3;
+    public const int ProtocolVersion = 4;
 
     public static readonly MessageType<Hello> Hello = new(1, Sender.Client, Channel.Main, Messages.Hello.Read);
     public static readonly MessageType<Accept> Accept = new(2, Sender.Host, Channel.Main, Messages.Accept.Read);
@@ -22,8 +22,12 @@ public static class MessageTypes
     public static readonly MessageType<HospitalStatus> HospitalStatus = new(22, Sender.Host, Channel.Bulk, Messages.HospitalStatus.Read);
     public static readonly MessageType<SnapshotProgress> SnapshotProgress = new(23, Sender.Client, Channel.Main, Messages.SnapshotProgress.Read);
 
+    public static readonly MessageType<ChangeSpeed> ChangeSpeed = new(40, Sender.Client, Channel.Main, Messages.ChangeSpeed.Read);
+    public static readonly MessageType<Clock> Clock = new(70, Sender.Host, Channel.Main, Messages.Clock.Read);
+
     public static readonly IReadOnlyList<MessageType> All = new MessageType[]
     {
         Hello, Accept, Reject, Ready, Goodbye, Ping, Pong, SnapshotBegin, SnapshotChunk, HospitalStatus, SnapshotProgress,
+        ChangeSpeed, Clock,
     };
 }

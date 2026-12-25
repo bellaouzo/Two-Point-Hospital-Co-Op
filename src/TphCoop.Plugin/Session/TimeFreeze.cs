@@ -2,6 +2,8 @@ using System;
 using HarmonyLib;
 using TH20;
 using TphCoop.Plugin.Diagnostics;
+using TphCoop.Plugin.Mirror;
+using UnityEngine;
 
 namespace TphCoop.Plugin.Session;
 
@@ -42,21 +44,30 @@ internal static class TimeFreeze
         }
     }
 
-    /// <summary>Everything that starts or stops the clock ends here.</summary>
+    /// <summary>Everything that starts, stops or speeds up the clock ends here.</summary>
     [HarmonyPatch(typeof(GameTime), "UpdateTimeScale")]
     internal static class Patch
     {
         [HarmonyPrefix]
-        private static void Prefix(ref bool ____isSuperPaused)
+        private static bool Prefix(GameTime __instance, ref bool ____isSuperPaused, ref bool ____isPausedByMenu)
         {
             try
             {
                 ____isSuperPaused |= IsOn;
+                if (HospitalClock.Current?.FindScale(__instance) is { } scale)
+                {
+                    // Some menus pause in a second way, which other parts of the game look at.
+                    ____isPausedByMenu = false;
+                    Time.timeScale = scale;
+                    return false;
+                }
             }
             catch (Exception exception)
             {
                 PluginLog.Caught(nameof(TimeFreeze), exception);
             }
+
+            return true;
         }
     }
 }

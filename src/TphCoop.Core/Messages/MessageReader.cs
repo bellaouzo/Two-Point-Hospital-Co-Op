@@ -46,6 +46,23 @@ public sealed class MessageReader
 
     public int Int32() => unchecked((int)UInt32());
 
+    /// <summary>Never infinite and never "not a number", because one of those spreads through every calculation.</summary>
+    public float Single()
+    {
+        Need(4);
+        var value = BitConverter.ToSingle(_buffer, _position);
+        _position += 4;
+        return float.IsNaN(value) || float.IsInfinity(value) ? throw new BadMessageException("A number is not finite.") : value;
+    }
+
+    /// <summary>Always finite, like <see cref="Single"/>.</summary>
+    public double Double()
+    {
+        var low = UInt32();
+        var value = BitConverter.Int64BitsToDouble(unchecked((long)(((ulong)UInt32() << 32) | low)));
+        return double.IsNaN(value) || double.IsInfinity(value) ? throw new BadMessageException("A number is not finite.") : value;
+    }
+
     public uint VarUInt()
     {
         uint value = 0;

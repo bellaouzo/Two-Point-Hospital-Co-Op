@@ -139,6 +139,9 @@ internal sealed class DevScriptRunner : MonoBehaviour
             case "resume":
                 _app.Level.GameTime.IsPausedByUser = false;
                 break;
+            case "hold":
+                _app.SetSuperPaused(!_app.GetSuperPaused());
+                break;
             case "speed":
                 _app.Level.GameTime.TimeScaleIndex = int.Parse(step.Argument);
                 break;
@@ -180,6 +183,16 @@ internal sealed class DevScriptRunner : MonoBehaviour
             case "look-at-person":
                 _app.Level.CameraLogic.SetFocalPoint(
                     _app.Level.CharacterManager.AllCharacters[int.Parse(step.Argument)].Transform.position, snap: false);
+                break;
+            case "raise-event":
+                DevEvents.Raise(_app.Level, step.Argument);
+                break;
+            case "dump-ids":
+                DevEvents.WriteIds(_app.Level, Path.Combine(_folder, "dumps", step.Argument + ".ids.txt"));
+                break;
+            case "log-days":
+                _app.Level.TimelineManager.OnTimelineUpdated += (day, month, year) =>
+                    _log.LogInfo($"Day {day}/{month}/{year}, time {GameTime.time:0.000}");
                 break;
             case "pretend":
                 _session.Pretend = step.Argument;
@@ -320,7 +333,7 @@ internal sealed class DevScriptRunner : MonoBehaviour
             var people = level.CharacterManager.AllCharacters;
             var moved = people.Select(person => person.Transform.position - person.Position)
                 .OrderByDescending(way => way.magnitude).Take(3).Select(way => way.ToString("0.00"));
-            _log.LogInfo($"Status: {people.Count} people, moved most: {string.Join(" ", moved)}, time scale {Time.timeScale}, camera at {level.CameraLogic.GetFocalPoint()}");
+            _log.LogInfo($"Status: {people.Count} people, moved most: {string.Join(" ", moved)}, time scale {Time.timeScale}, paused {level.GameTime.IsPausedByUser}, speed {level.GameTime.TimeScaleIndex}, camera at {level.CameraLogic.GetFocalPoint()}");
         }
     }
 }

@@ -5,6 +5,7 @@ using TphCoop.Core.Messages;
 using TphCoop.Core.Session;
 using TphCoop.Plugin.Diagnostics;
 using TphCoop.Plugin.Menu;
+using TphCoop.Plugin.Mirror;
 using UnityEngine;
 
 namespace TphCoop.Plugin.Session;
@@ -107,7 +108,9 @@ internal sealed class HospitalVisit
         _deadline = now + Timeout;
         try
         {
+            MirrorPatches.Install();
             VisitGuard.Begin(_app, snapshot);
+            Entities.StartVisit();
             CurrentStep = Step.OpeningCareer;
             CareerStart.Open(_app, 0, isNew: false);
             _log.LogInfo($"Opening hospital {DisplayText.Clean(_levelId, SnapshotBegin.MaxIdBytes)}");

@@ -16,8 +16,8 @@ Every system in the base game and how it will sync. The generated inventory ([to
 |---|---|---|---|---|---|
 | Connection and invites | `SteamManager`, `SteamMatchmaking`, `SteamNetworking` | Not synced state | Invite, join, leave | M1.1, M1.2, M1.4, M1.11 | Built, Steam not tested on two PCs |
 | Level and career snapshot | `SaveSystem`, `Level`, `Metagame` | Full copy on join | | M1.5 to M1.7 | Testing |
-| Entity IDs | `EntityManager`, `Entity` | Assigned by host | | M2.3 | Planned |
-| Clock, speed, pause | `GameTime`, `TimelineManager` | Stream | Pause, change speed | M2.4 | Planned |
+| Entity IDs | `EntityManager`, `Entity` | Assigned by host | | M2.3 | Testing |
+| Clock, speed, pause | `GameTime`, `TimelineManager` | Stream | Pause, change speed | M2.4 | Testing |
 | Timers | `TimerManager`, `Timer` | Results | | M6.13 | Planned |
 
 ## World and building

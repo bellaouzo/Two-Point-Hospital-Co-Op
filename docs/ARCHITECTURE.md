@@ -68,7 +68,7 @@ A system is not finished until it has all five, a row in [SYNC-MATRIX.md](SYNC-M
 
 | Called from `Level.Update` | Client | Note |
 |---|---|---|
-| `GameTime` | Runs | Effects and animations need a clock. It has to follow the host (M2.4). Until then pause and speed only change the client's own picture |
+| `GameTime` | Split | Runs, but pause, speed and counters follow the host (`HospitalClock`) |
 | `TopDownCameraLogic`, `LevelCameraManager` | Runs | Personal |
 | `AudioListenerManager`, `HospitalAudioMixerManager`, `HospitalAudioAmbienceManager` | Runs | |
 | `CursorManager` | Runs | Previews are local, confirmed actions become commands |
@@ -84,7 +84,7 @@ A system is not finished until it has all five, a row in [SYNC-MATRIX.md](SYNC-M
 | `MonoBeastManager` | Split | The cursor changes, the beasts stand still |
 | `CharacterLookAtManager` | Runs | Visual only |
 | `TimerManager` | Off | Only behaviour trees make timers |
-| `TimelineManager` | Off | Date follows the host, and each listener needs a decision |
+| `TimelineManager` | Split | Goes to the host's date and still counts each day itself, so menus hear about it. What else listens is in `HostOnly` |
 | `TutorialManager` | Runs | Points at this player's own menus. The step comes from the host (M6.6) |
 | `InWorldMessages`, `StatusIconManager` | Runs | |
 | `JobApplicantManager` | Off | Pools come from the host. Until M4.1 the hire list says "XX Days" |
@@ -113,7 +113,19 @@ These do not go through `Level.Update` and need their own patch:
 
 Menus and buttons are not blocked yet. What a client does in them changes its own copy until the card of that system turns it into a command.
 
-Managers that are not in `Level.Update` but react to events (`FinanceManager`, `ResearchManager`, `PrestigeTracker`, `LevelStatsDatabase`, `GameplayStatsTracker` and others) need their event handlers sorted in the same way. That is card M2.2.
+**Events.** The game has about 720 event handlers in 280 classes. Applying a result raises the same events as on the host, so each handler has one of three jobs:
+
+| The handler | On the client | Examples |
+|---|---|---|
+| Shows something | Runs | Menus, `SFXManager`, `StatusIconManager`, `RoomLightingManager` |
+| Keeps lists that come out the same on both sides, or cleans up after something that is gone | Runs | `Room`, `ReceptionManager`, `ItemSpawnLimits`, the energy bill |
+| Decides or counts something | Blocked, the host sends the outcome | `LevelStatsDatabase`, `ReputationTracker`, `StaffWorkScheduler`, goals, challenges |
+
+`HostOnly` lists everything that is blocked. A new sync system looks there first: whatever it covers has to arrive as a result. `FinanceManager.ModifyBalance` shows the amount in the world and leaves the balance alone. The career listens through `LevelEventsIntermediary`, which is cut off as a whole.
+
+To check the list, use the step `raise-event all` between two dumps (`docs/TESTING.md`). The adviser's triggers still remember what they saw. Nothing reads that on a client.
+
+`MirrorPatches` are installed at the first visit, because they take about half a second. A singleplayer game never has them.
 
 While the career map is visible, `Level.Update` returns without running the hospital. In co-op the hospital must keep running for the other player (card M7.2).
 
@@ -121,17 +133,30 @@ While the career map is visible, `Level.Update` returns without running the hosp
 
 Applying a result should call the game's own methods where possible, because they also update visuals, sounds and menus. The danger is that they also change money, stats and reputation. So:
 
-1. While a result is applied, a flag marks the code as "applying from network".
-2. Simulation handlers are switched off on the client at the point where they write state. `FinanceManager.ModifyBalance` is the model example: on the client it does nothing, and the balance arrives as its own result.
-3. A debug build reports any write to synced state that happens without that flag.
+1. What decides or counts is blocked on the client, at the point where it writes (`HostOnly`).
+2. The outcome arrives as its own result with the final value.
+3. The hash check (M2.12) finds what slipped through.
+
+Some of the game's events are orders at the same time: `CharacterEvents.OnStaffFired` also fires the person, and `BuildEvents.OnRoomItemAdded` also ends the player's own item editing. Read `BuildEvents` and `CharacterEvents` before raising one for a result.
+
+## The shared clock
+
+`HospitalClock` runs on both sides while both are in the hospital.
+
+- The host sends the time 4 times per second and at once when something changes. The client goes on by itself in between, but never into a day that the host has not reached, so its calendar never goes back.
+- Either player can pause or change speed. A client's buttons show the wish at once, and time follows when the host answers.
+- A menu does not stop time while two play. It does again as soon as the friend is gone.
+- A story message or the career map on the host stops time for both, and the client is told why.
+- When the host is silent for a second, the client's time stands still.
 
 ## Entity IDs
 
 - Loaded entities already share IDs, because the save stores them.
-- Scenery is the exception. It is not saved, so each side numbers it differently ([GAME-INTERNALS.md](GAME-INTERNALS.md)).
-- When the client creates an entity for a result, `EntityManager.AddEntity` returns the ID that the host sent.
-- Everything else the client creates (blueprints, an item on the cursor) gets an ID from a reserved high range and is never sent.
+- `Entities.Create` makes entities for a result: `EntityManager.AddEntity` then returns the IDs that the host sent, in order.
+- Everything else the client makes (scenery, blueprints, an item on the cursor) gets an ID from 1,000,000,000 up. It is never sent. The game's own counter does not move.
+- `Entities.Find` looks up an entity by its ID without searching the whole list. It works on both sides and never finds local ones.
 - When the host confirms a placement, the client's preview is replaced by the real entity.
+- `CharacterManager.TakeNextCharacterID` works the same way for the second number that people have.
 
 Game content such as room types and illnesses is not an entity. It is sent by the asset ID that the save system already uses.
 
@@ -147,7 +172,7 @@ Editing takes a **lock** on a room, item or staff member. The host owns all lock
 2. Host waits until nobody edits a room or carries something, because the game drops both when it loads (`docs/GAME-INTERNALS.md`). Then it pauses and serializes `Metagame` and `Level` to memory, plus co-op state the game does not save (locks, open decisions).
 3. Host sends it in chunks. The game's loading screen covers the host's hospital and its clock stands still, so nothing can change. Esc on the host stops the joining.
 4. Client loads it from a temporary folder, using the game's normal loading. From here until it is back in the main menu, `VisitGuard` protects its own saves, profile, Steam statistics and achievements.
-5. Client reports ready, and the host plays on. The client shows the hospital but does not simulate, so it stands in the moment of the snapshot until M2 sends what happens.
+5. Client reports ready, and the host plays on. The client shows the hospital but does not simulate, so everything but the clock stands in the moment of the snapshot until M2 sends what happens.
 
 From the launcher, step 1 happens by itself. The launcher writes the player's choice into `BepInEx\tphcoop-start.txt` (`StartRequest`), and the mod reads and deletes it at the start. It counts for 10 minutes and for one start. It is a file and not a command line option, because other programs can read the command line and the friend's address is private. The game has the last word about a career slot: the launcher only sees files, so an existing career is never replaced, and one that cannot be read is not taken for an empty slot.
 
@@ -160,7 +185,9 @@ When the host closes the hospital or loads another one, the client goes back to 
 | `HospitalVisit` | Client | Opens the hospital and leads back to the main menu |
 | `VisitGuard`, `VisitGuardPatches` | Client | Keeps the player's own game untouched |
 | `TimeFreeze` | Host | Holds the clock while the client joins |
-| `MirrorPatches`, `MirrorComponents`, `MirrorPeople` | Client | Keep the hospital from simulating |
+| `MirrorPatches`, `HostOnly`, `MirrorComponents`, `MirrorPeople` | Client | Keep the hospital from simulating |
+| `HospitalClock` | Both | One clock, see above |
+| `Entities` | Both | Shared IDs, see above |
 
 Rejoining, changing hospital and full resync all use these steps.
 
