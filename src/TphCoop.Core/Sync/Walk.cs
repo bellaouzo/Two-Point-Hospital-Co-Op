@@ -6,16 +6,15 @@ namespace TphCoop.Core.Sync;
 /// <summary>The last places of one person, and where they were at any moment in between.</summary>
 public sealed class Walk
 {
-    /// <summary>Nobody walks this far between two messages, so it was a jump.</summary>
-    private const float MaxStep = 1.5f;
     private const int MaxPlaces = 32;
 
-    private readonly List<(float Time, Place Place)> _places = new();
+    private readonly List<(float Time, Place Place, bool IsJump)> _places = new();
 
     /// <param name="time">When they were there.</param>
-    /// <param name="previous">Until when they certainly stood at their last place, if that is later than when they got there.</param>
+    /// <param name="previous">Time of the message before this one.</param>
+    /// <param name="kind">How they got there.</param>
     /// <param name="place">Where they are.</param>
-    public void Add(float time, float previous, in Place place)
+    public void Add(float time, float previous, StepKind kind, in Place place)
     {
         if (_places.Count > 0)
         {
@@ -25,13 +24,13 @@ public sealed class Walk
                 return;
             }
 
-            if (previous > last.Time && previous < time)
+            if (kind == StepKind.Start && previous > last.Time && previous < time)
             {
-                _places.Add((previous, new Place(last.Place.X, last.Place.Y, last.Place.Z, last.Place.Heading, 0)));
+                _places.Add((previous, new Place(last.Place.X, last.Place.Y, last.Place.Z, last.Place.Heading, 0), false));
             }
         }
 
-        _places.Add((time, place));
+        _places.Add((time, place, kind == StepKind.Jump));
         if (_places.Count > MaxPlaces)
         {
             _places.RemoveRange(0, _places.Count - MaxPlaces);
@@ -58,7 +57,7 @@ public sealed class Walk
         }
 
         var to = _places[1];
-        if (from.Place.DistanceTo(to.Place) > MaxStep)
+        if (to.IsJump)
         {
             return from.Place;
         }

@@ -1,6 +1,6 @@
 # Protocol
 
-This describes protocol version **5**. The session, snapshot, clock and people messages exist in code, and a test compares their table with it. Everything from *Commands* on is still a plan.
+This describes protocol version **6**. The session, snapshot, clock and people messages exist in code, and a test compares their table with it. Everything from *Commands* on is still a plan.
 
 ## Rules
 
@@ -131,18 +131,19 @@ Numbers that are infinite or "not a number" are refused.
 
 | Number | Message | Sender | Channel | Fields |
 |---|---|---|---|---|
-| 130 | **PatientArrived** | Host | Main | Time (float), entity ID, person number (small number), content IDs of the kind of patient and the illness, female (yes or no), keys of first and last name (128 each), place, looks |
+| 130 | **PersonArrived** | Host | Main | Time (float), entity ID, kind (1 byte: 1 patient, 2 staff, 3 visitor, 4 ghost), content IDs of the definition and the illness (0 for none), female (yes or no), keys of first and last name (128 each), place, looks, career (only for staff) |
 | 131 | **PersonLeft** | Host | Main | Time (float), entity ID |
 | 132 | **PersonActed** | Host | Main | Time (float), entity ID, visible (yes or no), content ID of the set of animations, entity ID of the item in use or 0, number of the interaction (1 byte), at most 16 actors |
-| 133 | **PeopleMoved** | Host | Movement | Time and time of the message before (floats), at most 60 times an entity ID and a place |
+| 133 | **PeopleMoved** | Host | Movement | Time and time of the message before (floats), at most 60 steps: entity ID, kind (1 byte: 0 walked, 1 stood still until the message before, 2 jumped, and 4 more on the ground), place, which has no Y on the ground |
+| 134 | **VehicleActed** | Host | Main | Time (float), vehicle number (small number), gone (yes or no), content ID of the definition, the game's number for the stop (32-bit), model (1 byte), actor or none |
 
-- **Looks:** content IDs of skin, eyes, hair and mask (0 for none), then the parts of the body and of the mask, at most 64 each: shape and two materials (content IDs), what the materials are for and tags (1 byte each).
-- **Actor:** number (1 byte: 0 the person, 1 the item, from 2 on extra things), changed settings (number, 1 byte, and float), and, if a new animation has begun, its number (32-bit), progress, length and blend time (floats).
+- **Looks:** content IDs of skin, eyes, hair, mask and outfit (0 for none), then the parts of the body and of the mask, at most 64 each: shape and two materials (content IDs), what the materials are for and tags (1 byte each).
+- **Career:** rank (1 byte, 0 to 4), experience and happiness (floats), pay (32-bit), key of the text for being fired (128), at most 32 traits (content IDs), at most 16 qualifications (content ID and learned points, float).
+- **Actor:** number (1 byte: 0 the person or vehicle, 1 the item, from 2 on extra things), changed settings (number, 1 byte, and float), and, if a new animation has begun, its number (32-bit), progress, length and blend time (floats).
 
-1. Times count game seconds since the client came in, on the host. The client shows the moment about 0.17 seconds before the newest one, and does everything when that moment reaches it.
-2. When the client comes in, the host sends one PersonActed and one place for everybody. From then on only changes.
-3. **PeopleMoved** comes 15 times per second, also when it is empty, because the client's playhead follows it. Somebody who stops is sent three times.
-4. Whoever was not in the message before stood still until then. A step of more than 1.5 m is a jump and is not smoothed.
+1. Times count game seconds since the client came in, on the host. The client shows a moment a little before the newest one, and does everything when that moment reaches it. How far before depends on how irregularly messages arrive: 0.17 seconds at best (`Playhead`).
+2. When the client comes in, the host sends one PersonActed and one place for everybody, and one VehicleActed for each vehicle. From then on only changes. Vehicles are counted from 0, first the ones that were in the snapshot, in its order.
+3. **PeopleMoved** comes 15 times per second, also when it is empty. Somebody who stops is sent three times, and everybody again every 5 seconds, because these messages can get lost.
 
 ## Handshake
 

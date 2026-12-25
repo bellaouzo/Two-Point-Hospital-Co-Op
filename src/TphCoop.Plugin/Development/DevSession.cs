@@ -2,11 +2,13 @@ using System;
 using System.Collections;
 using BepInEx.Logging;
 using TH20;
+using TphCoop.Core.Development;
 using TphCoop.Core.Messages;
 using TphCoop.Core.Session;
 using TphCoop.Core.Transport;
 using TphCoop.Plugin.Diagnostics;
 using TphCoop.Plugin.Session;
+using UnityEngine;
 
 namespace TphCoop.Plugin.Development;
 
@@ -27,9 +29,12 @@ internal sealed class DevSession
     /// <summary>What to get wrong in the handshake, to see how it is refused.</summary>
     public string Pretend { get; set; } = "nothing";
 
+    /// <summary>One of the connections in docs/TESTING.md, or empty for a perfect one.</summary>
+    public string Network { get; set; } = "";
+
     public IEnumerator Host(App app, string password)
     {
-        _runner.Begin(CoopSession.Host(Traffic.Follow(DirectIpTransport.Host(thisPcOnly: true)), Describe(app, "Host"), password));
+        _runner.Begin(CoopSession.Host(Follow(DirectIpTransport.Host(thisPcOnly: true)), Describe(app, "Host"), password));
         yield break;
     }
 
@@ -38,7 +43,7 @@ internal sealed class DevSession
         // The other copy may still be starting, so an address where nobody answers is tried again.
         while (true)
         {
-            var session = CoopSession.Join(Traffic.Follow(DirectIpTransport.Join("127.0.0.1")), Describe(app, "Client"), password);
+            var session = CoopSession.Join(Follow(DirectIpTransport.Join("127.0.0.1")), Describe(app, "Client"), password);
             _runner.Begin(session);
             while (session.State != SessionState.Joined && _runner.Current != null)
             {
@@ -51,6 +56,11 @@ internal sealed class DevSession
             }
         }
     }
+
+    private ITransport Follow(ITransport transport) => Traffic.Follow(
+        SlowTransport.Find(Network) is { } slow
+            ? new SlowTransport(transport, () => Time.realtimeSinceStartupAsDouble, slow.RoundTrip, slow.Loss)
+            : transport);
 
     public IEnumerator WaitJoined()
     {

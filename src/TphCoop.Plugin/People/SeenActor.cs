@@ -31,7 +31,8 @@ internal sealed class SeenActor
 
         for (var i = 0; i < settings.Length && i < PersonActed.MaxSettings; i++)
         {
-            if (!settings[i].IsSent)
+            // Walking follows from the speed, but at the beginning the guest's person was standing.
+            if (!settings[i].IsSent && (!isNew || settings[i].Type == AnimatorControllerParameterType.Trigger))
             {
                 continue;
             }

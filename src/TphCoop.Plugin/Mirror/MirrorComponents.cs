@@ -5,6 +5,7 @@ using HarmonyLib;
 using TH20;
 using TH20.Assets.Code.Game.Characters;
 using TphCoop.Plugin.Diagnostics;
+using TphCoop.Plugin.People;
 
 namespace TphCoop.Plugin.Mirror;
 
@@ -62,6 +63,12 @@ internal static class MirrorComponents
             var person = part.GetOwner<Character>();
             person.Level.StatusIconManager.ShowStatusIcon(person, StatusIcon.Type.WaitForBuiltRoom);
         },
+    };
+
+    /// <summary>The same for what these do after the animations.</summary>
+    private static readonly Dictionary<Type, Action<EntityTickComponent>> s_lateReplacement = new()
+    {
+        [typeof(GhostComponent)] = Ghosts.Fade,
     };
 
     private static readonly HashSet<Type> s_simulation = new()
@@ -142,14 +149,22 @@ internal static class MirrorComponents
             for (var j = 0; j < parts.Count; j++)
             {
                 var part = parts[j];
-                if (KindOf(part.GetType()) != Kind.Visual || !part.IsComponentTickEnabled())
+                var replacement = s_lateReplacement.TryGetValue(part.GetType(), out var found) ? found : null;
+                if ((replacement == null && KindOf(part.GetType()) != Kind.Visual) || !part.IsComponentTickEnabled())
                 {
                     continue;
                 }
 
                 try
                 {
-                    part.LateTick();
+                    if (replacement != null)
+                    {
+                        replacement(part);
+                    }
+                    else
+                    {
+                        part.LateTick();
+                    }
                 }
                 catch (Exception exception)
                 {

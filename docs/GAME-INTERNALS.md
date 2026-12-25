@@ -196,6 +196,15 @@ Sending animations, interactions and places is enough for a client's people to l
 - Unity goes on with the animations of somebody whom the camera cannot see, but does not move their body.
 - `Patient` picks its looks in `CreateVisuals`. The constructor can leave that out, and `CharacterVisual.RestoreModules` builds a body from parts that are already chosen.
 
+### Who comes and goes (read)
+
+- There are four kinds in `CharacterManager.AllCharacters`: `Patient`, `Staff`, `Visitor`, and ghosts, which are a plain `Character` with a `GhostDefinition`. Ghosts have no body parts and no spine.
+- `Staff` is made from a `JobApplicant`, and both of its useful constructors roll dice. New staff are in the list as soon as the player holds them on the cursor, before they are hired.
+- `ArrivalMethodVehicle` picks a stop and a model at random. An event in the vehicle's animation lets the passengers out, and another one removes it. The number of a stop is a hash of its path in the scene.
+- `GhostComponent.LateTick` fades a ghost, and also decides when it haunts, drops slime and is gone.
+- People, vehicles and items have one animation layer (tested with 83 sets of animations).
+- The console commands in `CharacterManager.RegsiterDebugCommands` can make people sick, angry or dead. The step `make` uses some of them.
+
 ## Story (read)
 
 - `LevelScriptManager` runs a behaviour tree per hospital. Its action nodes create objectives, show messages, award stars and money, unlock hospitals and start challenges.

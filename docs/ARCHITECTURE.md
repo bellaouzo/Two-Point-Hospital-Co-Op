@@ -105,7 +105,8 @@ These do not go through `Level.Update` and need their own patch:
 |---|---|---|
 | `NavPath` | Off | Unity moves a `NavMeshAgent` by itself, so people are taken out of it. Where they are comes from the host |
 | Animation events | Split | Those that change needs, money, effects or items are blocked by name in `MirrorPeople`. Sounds, props and looks run |
-| Vehicles that bring people, new Mono Beasts | Off | Their animations create the people and beasts |
+| Vehicles that bring people | Split | They drive, but nobody gets out by their animation. People come from the host |
+| New Mono Beasts | Off | An animation creates them |
 | `MetagameObjectiveManager` | Off | Career goals |
 | `EnvironmentRatingCalculator` | Runs | A coroutine that recalculates from the map. To be tested in M5.9 |
 
@@ -155,18 +156,25 @@ The host sends what people look like, and the client plays it a moment later. Th
 
 | Class | Runs on | Job |
 |---|---|---|
+| `PeopleSync` | Both | Starts the classes below with a hospital and stops them with it |
 | `PeopleSender` | Host | After every frame, compares each person with what was sent before. Actions at once, places 15 times per second |
-| `SeenActor` | Host | The same for one set of animations: the person, the item in use, or something extra |
+| `SeenActor` | Host | The same for one set of animations: the person, the item in use, a vehicle, or something extra |
 | `Playhead`, `Walk` (Core) | Client | The moment that is shown, and where somebody is between two places |
-| `PeopleReceiver` | Client | Creates, removes and moves people, and starts and ends interactions with the game's own code |
+| `Stage` | Client | Keeps everything until the playhead has reached it |
+| `PeopleReceiver` | Client | Moves people, and starts and ends interactions with the game's own code |
 | `ActorFollower` | Client | Keeps an animation at what the host plays |
-| `PatientLooks` | Both | Takes a patient's looks apart and builds them again |
+| `Newcomers`, `PersonLooks` | Both | Describe somebody new, and make the same person from it |
+| `VehicleSender`, `VehicleReceiver`, `Vehicles` | Both | The buses, taxis and ambulances that bring people |
+| `Ghosts` | Client | Fading in and out |
 
+- The playhead is 0.17 seconds behind at best. A long way to the host does not matter for it, only messages that come irregularly: then it stays further behind by itself, up to about a second.
+- The client's animations run up to 25% faster or slower to stay in step with the host's. Without that, each one ends a little early or late and then the wrong one follows.
+- Walking and standing follow from the speed, not from the host's animations. Otherwise people twitch when they start and stop.
 - Places are set twice per frame: before the animations, which need the speed, and after them, because they also move people.
 - Whatever a card adds about people gets the time of the stage clock and waits for the playhead. Otherwise it happens before the person is there.
 - The step `film` shows whether it works. Look at the pictures as well: numbers about places were perfect while bodies sat beside their chairs.
 
-Missing so far: staff and visitors who arrive (M2.6), vehicles (M2.6), slow connections (M2.7), items that appear for an interaction, such as a conversation (M2.9), changed outfits (M2.10).
+Missing so far: items that appear for an interaction, such as a conversation (M2.9), outfits that change later (M2.10), a VIP's own part (M6.8). Cars that only drive by are decoration, and each game has its own.
 
 ## Entity IDs
 

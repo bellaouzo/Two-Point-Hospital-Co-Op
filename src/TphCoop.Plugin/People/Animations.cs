@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using HarmonyLib;
 using TH20;
+using TphCoop.Plugin.Diagnostics;
 using UnityEngine;
 
 namespace TphCoop.Plugin.People;
@@ -12,6 +13,9 @@ internal static class Animations
     public const int Person = 0;
     public const int Item = 1;
     public const int FirstExtra = 2;
+
+    private const string Idle = "Idle";
+    private const string WalkSpeed = "WalkSpeed";
 
     private static readonly AccessTools.FieldRef<ObjectInteraction, List<GameObject>?> s_extras =
         AccessTools.FieldRefAccess<ObjectInteraction, List<GameObject>?>("_additionalActors");
@@ -54,10 +58,17 @@ internal static class Animations
             }
 
             s_settings[graph] = settings;
+            if (animator.layerCount > 1)
+            {
+                PluginLog.For("People").LogDebug($"{graph.name} has {animator.layerCount} layers, and only the first one is followed");
+            }
         }
 
         return settings;
     }
+
+    /// <summary>True when these animations go faster and slower with the person, so their progress says nothing.</summary>
+    public static bool IsWalking(Animator animator) => animator.HasParameter(WalkSpeed);
 
     public static float Read(Animator animator, in Setting setting) => setting.Type switch
     {
@@ -105,10 +116,10 @@ internal static class Animations
     }
 
     /// <summary>
-    /// A trigger is gone before anybody can read it, but the animation that it starts is sent. Walking follows from the speed.
+    /// What changes while people play. A trigger is gone before anybody can read it, but the animation that it starts is sent. Walking follows from the speed.
     /// </summary>
     private static bool IsSent(AnimatorControllerParameter setting) =>
-        setting.type != AnimatorControllerParameterType.Trigger && setting.name is not ("Idle" or "WalkSpeed");
+        setting.type != AnimatorControllerParameterType.Trigger && setting.name is not (Idle or WalkSpeed);
 
     public readonly struct Setting
     {

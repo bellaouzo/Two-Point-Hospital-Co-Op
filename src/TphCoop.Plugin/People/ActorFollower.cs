@@ -16,7 +16,18 @@ internal sealed class ActorFollower
     /// <summary>For a moment both can be right, because the guest's animation may change a frame earlier.</summary>
     private const float Patience = 0.1f;
 
+    /// <summary>
+    /// Standing and walking follow from the speed, which the guest has as well. Around the point where one becomes the other,
+    /// both sides change a few frames apart, and stepping in would only make people twitch.
+    /// </summary>
+    private const float WalkingPatience = 0.5f;
+
+    /// <summary>The same for the first animation after coming in, when a jump is not noticed.</summary>
+    private const float MaxFirstDrift = 0.02f;
+
     private PersonActed.Motion? _motion;
+    private RuntimeAnimatorController? _graph;
+    private bool _hasOwnSpeed;
     private float _since;
     private float _wrongFor;
 
@@ -24,10 +35,11 @@ internal sealed class ActorFollower
 
     public byte Number { get; }
 
-    /// <summary>The set of animations is another one now.</summary>
-    public void Forget() => _motion = null;
-
-    public void Apply(Animator animator, in PersonActed.Actor actor, float time)
+    /// <param name="animator">What plays the animations.</param>
+    /// <param name="actor">What the host has sent.</param>
+    /// <param name="time">When it happened.</param>
+    /// <param name="isFirst">The player has just come in, or this one has just appeared.</param>
+    public void Apply(Animator animator, in PersonActed.Actor actor, float time, bool isFirst)
     {
         var settings = Animations.SettingsOf(animator);
         for (var i = 0; i < actor.Settings.Count; i++)
@@ -41,39 +53,64 @@ internal sealed class ActorFollower
 
         if (actor.Motion is { } motion)
         {
+            if (_graph != animator.runtimeAnimatorController)
+            {
+                _graph = animator.runtimeAnimatorController;
+                _hasOwnSpeed = Animations.IsWalking(animator);
+            }
+
             _motion = motion;
             _since = time;
             _wrongFor = 0;
-            Play(animator, motion, motion.Progress);
+            if (_hasOwnSpeed && !isFirst)
+            {
+                return;
+            }
+
+            Play(animator, motion, motion.Progress, isFirst ? MaxFirstDrift : MaxDrift);
         }
     }
 
     /// <summary>Call it once per frame.</summary>
-    /// <returns>True when something was wrong and had to be put right.</returns>
-    public bool Check(Animator animator, float time, float passed)
+    /// <returns>For the log: what was wrong and had to be put right, or null.</returns>
+    public string? Check(Animator animator, float time, float passed)
     {
-        if (_motion is not { } motion || Animations.ReadState(animator, out _).fullPathHash == motion.State)
+        if (_motion is not { } motion || animator.runtimeAnimatorController != _graph)
         {
-            _wrongFor = 0;
-            return false;
+            return null;
         }
 
-        _wrongFor += passed;
-        if (_wrongFor < Patience)
+        var state = Animations.ReadState(animator, out _);
+        var progress = motion.Length > 0 && !_hasOwnSpeed ? motion.Progress + ((time - _since) / motion.Length) : motion.Progress;
+        if (state.fullPathHash == motion.State)
         {
-            return false;
+            _wrongFor = 0;
+            if (!_hasOwnSpeed)
+            {
+                // Without this, small differences add up and the guest's animation ends before or after the host's.
+                var behind = (progress - state.normalizedTime) * motion.Length;
+                animator.speed = Mathf.Clamp(1 + (behind * 2), 0.8f, 1.25f);
+            }
+
+            return null;
+        }
+
+        animator.speed = 1;
+        _wrongFor += passed;
+        if (_wrongFor < (_hasOwnSpeed ? WalkingPatience : Patience))
+        {
+            return null;
         }
 
         _wrongFor = 0;
-        var progress = motion.Length > 0 ? motion.Progress + ((time - _since) / motion.Length) : motion.Progress;
-        Play(animator, new PersonActed.Motion(motion.State, progress, motion.Length, 0.25f), progress);
-        return true;
+        Play(animator, new PersonActed.Motion(motion.State, progress, motion.Length, 0.25f), progress, MaxDrift);
+        return $"{state.fullPathHash} at {state.normalizedTime:0.00} instead of {motion.State} at {progress:0.00}";
     }
 
-    private static void Play(Animator animator, in PersonActed.Motion motion, float progress)
+    private static void Play(Animator animator, in PersonActed.Motion motion, float progress, float maxDrift)
     {
         var now = Animations.ReadState(animator, out _);
-        if (now.fullPathHash == motion.State && Math.Abs(now.normalizedTime - progress) * motion.Length < MaxDrift)
+        if (now.fullPathHash == motion.State && Math.Abs(now.normalizedTime - progress) * motion.Length < maxDrift)
         {
             return;
         }

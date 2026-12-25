@@ -86,6 +86,12 @@ public static class DevScript
         // Follow the next patient who arrives until they are gone, or for so many seconds: "film visit 60". Pictures and a list of what everybody
         // does go to film\<name>. scripts\compare-films.py puts those of both copies side by side.
         ["film"] = Film.IsMatch,
+        // Let something happen that would take long to wait for.
+        ["make"] = value => value is "ghost" or "visitor" or "staff" or "fired" or "deaths" or "angry" or "sick" or "vehicles",
+        // Write who is here and what they look like to dumps\<name>.people.txt.
+        ["dump-people"] = Word.IsMatch,
+        // From the next connection on: as slow and unreliable as in the table in docs/TESTING.md. Give it to both copies.
+        ["network"] = value => SlowTransport.Find(value) != null,
         // Wait for a second player, on this PC only.
         ["host"] = IsEmpty,
         ["host-with-password"] = Word.IsMatch,

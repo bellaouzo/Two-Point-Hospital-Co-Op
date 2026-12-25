@@ -13,69 +13,41 @@ using UnityEngine;
 
 namespace TphCoop.Plugin.People;
 
-/// <summary>
-/// The guest's people do what the host's did a moment ago. Everything waits until the <see cref="Playhead"/> has reached it, so
-/// that somebody sits down when they stand in front of the chair, and not while they still walk there.
-/// </summary>
+/// <summary>The guest's people do what the host's did a moment ago.</summary>
 internal sealed class PeopleReceiver
 {
-    /// <summary>How far to stay behind the host, in real time. A bit more than two messages about places.</summary>
-    private const float Delay = PeopleSender.Interval * 2.5f;
     private const float Blend = 0.25f;
 
     private static readonly FieldInfo s_stack = AccessTools.Field(typeof(Character), "_animationStack");
     private static readonly MethodInfo s_remove = AccessTools.Method(typeof(CharacterManager), "DestroyCharacterDeferred");
-    private static readonly MethodInfo s_levelComponents = AccessTools.Method(typeof(CharacterManager), "ApplyLevelComponents");
 
     private readonly ManualLogSource _log = PluginLog.For("People");
-    private Playhead _playhead = new();
-    private readonly Queue<(float Time, Action<Level> Do)> _waiting = new();
+    private readonly Stage _stage;
     private readonly Dictionary<int, FollowedPerson> _people = new();
     private Vector3 _place;
-    private bool _isInside;
 
-    public PeopleReceiver(MessageLink link)
+    public PeopleReceiver(MessageLink link, Stage stage)
     {
-        link.On(MessageTypes.PatientArrived, message => Wait(message.Time, level => Create(level, message)));
-        link.On(MessageTypes.PersonLeft, message => Wait(message.Time, level => Remove(level, message)));
-        link.On(MessageTypes.PersonActed, message => Wait(message.Time, level => Act(level, message)));
+        _stage = stage;
+        link.On(MessageTypes.PersonArrived, message => stage.Wait(message.Time, level => Newcomers.Create(level, message)));
+        link.On(MessageTypes.PersonLeft, message => stage.Wait(message.Time, level => Remove(level, message)));
+        link.On(MessageTypes.PersonActed, message => stage.Wait(message.Time, level => Act(level, message)));
         link.On(MessageTypes.PeopleMoved, OnMoved);
     }
-
-    public float Now => _playhead.Now;
 
     /// <summary>How often a person did something else than on the host and was put right.</summary>
     public int Corrections { get; private set; }
 
-    public int Jumps => _playhead.Jumps;
-
-    /// <summary>For the next hospital. Messages that are still on the way after the end are thrown away.</summary>
-    public void Restart(bool isInside)
+    /// <summary>For the next hospital.</summary>
+    public void Restart()
     {
-        _isInside = isInside;
-        _playhead = new Playhead();
-        _waiting.Clear();
         _people.Clear();
         Corrections = 0;
     }
 
     /// <summary>Call it once per frame, before the animations move on.</summary>
-    public void Update(Level level)
+    public void Update(Level level, float passed)
     {
-        var passed = Time.deltaTime;
-        _playhead.Advance(passed, Delay * Time.timeScale);
-        while (_waiting.Count > 0 && _waiting.Peek().Time <= _playhead.Now)
-        {
-            try
-            {
-                _waiting.Dequeue().Do(level);
-            }
-            catch (Exception exception)
-            {
-                PluginLog.Caught(nameof(PeopleReceiver), exception);
-            }
-        }
-
         var people = level.CharacterManager.AllCharacters;
         for (var i = 0; i < people.Count; i++)
         {
@@ -103,28 +75,18 @@ internal sealed class PeopleReceiver
         }
     }
 
-    private void Wait(float time, Action<Level> action)
-    {
-        if (!_isInside)
-        {
-            return;
-        }
-
-        _playhead.Receive(time);
-        _waiting.Enqueue((time, action));
-    }
-
     private void OnMoved(PeopleMoved moved)
     {
-        if (!_isInside)
+        if (!_stage.IsOpen)
         {
             return;
         }
 
-        _playhead.Receive(moved.Time);
+        _stage.Receive(moved.Time);
         for (var i = 0; i < moved.Steps.Count; i++)
         {
-            Follow(moved.Steps[i].Id).Walk.Add(moved.Time, moved.Previous, moved.Steps[i].Place);
+            var step = moved.Steps[i];
+            Follow(step.Id).Walk.Add(moved.Time, moved.Previous, step.Way, step.Place);
         }
     }
 
@@ -140,7 +102,7 @@ internal sealed class PeopleReceiver
 
     private void Move(Character person, FollowedPerson followed)
     {
-        if (followed.Walk.At(_playhead.Now) is not { } place)
+        if (followed.Walk.At(_stage.Now) is not { } place)
         {
             return;
         }
@@ -161,10 +123,13 @@ internal sealed class PeopleReceiver
     {
         foreach (var follower in followed.Actors)
         {
-            if (Animations.FindActor(person, follower.Number) is { } animator && follower.Check(animator, _playhead.Now, passed))
+            if (Animations.FindActor(person, follower.Number) is { } animator && follower.Check(animator, _stage.Now, passed) is { } wrong)
             {
                 Corrections++;
-                _log.LogDebug($"Put the animation of person {person.ID}, part {follower.Number}, right in {animator.runtimeAnimatorController.name}");
+                if (PluginLog.IsVerbose)
+                {
+                    _log.LogDebug($"Put right at {_stage.Now:0.00}: person {person.ID}, part {follower.Number}, {animator.runtimeAnimatorController.name}: {wrong}");
+                }
             }
         }
     }
@@ -184,14 +149,15 @@ internal sealed class PeopleReceiver
 
         Use(level, person, followed, acted);
         SetGraph(level, person, followed, acted.Graph);
-        followed.HasActed = true;
         foreach (var actor in acted.Actors)
         {
             if (Animations.FindActor(person, actor.Number) is { } animator)
             {
-                followed.Find(actor.Number).Apply(animator, actor, acted.Time);
+                followed.Find(actor.Number).Apply(animator, actor, acted.Time, isFirst: !followed.HasActed);
             }
         }
+
+        followed.HasActed = true;
     }
 
     /// <summary>Sitting down, opening a door, using a machine: the game's own code shows it on the person and on the item.</summary>
@@ -202,6 +168,14 @@ internal sealed class PeopleReceiver
         if (person.Interaction == wanted)
         {
             return;
+        }
+
+        foreach (var actor in followed.Actors)
+        {
+            if (Animations.FindActor(person, actor.Number) is { } animator)
+            {
+                animator.speed = 1;
+            }
         }
 
         followed.Actors.Clear();
@@ -230,6 +204,7 @@ internal sealed class PeopleReceiver
         {
             // Somebody who gets off a bus was never seen in another pose.
             person.PushAnimationGraph(graph, followed.HasActed ? Blend : 0);
+            person.Animator.speed = 1;
             followed.Actors.RemoveAll(actor => actor.Number == Animations.Person);
         }
 
@@ -238,33 +213,6 @@ internal sealed class PeopleReceiver
             // Every change is sent, so there is nothing to go back to.
             ((IList)s_stack.GetValue(person)).Clear();
         }
-    }
-
-    private void Create(Level level, PatientArrived arrived)
-    {
-        if (GameContent.Find<PatientDefinition>(level, arrived.Definition) is not { } definition
-            || GameContent.Find<IllnessDefinition>(level, arrived.Illness) is not { } illness)
-        {
-            _log.LogWarning($"Patient {arrived.Id} is of a kind that this game does not know");
-            return;
-        }
-
-        var name = new CharacterName { FirstName = new LocalisedString(arrived.FirstName), LastName = new LocalisedString(arrived.LastName) };
-        var place = new Vector3(arrived.Place.X, arrived.Place.Y, arrived.Place.Z);
-        var sex = arrived.IsFemale ? Character.Sex.Female : Character.Sex.Male;
-        Entities.Create(new[] { arrived.Id }, () =>
-        {
-            var patient = new Patient(
-                definition, illness, level, level.VisualManager, sex, name, arrived.Number, place, navDisabled: true, delayedVisualCreation: true);
-            patient.RotationY = arrived.Place.Heading;
-            MirrorPeople.Hold(patient.NavPath, patient);
-            PatientLooks.Build(patient, arrived.Looks);
-            level.CharacterManager.Patients.Add(patient);
-            level.CharacterManager.AllCharacters.Add(patient);
-            level.CharacterEvents.OnPatientSpawned.InvokeSafe(patient);
-            s_levelComponents.Invoke(level.CharacterManager, new object[] { patient });
-        });
-        _log.LogDebug($"Patient {arrived.Id} arrived");
     }
 
     private void Remove(Level level, PersonLeft left)

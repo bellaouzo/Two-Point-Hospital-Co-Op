@@ -2,87 +2,18 @@ using System.Collections.Generic;
 
 namespace TphCoop.Core.Messages;
 
-/// <summary>A new patient. What the game picks at random for them is in it, so nothing is picked again.</summary>
-public readonly struct PatientArrived : IMessage
-{
-    public const int MaxNameBytes = 128;
-
-    public PatientArrived(
-        float time, int id, int number, int definition, int illness, bool isFemale, string firstName, string lastName, Place place, Looks looks)
-    {
-        Time = time;
-        Id = id;
-        Number = number;
-        Definition = definition;
-        Illness = illness;
-        IsFemale = isFemale;
-        FirstName = firstName;
-        LastName = lastName;
-        Place = place;
-        Looks = looks;
-    }
-
-    /// <summary>On the host's stage clock, see <see cref="Sync.Playhead"/>.</summary>
-    public float Time { get; }
-
-    public int Id { get; }
-
-    /// <summary>The second number that every person has. It is only in the name that developers see.</summary>
-    public int Number { get; }
-
-    public int Definition { get; }
-
-    public int Illness { get; }
-
-    public bool IsFemale { get; }
-
-    /// <summary>The game's key for the name, because both players can use different languages.</summary>
-    public string FirstName { get; }
-
-    public string LastName { get; }
-
-    public Place Place { get; }
-
-    public Looks Looks { get; }
-
-    public void Write(MessageWriter writer)
-    {
-        writer.Single(Time);
-        writer.EntityId(Id);
-        writer.EntityId(Number);
-        writer.ContentId(Definition);
-        writer.ContentId(Illness);
-        writer.Bool(IsFemale);
-        writer.Text(FirstName, MaxNameBytes);
-        writer.Text(LastName, MaxNameBytes);
-        Place.Write(writer);
-        Looks.Write(writer);
-    }
-
-    internal static PatientArrived Read(MessageReader reader) => new(
-        reader.Single(),
-        reader.EntityId(),
-        reader.EntityId(),
-        reader.ContentId(),
-        reader.ContentId(),
-        reader.Bool(),
-        reader.Text(MaxNameBytes),
-        reader.Text(MaxNameBytes),
-        Place.Read(reader),
-        Looks.Read(reader));
-}
-
 /// <summary>The parts that a person's body and clothes are made of, all as content IDs. 0 stands for none.</summary>
 public readonly struct Looks
 {
     public const int MaxParts = 64;
 
-    public Looks(int skin, int eyes, int hair, int mask, IReadOnlyList<Part> body, IReadOnlyList<Part> maskParts)
+    public Looks(int skin, int eyes, int hair, int mask, int outfit, IReadOnlyList<Part> body, IReadOnlyList<Part> maskParts)
     {
         Skin = skin;
         Eyes = eyes;
         Hair = hair;
         Mask = mask;
+        Outfit = outfit;
         Body = body;
         MaskParts = maskParts;
     }
@@ -96,6 +27,9 @@ public readonly struct Looks
     /// <summary>What an illness puts over the body, such as a light bulb for a head.</summary>
     public int Mask { get; }
 
+    /// <summary>What staff wear instead of their normal clothes.</summary>
+    public int Outfit { get; }
+
     public IReadOnlyList<Part> Body { get; }
 
     public IReadOnlyList<Part> MaskParts { get; }
@@ -106,12 +40,19 @@ public readonly struct Looks
         writer.ContentId(Eyes);
         writer.ContentId(Hair);
         writer.ContentId(Mask);
+        writer.ContentId(Outfit);
         WriteParts(writer, Body);
         WriteParts(writer, MaskParts);
     }
 
     internal static Looks Read(MessageReader reader) => new(
-        reader.ContentId(), reader.ContentId(), reader.ContentId(), reader.ContentId(), ReadParts(reader), ReadParts(reader));
+        reader.ContentId(),
+        reader.ContentId(),
+        reader.ContentId(),
+        reader.ContentId(),
+        reader.ContentId(),
+        ReadParts(reader),
+        ReadParts(reader));
 
     private static void WriteParts(MessageWriter writer, IReadOnlyList<Part> parts)
     {

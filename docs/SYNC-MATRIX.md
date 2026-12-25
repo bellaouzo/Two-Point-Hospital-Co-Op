@@ -39,10 +39,10 @@ Every system in the base game and how it will sync. The generated inventory ([to
 
 | System | Main classes | How | Player actions | Card | Status |
 |---|---|---|---|---|---|
-| Spawn and despawn | `CharacterManager`, `ArrivalsManager`, `DeparturesManager` | Results | | M2.6, M4.9 | Building, only patients |
-| Movement | `NavPath`, `Character` | Stream | | M2.7 | Building, trial done |
-| Animation and interactions | `CharacterAnimationController`, `ObjectInteraction` | Results | | M2.8, M2.9 | Building, trial done |
-| Looks and names | `CharacterVisual`, `CharacterNameGenerator` | Results | Rename, change outfit | M2.10, M4.8 | Building, only new patients |
+| Spawn and despawn | `CharacterManager`, `ArrivalsManager`, `DeparturesManager` | Results | | M2.6, M4.9 | Testing |
+| Movement | `NavPath`, `Character` | Stream | | M2.7 | Testing |
+| Animation and interactions | `CharacterAnimationController`, `ObjectInteraction` | Results | | M2.8, M2.9 | Animations testing, interactions building |
+| Looks and names | `CharacterVisual`, `CharacterNameGenerator` | Results | Rename, change outfit | M2.10, M4.8 | Building, only when somebody arrives |
 | Queues | `Room`, `QueuePathManager`, `ReceptionManager` | Results | Reorder, move, call in | M2.11, M4.12 | Planned |
 | Applicants | `JobApplicantManager`, `JobApplicantPool` | Results | Hire | M4.1 | Planned |
 | Carrying staff | `CursorStaffHeld`, `StaffPickedUpState` | Stream while held | Pick up, drop | M4.2 | Planned |

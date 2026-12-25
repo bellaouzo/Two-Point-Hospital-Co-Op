@@ -189,6 +189,15 @@ internal sealed class DevScriptRunner : MonoBehaviour
                 _app.Level.CameraLogic.SetFocalPoint(
                     _app.Level.CharacterManager.AllCharacters[int.Parse(step.Argument)].Transform.position, snap: false);
                 break;
+            case "make":
+                DevPeople.Make(_app.Level, step.Argument);
+                break;
+            case "dump-people":
+                DevPeople.Write(_app.Level, Path.Combine(_folder, "dumps", step.Argument + ".people.txt"));
+                break;
+            case "network":
+                _session.Network = step.Argument;
+                break;
             case "raise-event":
                 DevEvents.Raise(_app.Level, step.Argument);
                 break;
@@ -335,7 +344,7 @@ internal sealed class DevScriptRunner : MonoBehaviour
                 $"game time {level.GameTime.CurrentGameTime:0}, organisation '{level.OrganisationName}'");
 
             var people = level.CharacterManager.AllCharacters;
-            _log.LogInfo($"Status: {people.Count} people, put right {PeopleSync.Current?.Receiver?.Corrections} times, {PeopleSync.Current?.Receiver?.Jumps} jumps, time scale {Time.timeScale}, paused {level.GameTime.IsPausedByUser}, speed {level.GameTime.TimeScaleIndex}, camera at {level.CameraLogic.GetFocalPoint()}");
+            _log.LogInfo($"Status: {people.Count} people, {PeopleSync.Current?.Status}, time scale {Time.timeScale}, paused {level.GameTime.IsPausedByUser}, speed {level.GameTime.TimeScaleIndex}, camera at {level.CameraLogic.GetFocalPoint()}");
         }
     }
 }

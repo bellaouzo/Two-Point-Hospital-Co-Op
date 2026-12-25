@@ -119,6 +119,10 @@ The step `film <name> <seconds>` follows the next patient who arrives, with the 
 
 - *Place* is the person, *body* is their spine. Bodies are only compared while both cameras see them, because Unity does not move the others.
 - Always look at the video too. It shows what nobody thought of measuring.
+- `make <what>` lets something happen on the host: `ghost`, `visitor`, `staff`, `fired`, `deaths`, `angry`, `sick`, `vehicles`. `add-patients 270` fills the hospital.
+- `network normal` before `host` and `join`, in both copies, makes the connection as slow as in the table below.
+- `dump-people <name>` writes who is here, with names, ranks, traits, looks and body parts. Pause first, then compare both files.
+- With verbose logging, the log has the traffic, the time per frame, and every animation that had to be put right.
 - Six minutes take about 450 MB for each copy, in `film` in the test profiles.
 
 ## Steam, without the game
@@ -175,6 +179,21 @@ Leave out lines that do not apply, and say so on the card.
 | Snapshot damaged or cancelled | Client returns to the menu, host unaffected |
 | Desync | Repaired and logged |
 | Error inside the mod | Logged once, game keeps running |
+
+## Measured: people
+
+Two copies on one PC, hospital 901, 45 to 75 seconds each.
+
+| | 35 people | 300 people, normal speed | 300 people, highest speed |
+|---|---|---|---|
+| Connection | Perfect | Normal | Normal |
+| Distance from the host's place, typical and 99% | 0.4 cm, 1 cm | 0.4 cm, 2 cm | 0.5 cm, 6 cm |
+| Animations put right | 0 | 0 | Not measured since the last change |
+| Most that was sent per second | 5 KB | 43 KB | 55 KB |
+| Time per frame, host and client | 0.1 ms, 0.15 ms | 0.9 ms, 0.8 ms | 1.1 ms, 0.9 ms |
+| Behind the host | 0.17 s | 0.4 to 0.6 s | 0.4 to 0.6 s |
+
+With 30 people on the connection *Bad*, places were just as exact and the client was 0.6 to 1.1 seconds behind.
 
 ## Connection profiles
 

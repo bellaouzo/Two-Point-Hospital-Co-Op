@@ -7,7 +7,7 @@ namespace TphCoop.Core.Messages;
 public static class MessageTypes
 {
     /// <summary>Goes up with every change to a message.</summary>
-    public const int ProtocolVersion = 5;
+    public const int ProtocolVersion = 6;
 
     public static readonly MessageType<Hello> Hello = new(1, Sender.Client, Channel.Main, Messages.Hello.Read);
     public static readonly MessageType<Accept> Accept = new(2, Sender.Host, Channel.Main, Messages.Accept.Read);
@@ -25,14 +25,16 @@ public static class MessageTypes
     public static readonly MessageType<ChangeSpeed> ChangeSpeed = new(40, Sender.Client, Channel.Main, Messages.ChangeSpeed.Read);
     public static readonly MessageType<Clock> Clock = new(70, Sender.Host, Channel.Main, Messages.Clock.Read);
 
-    public static readonly MessageType<PatientArrived> PatientArrived = new(130, Sender.Host, Channel.Main, Messages.PatientArrived.Read);
+    public static readonly MessageType<PersonArrived> PersonArrived = new(130, Sender.Host, Channel.Main, Messages.PersonArrived.Read);
     public static readonly MessageType<PersonLeft> PersonLeft = new(131, Sender.Host, Channel.Main, Messages.PersonLeft.Read);
     public static readonly MessageType<PersonActed> PersonActed = new(132, Sender.Host, Channel.Main, Messages.PersonActed.Read);
     public static readonly MessageType<PeopleMoved> PeopleMoved = new(133, Sender.Host, Channel.Movement, Messages.PeopleMoved.Read);
+    public static readonly MessageType<VehicleActed> VehicleActed = new(134, Sender.Host, Channel.Main, Messages.VehicleActed.Read);
 
     public static readonly IReadOnlyList<MessageType> All = new MessageType[]
     {
         Hello, Accept, Reject, Ready, Goodbye, Ping, Pong, SnapshotBegin, SnapshotChunk, HospitalStatus, SnapshotProgress,
-        ChangeSpeed, Clock, PatientArrived, PersonLeft, PersonActed, PeopleMoved,
+        ChangeSpeed, Clock, PersonArrived, PersonLeft, PersonActed, PeopleMoved,
+        VehicleActed,
     };
 }

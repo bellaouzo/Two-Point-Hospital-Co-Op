@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using BepInEx.Logging;
 using TH20;
 using TphCoop.Core.Messages;
 using TphCoop.Plugin.Diagnostics;
@@ -20,7 +19,12 @@ internal sealed class PeopleSender
     /// <summary>A place is sent this often after somebody has stopped, because these messages can get lost.</summary>
     private const int Repeats = 3;
 
-    private readonly ManualLogSource _log = PluginLog.For("People");
+    /// <summary>Everybody's place is sent again after so many messages, in case the last one about them got lost.</summary>
+    private const int Refresh = 75;
+
+    /// <summary>Metres in one frame. Nobody walks that fast, so they were put there.</summary>
+    private const float MaxStep = 1;
+
     private readonly MessageLink _link;
     private readonly Dictionary<int, SeenPerson> _seen = new();
     private readonly List<int> _gone = new();
@@ -29,6 +33,7 @@ internal sealed class PeopleSender
     private float _previous;
     private float _untilPlaces;
     private int _round;
+    private int _batch;
 
     public PeopleSender(MessageLink link) => _link = link;
 
@@ -53,6 +58,7 @@ internal sealed class PeopleSender
         if (sendPlaces)
         {
             _untilPlaces = Math.Max(_untilPlaces + Interval, 0);
+            _batch++;
         }
 
         _round++;
@@ -89,48 +95,39 @@ internal sealed class PeopleSender
             _seen[person.ID] = seen = new SeenPerson();
             if (_round > 1)
             {
-                SendArrival(person);
+                _link.Send(MessageTypes.PersonArrived, Newcomers.Describe(person, Now));
             }
         }
 
         seen.Round = _round;
         SendActions(person, seen);
+        var position = person.Transform.position;
+        seen.HasJumped |= (position - seen.Position).sqrMagnitude > MaxStep * MaxStep;
+        seen.Position = position;
         if (sendPlace)
         {
-            var place = PlaceOf(person).Round();
-            seen.Repeats = place.IsSame(seen.Place) ? seen.Repeats - 1 : Repeats;
-            seen.Place = place;
-            if (seen.Repeats > 0)
-            {
-                _steps.Add(new PeopleMoved.Step(person.ID, place));
-                if (_steps.Count == PeopleMoved.MaxCount)
-                {
-                    SendSteps();
-                }
-            }
+            LookAtPlace(person, seen);
         }
     }
 
-    private void SendArrival(Character person)
+    private void LookAtPlace(Character person, SeenPerson seen)
     {
-        if (person is not Patient patient)
+        var place = PlaceOf(person).Round();
+        var stoodStill = seen.Repeats <= 0;
+        seen.Repeats = place.IsSame(seen.Place) ? seen.Repeats - 1 : Repeats;
+        seen.Place = place;
+        if (seen.Repeats <= 0 && (person.ID + _batch) % Refresh != 0)
         {
-            _log.LogDebug($"{person.GetType().Name} {person.ID} arrived, but guests only see new patients so far");
             return;
         }
 
-        var level = person.Level;
-        _link.Send(MessageTypes.PatientArrived, new PatientArrived(
-            Now,
-            person.ID,
-            0,
-            GameContent.IdOf(level, patient.Definition),
-            GameContent.IdOf(level, patient.Illness),
-            patient.Gender == Character.Sex.Female,
-            patient.CharacterName.FirstName.Term ?? "",
-            patient.CharacterName.LastName.Term ?? "",
-            PlaceOf(person),
-            PatientLooks.Read(patient)));
+        var kind = seen.HasJumped ? StepKind.Jump : stoodStill ? StepKind.Start : StepKind.Walk;
+        seen.HasJumped = false;
+        _steps.Add(new PeopleMoved.Step(person.ID, kind, place));
+        if (_steps.Count == PeopleMoved.MaxCount)
+        {
+            SendSteps();
+        }
     }
 
     private void SendActions(Character person, SeenPerson seen)
@@ -203,7 +200,7 @@ internal sealed class PeopleSender
         }
     }
 
-    private static Place PlaceOf(Character person)
+    public static Place PlaceOf(Character person)
     {
         var position = person.Transform.position;
         return new Place(position.x, position.y, position.z, person.RotationY, person.MovementSpeed);
@@ -219,6 +216,11 @@ internal sealed class PeopleSender
         public int Repeats { get; set; }
 
         public Place Place { get; set; }
+
+        public Vector3 Position { get; set; }
+
+        /// <summary>Since the last message about places.</summary>
+        public bool HasJumped { get; set; }
 
         public bool WasSent { get; set; }
 

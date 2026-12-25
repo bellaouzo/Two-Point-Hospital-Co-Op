@@ -58,7 +58,7 @@ def report(host, client):
             if prefix and "0" in (line["seen"], before["seen"], after["seen"]):
                 continue  # Unity does not move the body of somebody whom the camera cannot see.
             values.append((distance(line, before, after, prefix), person, line["time"], line["graph"]))
-        for field in ("graph", "state", "item", "shown"):
+        for field in ("graph", "state", "item", "shown", "extras"):
             key = (person, field)
             if line[field] in (before[field], after[field]):
                 if key in streak:
@@ -67,8 +67,16 @@ def report(host, client):
             else:
                 wrong[field] += 1
                 start = streak.get(key, (float(line["time"]),))[0]
-                streak[key] = (start, float(line["time"]), f"{before['graph']} / {line['graph']} {line['state']}")
+                what = f"{before['extras']} / {line['extras']}" if field == "extras" else f"{before['graph']} / {line['graph']} {line['state']}"
+                streak[key] = (start, float(line["time"]), what)
     longest += [(last - start, key[0], key[1], start, what) for key, (start, last, what) in streak.items()]
+    for person in sorted(set(host) & set(client)):
+        for what, k in (("came", 0), ("left", -1)):
+            times = [float(film[person][k]["time"]) for film in (host, client)]
+            edges = [(min if k == 0 else max)(float(lines[k]["time"]) for lines in film.values()) for film in (host, client)]
+            late = times[1] - times[0]
+            if abs(late) > 0.3 and all(abs(time - edge) > 1.5 for time, edge in zip(times, edges)):
+                print(f"person {person} {what} {late:+.1f} s later on the client")
     if not total:
         sys.exit("The two films have no moment in common.")
     print(f"{total} moments compared")
@@ -81,7 +89,7 @@ def report(host, client):
             worst[graph] = max(worst.get(graph, (0,)), (value, person, time))
         for graph, (value, person, time) in sorted(worst.items(), key=lambda pair: pair[1], reverse=True)[:8]:
             print(f"   {value:.2f} m  person {person} at {time} in {graph}")
-    for field in ("graph", "state", "item", "shown"):
+    for field in ("graph", "state", "item", "shown", "extras"):
         print(f"{field}: {wrong[field]} different ({wrong[field] / total:.2%})")
     print("longest differences:")
     for seconds, person, field, start, what in sorted(longest, reverse=True)[:12]:

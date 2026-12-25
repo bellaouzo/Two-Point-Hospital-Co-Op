@@ -157,6 +157,7 @@ internal sealed class SessionRunner : MonoBehaviour
         if (_nextSpeedReport > 0)
         {
             _log.LogDebug($"Round trip {session.RoundTrip?.ToString() ?? "unknown"} ms, {_frames / SpeedInterval:0} frames per second, slowest frame {_slowestFrame * 1000:0} ms");
+            _log.LogDebug($"People: {_people?.TakeCost()}");
         }
 
         _nextSpeedReport = now + SpeedInterval;

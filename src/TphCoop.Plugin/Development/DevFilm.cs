@@ -24,6 +24,12 @@ internal sealed class DevFilm
 
     private static readonly AccessTools.FieldRef<TopDownCameraLogic, float> s_zoom = AccessTools.FieldRefAccess<TopDownCameraLogic, float>("_targetZoomScalar");
 
+    private static readonly AccessTools.FieldRef<Character, CharacterAnimationEvents> s_events =
+        AccessTools.FieldRefAccess<Character, CharacterAnimationEvents>("_characterAnimationEvents");
+
+    private static readonly AccessTools.FieldRef<CharacterAnimationEvents, System.Collections.Generic.List<GameObject>> s_props =
+        AccessTools.FieldRefAccess<CharacterAnimationEvents, System.Collections.Generic.List<GameObject>>("_extraGameObjects");
+
     private readonly ManualLogSource _log = PluginLog.For("Film");
     private readonly App _app;
     private readonly string _folder;
@@ -46,7 +52,7 @@ internal sealed class DevFilm
 
         Directory.CreateDirectory(_folder);
         using var lines = new StreamWriter(Path.Combine(_folder, "people.csv")) { NewLine = "\n" };
-        lines.WriteLine("time,id,x,y,z,heading,speed,graph,state,progress,item,interaction,shown,bodyx,bodyy,bodyz,seen");
+        lines.WriteLine("time,id,x,y,z,heading,speed,graph,state,progress,item,interaction,shown,bodyx,bodyy,bodyz,seen,extras");
 
         var newest = people.AllCharacters.Max(person => person.ID);
         Patient? star = null;
@@ -104,11 +110,11 @@ internal sealed class DevFilm
             }
 
             // An animation can move the body away from the person's place, so the place alone proves nothing.
-            var body = person.Visual.SpineSocket.position;
+            var body = (person.Visual.SpineSocket ?? person.Transform).position;
             var (position, state) = (person.Transform.position, Animations.ReadState(animator, out _));
             lines.WriteLine(string.Format(
                 CultureInfo.InvariantCulture,
-                "{0:0.000},{1},{2:0.000},{3:0.000},{4:0.000},{5:0.0},{6:0.00},{7},{8},{9:0.000},{10},{11},{12},{13:0.000},{14:0.000},{15:0.000},{16}",
+                "{0:0.000},{1},{2:0.000},{3:0.000},{4:0.000},{5:0.0},{6:0.00},{7},{8},{9:0.000},{10},{11},{12},{13:0.000},{14:0.000},{15:0.000},{16},{17}",
                 Now,
                 person.ID,
                 position.x,
@@ -125,8 +131,21 @@ internal sealed class DevFilm
                 body.x,
                 body.y,
                 body.z,
-                IsSeen(person) ? 1 : 0));
+                IsSeen(person) ? 1 : 0,
+                ExtrasOf(person)));
         }
+    }
+
+    /// <summary>What animations put into somebody's hand or over their body.</summary>
+    private static string ExtrasOf(Character person)
+    {
+        var props = s_props(s_events(person));
+        var visual = person.Visual;
+        return string.Join(" ", props.Where(prop => prop != null).Select(prop => prop.name)
+            .Append(person.GetComponent<AttachActorToCharacterComponent>() == null ? "" : "attached")
+            .Append($"mask{GameContent.IdOf(person.Level, visual.Mask)}")
+            .Append($"{(visual.XRayModeEnabled ? "xray" : "")}{(visual.ShockModeEnabled ? "shock" : "")}{(visual.GreyAnatomyModeEnabled ? "grey" : "")}"))
+            .Trim();
     }
 
     /// <summary>Unity does not move the body of somebody whom the camera cannot see.</summary>

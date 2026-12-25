@@ -38,13 +38,15 @@ public class MessageTests
         [MessageTypes.ChangeSpeed] = Of(MessageTypes.ChangeSpeed, new ChangeSpeed(300, true, 2)),
         [MessageTypes.Clock] = Of(
             MessageTypes.Clock, new Clock(300, ClockState.Held, 2, 800, 3.25f, new GameClocks(3384.7f, 2945.9f, 101_541.26, 119.5, 12.75))),
-        [MessageTypes.PatientArrived] = Of(MessageTypes.PatientArrived, new PatientArrived(
-            12.5f, 4000, 310, -5, -6, true, "Names/First_12", "Names/Last_9", s_place,
-            new Looks(-1, -2, -3, 0, new[] { new Looks.Part(-7, -8, 0, 1, 4, 2) }, new Looks.Part[0]))),
+        [MessageTypes.PersonArrived] = Of(MessageTypes.PersonArrived, new PersonArrived(
+            12.5f, 4000, PersonKind.Staff, -5, 0, true, "Names/First_12", "Names/Last_9", s_place,
+            new Looks(-1, -2, -3, 0, -4, new[] { new Looks.Part(-7, -8, 0, 1, 4, 2) }, new Looks.Part[0]),
+            new Career(3, 120.5f, 66, 12_000, "Quit/3", new[] { -20, -21 }, new[] { new Career.Skill(-30, 0.5f) }))),
         [MessageTypes.PersonLeft] = Of(MessageTypes.PersonLeft, new PersonLeft(99.5f, 4000)),
         [MessageTypes.PersonActed] = Of(MessageTypes.PersonActed, new PersonActed(13, 4000, true, -77, 812, 3, s_actors)),
         [MessageTypes.PeopleMoved] = Of(MessageTypes.PeopleMoved, new PeopleMoved(
-            13.1f, 13, new[] { new PeopleMoved.Step(4000, s_place), new PeopleMoved.Step(1, new Place(-300, 0, 0, 0, 0)) })),
+            13.1f, 13, new[] { new PeopleMoved.Step(4000, StepKind.Walk, s_place), new PeopleMoved.Step(1, StepKind.Jump, new Place(-300, 0, 0, 0, 0)) })),
+        [MessageTypes.VehicleActed] = Of(MessageTypes.VehicleActed, new VehicleActed(7.5f, 12, false, -9, -123456, 2, s_actors[0])),
     };
 
     public static IEnumerable<object[]> Ids => MessageTypes.All.Select(type => new object[] { type.Id });
@@ -134,7 +136,7 @@ public class MessageTests
     /// <summary>Looks into lists and into the parts of a message.</summary>
     private static void AssertSame(object? expected, object? actual)
     {
-        if (expected is IMessage || expected?.GetType().DeclaringType?.Namespace == typeof(IMessage).Namespace || expected is Looks or Place)
+        if (expected is IMessage || expected?.GetType().DeclaringType?.Namespace == typeof(IMessage).Namespace || expected is Looks or Place or Career)
         {
             foreach (var property in expected!.GetType().GetProperties())
             {
