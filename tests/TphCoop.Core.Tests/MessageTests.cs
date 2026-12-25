@@ -13,6 +13,14 @@ public class MessageTests
 {
     private static readonly byte[] s_hash = Enumerable.Range(1, Hello.HashSize).Select(n => (byte)n).ToArray();
 
+    private static readonly Place s_place = new Place(12.34f, 0.04f, -56.78f, 271.4f, 1.1f).Round();
+
+    private static readonly PersonActed.Actor[] s_actors =
+    {
+        new(0, new[] { new PersonActed.Setting(2, 1), new PersonActed.Setting(5, 0.25f) }, new PersonActed.Motion(-123456, 0.5f, 2.5f, 0.25f)),
+        new(1, new PersonActed.Setting[0], null),
+    };
+
     private static readonly Dictionary<MessageType, Example> s_examples = new()
     {
         [MessageTypes.Hello] = Of(
@@ -30,6 +38,13 @@ public class MessageTests
         [MessageTypes.ChangeSpeed] = Of(MessageTypes.ChangeSpeed, new ChangeSpeed(300, true, 2)),
         [MessageTypes.Clock] = Of(
             MessageTypes.Clock, new Clock(300, ClockState.Held, 2, 800, 3.25f, new GameClocks(3384.7f, 2945.9f, 101_541.26, 119.5, 12.75))),
+        [MessageTypes.PatientArrived] = Of(MessageTypes.PatientArrived, new PatientArrived(
+            12.5f, 4000, 310, -5, -6, true, "Names/First_12", "Names/Last_9", s_place,
+            new Looks(-1, -2, -3, 0, new[] { new Looks.Part(-7, -8, 0, 1, 4, 2) }, new Looks.Part[0]))),
+        [MessageTypes.PersonLeft] = Of(MessageTypes.PersonLeft, new PersonLeft(99.5f, 4000)),
+        [MessageTypes.PersonActed] = Of(MessageTypes.PersonActed, new PersonActed(13, 4000, true, -77, 812, 3, s_actors)),
+        [MessageTypes.PeopleMoved] = Of(MessageTypes.PeopleMoved, new PeopleMoved(
+            13.1f, 13, new[] { new PeopleMoved.Step(4000, s_place), new PeopleMoved.Step(1, new Place(-300, 0, 0, 0, 0)) })),
     };
 
     public static IEnumerable<object[]> Ids => MessageTypes.All.Select(type => new object[] { type.Id });
@@ -44,10 +59,7 @@ public class MessageTests
         // Every property, so that a field that was forgotten in Write or Read is noticed.
         var copy = example.Read(reader);
         reader.ExpectEnd();
-        foreach (var property in copy.GetType().GetProperties())
-        {
-            Assert.Equal(property.GetValue(example.Message), property.GetValue(copy));
-        }
+        AssertSame(example.Message, copy);
     }
 
     [Theory]
@@ -117,6 +129,28 @@ public class MessageTests
 
         Assert.Equal(MessageTypes.All.Select(type => $"{type.Id} {type.Name} {type.Sender} {type.Channel}"), listed);
         Assert.Contains($"protocol version **{MessageTypes.ProtocolVersion}**", text);
+    }
+
+    /// <summary>Looks into lists and into the parts of a message.</summary>
+    private static void AssertSame(object? expected, object? actual)
+    {
+        if (expected is IMessage || expected?.GetType().DeclaringType?.Namespace == typeof(IMessage).Namespace || expected is Looks or Place)
+        {
+            foreach (var property in expected!.GetType().GetProperties())
+            {
+                AssertSame(property.GetValue(expected), property.GetValue(actual));
+            }
+        }
+        else if (expected is System.Collections.IEnumerable and not string)
+        {
+            var (first, second) = (((System.Collections.IEnumerable)expected).Cast<object>().ToList(), ((System.Collections.IEnumerable)actual!).Cast<object>().ToList());
+            Assert.Equal(first.Count, second.Count);
+            first.Zip(second, (a, b) => (a, b)).ToList().ForEach(pair => AssertSame(pair.a, pair.b));
+        }
+        else
+        {
+            Assert.Equal(expected, actual);
+        }
     }
 
     private static Example Get(byte id)

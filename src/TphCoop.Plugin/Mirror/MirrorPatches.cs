@@ -7,6 +7,7 @@ using TH20;
 using TphCoop.Core;
 using TphCoop.Plugin.Diagnostics;
 using TphCoop.Plugin.Patching;
+using TphCoop.Plugin.People;
 using TphCoop.Plugin.Session;
 using UnityEngine;
 
@@ -118,6 +119,8 @@ internal static class MirrorPatches
                     return true;
                 }
 
+                // Before the parts, because the change from one animation to another starts from where a person is.
+                PeopleSync.Current?.Place();
                 MirrorComponents.LateTick(____tickEntities);
                 MirrorComponents.LateTick(____tickEntitiesDontSave);
             }
@@ -135,7 +138,7 @@ internal static class MirrorPatches
     internal static class PeoplePatch
     {
         [HarmonyPrefix]
-        private static bool Prefix(CharacterManager __instance)
+        private static bool Prefix(CharacterManager __instance, Level ____level)
         {
             try
             {
@@ -144,6 +147,7 @@ internal static class MirrorPatches
                     return true;
                 }
 
+                PeopleSync.Current?.Play(____level);
                 MirrorPeople.Update(__instance.AllCharacters);
             }
             catch (Exception exception)

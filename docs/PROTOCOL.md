@@ -1,6 +1,6 @@
 # Protocol
 
-This describes protocol version **4**. The session, snapshot and clock messages exist in code, and a test compares their table with it. Everything from *Commands* on is still a plan.
+This describes protocol version **5**. The session, snapshot, clock and people messages exist in code, and a test compares their table with it. Everything from *Commands* on is still a plan.
 
 ## Rules
 
@@ -60,8 +60,7 @@ The client sends *open* and the host answers *opened* or *full*. Each side sends
 | Small number | 1 to 5 bytes, 7 bits in each | Used for IDs, counts and lengths |
 | Entity ID | Small number | Host-assigned. IDs from 1,000,000,000 up are the client's own and are never sent |
 | Content ID | 32-bit integer | The save system's asset ID for rooms, items, illnesses and so on |
-| Position | Fixed-point X and Z, optional Y | Precision set in M2.7 |
-| Heading | 1 byte | |
+| Place | X, Y and Z in centimetres, heading (65,536 steps), all 16-bit, and speed (1 byte, 50 is this person's normal walk) | 9 bytes. To be tuned in M2.7 |
 | Text | Length in bytes as a small number, then UTF-8 | Every text has its own limit |
 | Hash | 32 bytes, SHA-256 | |
 | State number | 32-bit counter | Goes up with every result. Hashes refer to it |
@@ -127,6 +126,23 @@ A snapshot is a save file from the other player, and the game reads it like any 
 4. *Held* means that the host reads a story message or looks at the career map. A wish then counts for afterwards.
 
 Numbers that are infinite or "not a number" are refused.
+
+## People messages
+
+| Number | Message | Sender | Channel | Fields |
+|---|---|---|---|---|
+| 130 | **PatientArrived** | Host | Main | Time (float), entity ID, person number (small number), content IDs of the kind of patient and the illness, female (yes or no), keys of first and last name (128 each), place, looks |
+| 131 | **PersonLeft** | Host | Main | Time (float), entity ID |
+| 132 | **PersonActed** | Host | Main | Time (float), entity ID, visible (yes or no), content ID of the set of animations, entity ID of the item in use or 0, number of the interaction (1 byte), at most 16 actors |
+| 133 | **PeopleMoved** | Host | Movement | Time and time of the message before (floats), at most 60 times an entity ID and a place |
+
+- **Looks:** content IDs of skin, eyes, hair and mask (0 for none), then the parts of the body and of the mask, at most 64 each: shape and two materials (content IDs), what the materials are for and tags (1 byte each).
+- **Actor:** number (1 byte: 0 the person, 1 the item, from 2 on extra things), changed settings (number, 1 byte, and float), and, if a new animation has begun, its number (32-bit), progress, length and blend time (floats).
+
+1. Times count game seconds since the client came in, on the host. The client shows the moment about 0.17 seconds before the newest one, and does everything when that moment reaches it.
+2. When the client comes in, the host sends one PersonActed and one place for everybody. From then on only changes.
+3. **PeopleMoved** comes 15 times per second, also when it is empty, because the client's playhead follows it. Somebody who stops is sent three times.
+4. Whoever was not in the message before stood still until then. A step of more than 1.5 m is a jump and is not smoothed.
 
 ## Handshake
 

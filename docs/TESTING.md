@@ -108,6 +108,19 @@ To see that a client changes nothing by itself, let it dump twice with time in b
 
 Keep your hands off the keyboard: the windows have the focus, and Space pauses. After `leave`, wait about 9 seconds before loading something, because the visit is still closing.
 
+## Comparing what people do
+
+```powershell
+powershell -ExecutionPolicy Bypass -Command "& .\scripts\launch.ps1 -Count 2 -Run 'load 901; resume; host; wait-together; wait 2; film visit 90; quit','join; wait-together; wait 2; film visit 90; quit'"
+python scripts\compare-films.py visit --video
+```
+
+The step `film <name> <seconds>` follows the next patient who arrives, with the camera of both copies. It takes pictures and writes down where everybody is and what they do, all with the time of the shared stage clock. The script compares both lists moment by moment and puts the pictures side by side into `%LOCALAPPDATA%\TphCoop\profiles\visit.mp4`. It needs Python with Pillow, and ffmpeg.
+
+- *Place* is the person, *body* is their spine. Bodies are only compared while both cameras see them, because Unity does not move the others.
+- Always look at the video too. It shows what nobody thought of measuring.
+- Six minutes take about 450 MB for each copy, in `film` in the test profiles.
+
 ## Steam, without the game
 
 `tools/TphCoop.SteamTest` tries the mod's lobby and connection code between two PCs, through Valve's example app Spacewar ([0008](decisions/0008-steam-test-tool.md)). Nobody needs the game for it.

@@ -4,6 +4,7 @@ using TH20;
 using TphCoop.Core.Session;
 using TphCoop.Plugin.Diagnostics;
 using TphCoop.Plugin.Mirror;
+using TphCoop.Plugin.People;
 using UnityEngine;
 
 namespace TphCoop.Plugin.Session;
@@ -18,6 +19,7 @@ internal sealed class SessionRunner : MonoBehaviour
     private HospitalSharing? _sharing;
     private HospitalVisit? _visit;
     private HospitalClock? _clock;
+    private PeopleSync? _people;
     private string _roleBefore = "";
     private double _nextSpeedReport;
     private float _slowestFrame;
@@ -74,6 +76,7 @@ internal sealed class SessionRunner : MonoBehaviour
         _sharing = session.IsHost ? new HospitalSharing(_app, session) : null;
         _visit = session.IsHost ? null : new HospitalVisit(_app, session);
         _clock = new HospitalClock(session);
+        _people = new PeopleSync(session);
         session.Joined += OnJoined;
         session.Trouble += details => _log.LogWarning($"Bad data: {details}");
         session.Ended += OnEnded;
@@ -95,7 +98,9 @@ internal sealed class SessionRunner : MonoBehaviour
             session.IsBusy = _app?.GameMode is GameModeSandbox;
             _sharing?.Update(now);
             session.Update(now);
-            _clock?.Update(IsTogether && session.State == SessionState.Joined ? _app?.Level : null, now);
+            var shared = IsTogether && session.State == SessionState.Joined ? _app?.Level : null;
+            _clock?.Update(shared, now);
+            _people?.Enter(shared);
         }
         catch (Exception exception)
         {
@@ -113,9 +118,24 @@ internal sealed class SessionRunner : MonoBehaviour
             _sharing = null;
             _clock?.Update(null, now);
             _clock = null;
+            _people?.Enter(null);
+            _people = null;
             Entities.Forget();
             _log.LogInfo("Session closed");
             PluginLog.Role = _roleBefore;
+        }
+    }
+
+    /// <summary>Unity has moved the animations on by now.</summary>
+    private void LateUpdate()
+    {
+        try
+        {
+            _people?.Send();
+        }
+        catch (Exception exception)
+        {
+            PluginLog.Caught(nameof(PeopleSync), exception);
         }
     }
 

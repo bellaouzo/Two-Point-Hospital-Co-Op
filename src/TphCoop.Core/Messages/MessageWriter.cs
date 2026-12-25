@@ -34,6 +34,13 @@ public sealed class MessageWriter
         _buffer[_length++] = (byte)(value >> 24);
     }
 
+    public void Int16(short value)
+    {
+        Reserve(2);
+        _buffer[_length++] = unchecked((byte)value);
+        _buffer[_length++] = unchecked((byte)(value >> 8));
+    }
+
     public void Int32(int value) => UInt32(unchecked((uint)value));
 
     public void Single(float value)

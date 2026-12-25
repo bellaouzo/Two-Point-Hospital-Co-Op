@@ -44,6 +44,14 @@ public sealed class MessageReader
         return value;
     }
 
+    public short Int16()
+    {
+        Need(2);
+        var value = unchecked((short)(_buffer[_position] | (_buffer[_position + 1] << 8)));
+        _position += 2;
+        return value;
+    }
+
     public int Int32() => unchecked((int)UInt32());
 
     /// <summary>Never infinite and never "not a number", because one of those spreads through every calculation.</summary>

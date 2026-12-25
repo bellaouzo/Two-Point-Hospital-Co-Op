@@ -31,6 +31,16 @@ internal static class HostOnly
         [typeof(HospitalPlot)] = "Update OnObjectiveCompleted",
         [typeof(MetagameObjectiveManager)] = "Update",
 
+        // Unity's walking system would pull people to another place.
+        [typeof(NavPath)] = "PutBackInNavWorld BecomeKinematic StopBeingKinematic WarpInternal",
+
+        // Dice for what somebody does while they stand, walk or use something.
+        [typeof(SMB_CharacterController)] = "ChooseIdle ChooseWalk",
+        [typeof(SMB_RandomTransition)] = "OnStateEnter",
+
+        // Using an item changes needs and money.
+        [typeof(ObjectInteraction)] = "ApplyAttributeModifiers",
+
         // An unanswered message answers itself after a while.
         [typeof(Notifications)] = "Update",
 

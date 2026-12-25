@@ -73,7 +73,7 @@ General lesson: do not change static fields of game classes in `Awake` without c
 - `NavMeshAgent`: `NavPath` only gives it a target. Unity then moves the person as long as `Time.timeScale` is above 0. `NavPath.RemoveFromNavWorld` switches the agent off.
 - Animations: `AnimationEventListener.Event` hands events to callbacks by name. "Modify" changes needs and takes money for a vending machine, "SpawnRoomItem" and "SpawnRandomItem" drop litter, "TriggerCharacterAction" makes others react.
 - `VehicleAnimationEventListener.ArrivedEvent` lets people out of a vehicle, and `MonoBeastSpawnEventListener.SpawnBeast` creates a Mono Beast.
-- People have root motion on, so an animation can shift them a little: up to 0.7 units on a client that stood still for a minute (tested).
+- People have root motion on, so an animation can shift them a little: up to 0.7 units on a client that stood still for a minute (tested). With `Animator.applyRootMotion` off, the same movement goes into the body, which then sits beside the person's place (tested).
 - `SMB_CharacterController` chooses walking or standing from `Character.MovementSpeed`, which is saved.
 - Behaviour trees are set to manual, so only `BehaviourTreePool.Tick` and `LevelScriptManager.Update` run them.
 - `TimerManager` is only filled by the behaviour tree task `WaitNamed`.
@@ -182,7 +182,19 @@ Most changes are announced through plain C# delegates on these objects, reachabl
 - `Character.EnableBehaviour` can turn off the behaviour tree.
 - Attributes such as hunger and happiness live in `CharacterAttributes` and are updated at intervals.
 
-*Guess:* sending graph changes, interactions and movement is enough for a client character to look right. Card M2.5 tests this.
+Sending animations, interactions and places is enough for a client's people to look right (tested, [0009](decisions/0009-people-follow-what-is-seen.md)).
+
+### Animations of people (read, the last three tested)
+
+- Every use of an item is an `ObjectInteraction`, also doors, beds and conversations. `StartInteraction` gives the person and the item their animations, attaches props, creates extra actors and starts particles. `EndInteraction` undoes it and applies the effects on needs and money.
+- `RoomItem.Interactions` is made from the item's definition, so an interaction can be named by its position in the list.
+- `PlayAnimation`, vehicles, teleporting, turning round and a few more call `Character.PushAnimationGraph` without an item. The game blends from one set of animations to another with `BlendAnimationControllerComponent`, usually in 0.25 seconds.
+- Values such as `Exit` are set in many places: behaviour trees, `ObjectInteraction`, components.
+- Two animation scripts roll dice: `SMB_RandomTransition` chooses the next animation, `SMB_CharacterController` chooses how somebody stands or walks.
+- A conversation is an invisible item that the game creates for it and removes afterwards.
+- `App.AssetIDs` contains every animation set, material and body part of people, so all of them can be sent as content IDs.
+- Unity goes on with the animations of somebody whom the camera cannot see, but does not move their body.
+- `Patient` picks its looks in `CreateVisuals`. The constructor can leave that out, and `CharacterVisual.RestoreModules` builds a body from parts that are already chosen.
 
 ## Story (read)
 

@@ -34,6 +34,8 @@ public static class DevScript
     private static readonly Regex Word = new("^[A-Za-z0-9_-]{1,64}$");
     private static readonly Regex Size = new("^[0-9]{3,4}x[0-9]{3,4}$");
 
+    private static readonly Regex Film = new("^[A-Za-z0-9_-]{1,64} [0-9]{1,3}$");
+
     private static readonly Dictionary<string, Func<string, bool>> Steps = new(StringComparer.Ordinal)
     {
         // Start a new career and open this hospital.
@@ -81,6 +83,9 @@ public static class DevScript
         ["edit-room"] = IsEmpty,
         // Let the camera glide to this person in the list of the hospital's people, starting at 0.
         ["look-at-person"] = value => int.TryParse(value, out var index) && index >= 0,
+        // Follow the next patient who arrives until they are gone, or for so many seconds: "film visit 60". Pictures and a list of what everybody
+        // does go to film\<name>. scripts\compare-films.py puts those of both copies side by side.
+        ["film"] = Film.IsMatch,
         // Wait for a second player, on this PC only.
         ["host"] = IsEmpty,
         ["host-with-password"] = Word.IsMatch,

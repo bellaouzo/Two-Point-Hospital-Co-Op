@@ -8,6 +8,7 @@ using HarmonyLib;
 using TH20;
 using TphCoop.Core.Development;
 using TphCoop.Plugin.Diagnostics;
+using TphCoop.Plugin.People;
 using TphCoop.Plugin.Session;
 using UnityEngine;
 
@@ -57,7 +58,7 @@ internal sealed class DevScriptRunner : MonoBehaviour
         {
             _log.LogInfo($"Step: {step}");
             var work = Start(step);
-            var deadline = Time.realtimeSinceStartup + StepTimeout + (step.Name == "wait" ? step.Seconds : 0);
+            var deadline = Time.realtimeSinceStartup + StepTimeout + (step.Name == "wait" ? step.Seconds : step.Name == "film" ? int.Parse(step.Argument.Split(' ')[1]) : 0);
             while (true)
             {
                 try
@@ -93,6 +94,7 @@ internal sealed class DevScriptRunner : MonoBehaviour
         "wait" => Wait(step.Seconds),
         "screenshot" => Screenshot(step.Argument),
         "status" => Status(),
+        "film" => Film(step.Argument.Split(' ')),
         "wait-text" => WaitText(step.Argument),
         "click" => Click(step.Argument),
         "quit-to-menu" => _snapshots.QuitToMenu(_app),
@@ -106,6 +108,9 @@ internal sealed class DevScriptRunner : MonoBehaviour
         "leave" => _session.Leave(),
         _ => Instant(step),
     };
+
+    private IEnumerator Film(string[] nameAndSeconds) =>
+        new DevFilm(_app, Path.Combine(_folder, "film", nameAndSeconds[0])).Run(int.Parse(nameAndSeconds[1]));
 
     private IEnumerator Instant(DevStep step)
     {
@@ -329,11 +334,8 @@ internal sealed class DevScriptRunner : MonoBehaviour
                 $"Status: hospital {level.UniqueID}, day {date.Day}/{date.Month}/{date.Year}, balance {level.FinanceManager.Balance}, " +
                 $"game time {level.GameTime.CurrentGameTime:0}, organisation '{level.OrganisationName}'");
 
-            // For a guest, Position keeps the place from the snapshot, so this shows whether anybody walked off.
             var people = level.CharacterManager.AllCharacters;
-            var moved = people.Select(person => person.Transform.position - person.Position)
-                .OrderByDescending(way => way.magnitude).Take(3).Select(way => way.ToString("0.00"));
-            _log.LogInfo($"Status: {people.Count} people, moved most: {string.Join(" ", moved)}, time scale {Time.timeScale}, paused {level.GameTime.IsPausedByUser}, speed {level.GameTime.TimeScaleIndex}, camera at {level.CameraLogic.GetFocalPoint()}");
+            _log.LogInfo($"Status: {people.Count} people, put right {PeopleSync.Current?.Receiver?.Corrections} times, {PeopleSync.Current?.Receiver?.Jumps} jumps, time scale {Time.timeScale}, paused {level.GameTime.IsPausedByUser}, speed {level.GameTime.TimeScaleIndex}, camera at {level.CameraLogic.GetFocalPoint()}");
         }
     }
 }

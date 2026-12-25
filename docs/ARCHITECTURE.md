@@ -79,7 +79,7 @@ A system is not finished until it has all five, a row in [SYNC-MATRIX.md](SYNC-M
 | `EntityManager.Tick`, `LateTick` | Split | `MirrorComponents` sorts every component, see below |
 | `BehaviourTreePool` | Off | No character thinks for itself |
 | `QueuePathManager` | Runs | Only calculates where a queue stands. Who is in it comes from the host (M2.11) |
-| `CharacterManager` | Split | `MirrorPeople` updates looks and status icons. No arrivals, departures, needs or behaviour |
+| `CharacterManager` | Split | People do what `PeopleReceiver` got from the host. `MirrorPeople` updates looks and status icons. No needs or behaviour |
 | `AutomaticSlidingDoorsCollision` | Runs | Uses character positions |
 | `MonoBeastManager` | Split | The cursor changes, the beasts stand still |
 | `CharacterLookAtManager` | Runs | Visual only |
@@ -103,7 +103,7 @@ These do not go through `Level.Update` and need their own patch:
 
 | | Client | Note |
 |---|---|---|
-| `NavPath` | Off | Unity moves a `NavMeshAgent` by itself. A loaded person is taken out of it and stands. Movement comes with M2.7 |
+| `NavPath` | Off | Unity moves a `NavMeshAgent` by itself, so people are taken out of it. Where they are comes from the host |
 | Animation events | Split | Those that change needs, money, effects or items are blocked by name in `MirrorPeople`. Sounds, props and looks run |
 | Vehicles that bring people, new Mono Beasts | Off | Their animations create the people and beasts |
 | `MetagameObjectiveManager` | Off | Career goals |
@@ -149,6 +149,25 @@ Some of the game's events are orders at the same time: `CharacterEvents.OnStaffF
 - A story message or the career map on the host stops time for both, and the client is told why.
 - When the host is silent for a second, the client's time stands still.
 
+## People
+
+The host sends what people look like, and the client plays it a moment later. The reasons and the trial are in [0009](decisions/0009-people-follow-what-is-seen.md).
+
+| Class | Runs on | Job |
+|---|---|---|
+| `PeopleSender` | Host | After every frame, compares each person with what was sent before. Actions at once, places 15 times per second |
+| `SeenActor` | Host | The same for one set of animations: the person, the item in use, or something extra |
+| `Playhead`, `Walk` (Core) | Client | The moment that is shown, and where somebody is between two places |
+| `PeopleReceiver` | Client | Creates, removes and moves people, and starts and ends interactions with the game's own code |
+| `ActorFollower` | Client | Keeps an animation at what the host plays |
+| `PatientLooks` | Both | Takes a patient's looks apart and builds them again |
+
+- Places are set twice per frame: before the animations, which need the speed, and after them, because they also move people.
+- Whatever a card adds about people gets the time of the stage clock and waits for the playhead. Otherwise it happens before the person is there.
+- The step `film` shows whether it works. Look at the pictures as well: numbers about places were perfect while bodies sat beside their chairs.
+
+Missing so far: staff and visitors who arrive (M2.6), vehicles (M2.6), slow connections (M2.7), items that appear for an interaction, such as a conversation (M2.9), changed outfits (M2.10).
+
 ## Entity IDs
 
 - Loaded entities already share IDs, because the save stores them.
@@ -185,6 +204,7 @@ When the host closes the hospital or loads another one, the client goes back to 
 | `HospitalVisit` | Client | Opens the hospital and leads back to the main menu |
 | `VisitGuard`, `VisitGuardPatches` | Client | Keeps the player's own game untouched |
 | `TimeFreeze` | Host | Holds the clock while the client joins |
+| `PeopleSync` | Both | People, see above |
 | `MirrorPatches`, `HostOnly`, `MirrorComponents`, `MirrorPeople` | Client | Keep the hospital from simulating |
 | `HospitalClock` | Both | One clock, see above |
 | `Entities` | Both | Shared IDs, see above |
